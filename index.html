@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e7145">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-180.png">
+<title>Célula — folha de cálculo</title>
+<meta name="claude:search" content="Protótipo de folha de cálculo com aspeto de programa de escritório clássico: friso com separadores Base, Inserir, Fórmulas, Dados, Rever e Ver, barra de fórmulas, grelha com colunas e linhas, separadores de folhas e barra de estado. Permite escrever em células, usar fórmulas como SOMA e MÉDIA, formatar texto, cores, alinhamento e números. Semelhante a uma aplicação de spreadsheet para tablet.">
+<style>
+:root{color-scheme:light dark;--bd:light-dark(#000,#d8d8d8);--hl:light-dark(#d4d4d4,#444);--g:#1e7145;--gd:#185c37;--gl:light-dark(#e3f1e9,#23392d);--bg:light-dark(#f3f3f3,#262626);--pn:light-dark(#fff,#1f1f1f);--ink:light-dark(#242424,#ececec);--mut:light-dark(#616161,#a8a8a8);--ln:light-dark(#e1e1e1,#3a3a3a);--hd:light-dark(#f5f5f5,#2b2b2b);--hov:light-dark(#e8e8e8,#363636);--z:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.3 "Segoe UI",system-ui,Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;fill:currentColor;flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#tb{background:var(--g);color:#fff;display:flex;align-items:center;gap:4px;padding:0 8px;height:40px;flex:none}
+#tb .logo{width:26px;height:26px;border-radius:5px;background:#fff;display:grid;place-items:center;margin-right:6px}
+#tb button{background:none;border:0;width:36px;height:36px;border-radius:4px;display:grid;place-items:center;cursor:pointer}
+#tb button:hover{background:#ffffff26}
+#tb .ttl{flex:1;text-align:center;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tb .srch{display:flex;align-items:center;gap:6px;background:#ffffff26;border-radius:4px;padding:0 10px;height:28px;width:220px;color:#fff;opacity:.95}
+@media(max-width:800px){#tb .srch{display:none}}
+</style>
+<header id="tb">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><rect x="2" y="2" width="16" height="16" rx="2" fill="#1e7145"/><path d="M2 8h16M2 13h16M8 8v10M13 8v10" stroke="#fff" stroke-width="1.2" opacity=".55"/><path d="M12.6 4.4a3.4 3.4 0 1 0 0 0" fill="none"/><text x="5" y="7.2" font-size="6" font-weight="700" fill="#fff" font-family="Segoe UI,Arial">C</text></svg></div>
+  <button data-a="save" title="Guardar (Ctrl+S)" aria-label="Guardar"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5c0-1.1.9-2 2-2h8.38a2 2 0 0 1 1.41.59l1.62 1.62A2 2 0 0 1 17 6.62V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1v-4.5c0-.83.67-1.5 1.5-1.5h7c.83 0 1.5.67 1.5 1.5V16a1 1 0 0 0 1-1V6.62a1 1 0 0 0-.3-.7L14.1 4.28a1 1 0 0 0-.71-.29H13v2.5c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 6 6.5V4zm2 0v2.5c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5V4zm7 12v-4.5a.5.5 0 0 0-.5-.5h-7a.5.5 0 0 0-.5.5V16z"/></svg></button>
+  <button data-a="undo" title="Anular (Ctrl+Z)" aria-label="Anular"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.5a.5.5 0 0 0-1 0v4.9c0 .33.27.6.6.6h4.9a.5.5 0 0 0 0-1H5.9l3.48-3.02a4 4 0 0 1 5.25 6.04l-8.17 7.1a.5.5 0 0 0 .65.76l8.17-7.1a5 5 0 0 0-6.56-7.55L5 6.46z"/></svg></button>
+  <button data-a="redo" title="Refazer (Ctrl+Y)" aria-label="Refazer"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 2.5a.5.5 0 0 1 1 0v4.9a.6.6 0 0 1-.6.6h-4.9a.5.5 0 0 1 0-1h3.6l-3.48-3.02a4 4 0 1 0-5.24 6.04l8.17 7.1a.5.5 0 1 1-.66.76l-8.17-7.1a5 5 0 1 1 6.56-7.55L15 6.46z"/></svg></button>
+  <div class="ttl" id="ttl">Despesas da casa — Célula</div>
+  <div class="srch"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23"/></svg><span>Procurar</span></div>
+</header>
+
+<style>
+#rb{background:var(--bg);flex:none;border-bottom:1px solid var(--ln)}
+#tabs{display:flex;align-items:flex-end;gap:2px;padding:4px 6px 0;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;background:none;border:0;padding:6px 12px 7px;cursor:pointer;white-space:nowrap;border-radius:4px 4px 0 0;position:relative}
+#tabs button:hover{background:var(--hov)}
+#tabs button.on{color:var(--g);font-weight:600}
+:root[data-theme=dark] #tabs button.on{color:#6fcf97}
+#tabs button.on::after{content:"";position:absolute;left:12px;right:12px;bottom:2px;height:3px;border-radius:2px;background:currentColor}
+#tabs .file{background:var(--g);color:#fff;border-radius:4px;margin-right:4px}
+#tabs .file:hover{background:var(--gd)}
+#tabs .sp{flex:1}
+#rib{display:flex;gap:0;background:var(--pn);margin:0 6px 6px;border-radius:6px;box-shadow:0 1px 2px #0002;overflow-x:auto;min-height:104px}
+#rb.col #rib{display:none}
+.grp{display:flex;flex-direction:column;padding:6px 6px 2px;border-right:1px solid var(--ln);flex:none}
+.grp .gb{display:flex;gap:2px;flex:1;align-items:flex-start}
+.grp .gt{font-size:11px;color:var(--mut);text-align:center;padding-top:2px;white-space:nowrap}
+.big{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:1px solid transparent;border-radius:4px;padding:4px 6px;cursor:pointer;min-width:52px;max-width:84px;font-size:12px;line-height:1.15;text-align:center;height:72px}
+.big svg.i{width:32px;height:32px}
+.stk{display:flex;flex-direction:column;gap:1px}
+.sm{display:flex;align-items:center;gap:4px;background:none;border:1px solid transparent;border-radius:4px;height:24px;padding:0 4px;cursor:pointer;white-space:nowrap;font-size:12px}
+.row{display:flex;gap:1px;align-items:center;height:25px}
+.big:hover,.sm:hover{background:var(--hov)}
+.sm.on,.big.on{background:var(--gl);border-color:var(--g)}
+.sel{height:24px;border:1px solid var(--ln);background:var(--pn);border-radius:3px;padding:0 4px}
+.sw{display:block;height:4px;width:16px;margin-top:-4px;border-radius:1px}
+.cb{display:flex;flex-direction:column;align-items:center;justify-content:center}
+@media(max-width:1440px){.sm .lb{display:none}}
+.ck{display:flex;align-items:center;gap:6px;height:24px;font-size:12px;cursor:pointer;white-space:nowrap;padding:0 6px;border-radius:4px}
+.ck:hover{background:var(--hov)}
+.ck input{width:16px;height:16px;accent-color:var(--g);margin:0}
+#fb.off{display:none}
+</style>
+<nav id="rb">
+  <div id="tabs" role="tablist"></div>
+  <div id="rib"></div>
+</nav>
+
+<style>
+#fb{display:flex;align-items:center;gap:4px;padding:4px 6px;background:var(--pn);border-bottom:1px solid var(--ln);flex:none}
+#nb{width:96px;height:28px;border:1px solid var(--ln);border-radius:3px;padding:0 6px;background:var(--pn)}
+#fb .ic{background:none;border:0;width:30px;height:28px;display:grid;place-items:center;border-radius:3px;color:var(--mut);cursor:pointer;font-style:italic;font-family:Georgia,serif;font-size:15px}
+#fb .ic:hover{background:var(--hov)}
+#fx{flex:1;height:28px;border:1px solid var(--ln);border-radius:3px;padding:0 8px;background:var(--pn);font-size:14px}
+#nb:focus,#fx:focus{outline:2px solid var(--g);outline-offset:-1px}
+</style>
+<div id="fb">
+  <input id="nb" aria-label="Caixa de nome" value="A1">
+  <span style="color:var(--ln)">⋮</span>
+  <button class="ic" id="fxx" title="Cancelar" aria-label="Cancelar">✕</button>
+  <button class="ic" id="fxo" title="Introduzir" aria-label="Introduzir">✓</button>
+  <button class="ic" data-a="fn" title="Inserir função" aria-label="Inserir função">fx</button>
+  <input id="fx" aria-label="Barra de fórmulas" autocomplete="off" spellcheck="false">
+</div>
+
+<style>
+#wrap{flex:1;overflow:auto;position:relative;background:var(--pn);touch-action:pan-x pan-y;overscroll-behavior:contain}
+#sz{position:relative}
+#chb{position:sticky;top:0;z-index:6;background:var(--hd);border-bottom:1px solid var(--hl)}
+#cnr{position:sticky;left:0;z-index:7;background:var(--hd);border-right:1px solid var(--hl);border-bottom:1px solid var(--hl);cursor:cell}
+#cnr::after{content:"";position:absolute;right:3px;bottom:3px;border:0 solid transparent;border-width:0 0 9px 9px;border-bottom-color:light-dark(#b8b8b8,#666)}
+#rhb{position:sticky;left:0;z-index:5;background:var(--hd);border-right:1px solid var(--hl)}
+.h{position:absolute;display:grid;place-items:center;color:var(--mut);user-select:none;box-sizing:border-box;overflow:hidden;white-space:nowrap}
+#chb .h{top:0;border-right:1px solid var(--hl)}
+#rhb .h{left:0;border-bottom:1px solid var(--hl)}
+.h.hs{background:var(--gl);color:var(--g);font-weight:600}
+:root[data-theme=dark] .h.hs{color:#6fcf97}
+#chb .h.hs{box-shadow:inset 0 -2px var(--g)}#rhb .h.hs{box-shadow:inset -2px 0 var(--g)}
+.h.ha{background:var(--g);color:#fff}
+#cells{position:absolute;left:0;top:0;z-index:2;pointer-events:none}
+.k{position:absolute;box-sizing:border-box;display:flex;align-items:flex-end;overflow:hidden;padding:0 3px 1px;border-right:1px solid var(--ln);border-bottom:1px solid var(--ln);white-space:nowrap;line-height:1.2}
+.nogl .k{border-color:transparent}
+.k.wr{white-space:normal;overflow-wrap:anywhere}
+.k.sp{z-index:1}
+#tint{position:absolute;z-index:1;background:light-dark(#00000014,#ffffff1c);display:none}
+#act{position:absolute;z-index:1;background:var(--pn);display:none}
+#cur{position:absolute;z-index:4;border:2px solid var(--g);pointer-events:none;display:none;box-sizing:border-box}
+#fh{position:absolute;right:-6px;bottom:-6px;width:10px;height:10px;background:var(--g);border:2px solid var(--pn);pointer-events:auto;cursor:crosshair;touch-action:none}
+@media(pointer:coarse){#fh{width:16px;height:16px;right:-9px;bottom:-9px;border-radius:50%}}
+#cpy{position:absolute;z-index:4;pointer-events:none;display:none;border:2px dashed var(--g);animation:ant 1s linear infinite}
+@keyframes ant{50%{border-color:light-dark(#9fd3b4,#2d6b48)}}
+#fil{position:absolute;z-index:4;pointer-events:none;display:none;border:1px dashed #555}
+#ed{position:absolute;z-index:8;display:none;border:0;padding:0 3px 1px;background:var(--pn);outline:2px solid var(--g);box-shadow:0 2px 8px #0003;color:var(--ink)}
+#ks{position:fixed;left:-50px;top:0;width:10px;height:10px;opacity:0}
+#dlg{position:fixed;z-index:16;top:120px;right:24px;width:min(380px,calc(100vw - 32px));background:var(--pn);border:1px solid var(--ln);border-radius:8px;box-shadow:0 8px 28px #0004;padding:14px;display:none}
+#dlg h3{margin:0 0 10px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#dlg h3 button{background:none;border:0;font-size:18px;cursor:pointer;width:32px;height:32px}
+#dlg .tb{display:flex;gap:4px;margin-bottom:10px}
+#dlg .tb button{flex:1;height:32px;border:1px solid var(--ln);background:var(--hd);border-radius:4px;cursor:pointer}
+#dlg .tb button.on{background:var(--gl);border-color:var(--g);color:var(--g);font-weight:600}
+#dlg label{display:block;font-size:12px;color:var(--mut);margin:6px 0 2px}
+#dlg input[type=text],#dlg input[type=number]{width:100%;height:34px;border:1px solid var(--ln);border-radius:4px;padding:0 8px;background:var(--pn);font-size:15px}
+#dlg .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;justify-content:flex-end}
+#dlg .bt button{height:34px;padding:0 12px;border:1px solid var(--ln);background:var(--hd);border-radius:4px;cursor:pointer}
+#dlg .bt button.pr{background:var(--g);border-color:var(--g);color:#fff}
+#dlg .msg{font-size:12px;color:var(--mut);min-height:16px;margin-top:6px}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
+</style>
+<main id="wrap">
+  <div id="sz">
+    <div id="chb"><div id="cnr" title="Selecionar tudo"></div></div>
+    <div id="rhb"></div>
+    <div id="tint"></div><div id="act"></div>
+    <div id="cells"></div>
+    <div id="cpy"></div><div id="fil"></div>
+    <div id="cur"><div id="fh" title="Arrastar para preencher"></div></div>
+    <input id="ed" autocomplete="off" spellcheck="false" aria-label="Editar célula">
+  </div>
+  <div id="load">A carregar o motor de cálculo…</div>
+</main>
+<div id="dlg" role="dialog" aria-label="Caixa de diálogo"></div>
+<input id="ks" inputmode="none" autocomplete="off" aria-hidden="true" tabindex="-1">
+
+<style>
+#sh{display:flex;align-items:center;background:var(--bg);border-top:1px solid var(--ln);height:34px;flex:none;padding-left:4px}
+#sh .nav{background:none;border:0;width:28px;height:28px;color:var(--mut);cursor:pointer}
+#sts{-webkit-touch-callout:none;user-select:none;display:flex;overflow-x:auto;scrollbar-width:none;height:100%}
+#sts button{background:none;border:0;padding:0 16px;cursor:pointer;white-space:nowrap;border-right:1px solid var(--ln);height:100%}
+#sts button.on{background:var(--pn);color:var(--g);font-weight:600;box-shadow:inset 0 -3px var(--g)}
+#sts input{width:90px;margin:4px;border:1px solid var(--g);background:var(--pn)}
+#sh .add{background:none;border:0;width:34px;height:30px;border-radius:50%;cursor:pointer;color:var(--mut);display:grid;place-items:center}
+#sh .add:hover,#sh .nav:hover{background:var(--hov)}
+#sb{display:flex;align-items:center;gap:14px;background:var(--bg);height:28px;padding:0 10px;font-size:12px;color:var(--mut);flex:none;border-top:1px solid var(--ln)}
+#sb .st{flex:1;display:flex;gap:16px;justify-content:flex-end;white-space:nowrap;overflow:hidden}
+#sb .zm{display:flex;align-items:center;gap:6px}
+#sb .zm button{background:none;border:0;width:24px;height:24px;cursor:pointer;color:inherit;font-size:16px}
+#zr{width:110px;accent-color:var(--g)}
+@media(max-width:600px){#zr,#sb .smp{display:none}}
+</style>
+<div id="sh">
+  <button class="nav" aria-label="Folha anterior" data-a="prevS">◀</button>
+  <button class="nav" aria-label="Folha seguinte" data-a="nextS">▶</button>
+  <div id="sts"></div>
+  <button class="add" data-a="addS" title="Nova folha" aria-label="Nova folha"><svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5"/></svg></button>
+</div>
+<footer id="sb">
+  <span id="md">Pronto</span>
+  <span class="smp">Dados de exemplo</span>
+  <span class="st" id="stat"></span>
+  <span class="zm"><button data-a="zout" aria-label="Diminuir zoom">−</button><input type="range" id="zr" min="50" max="200" step="10" value="100" aria-label="Zoom"><button data-a="zin" aria-label="Aumentar zoom">+</button><span id="zv">100%</span></span>
+</footer>
+
+<style>
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+#toast.on{opacity:1}
+#pop{position:fixed;z-index:15;background:var(--pn);border:1px solid var(--ln);border-radius:6px;box-shadow:0 4px 16px #0003;padding:8px;display:none}
+#pop .pal{display:grid;grid-template-columns:repeat(8,22px);gap:4px}
+#pop .pal button{width:22px;height:22px;border:1px solid #0002;border-radius:3px;cursor:pointer}
+#pop .lst button{display:block;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:4px;cursor:pointer}
+#pop .lst button:hover{background:var(--hov)}
+#pop .lst button:disabled{opacity:.4;cursor:default}
+#bs{position:fixed;inset:0;z-index:12;display:none;background:var(--pn)}
+#bs.on{display:flex}
+#bs aside{background:var(--g);color:#fff;width:200px;padding:12px 0;display:flex;flex-direction:column}
+#bs aside button{background:none;border:0;color:#fff;text-align:left;padding:12px 22px;cursor:pointer;font-size:14px}
+#bs aside button:hover{background:#ffffff26}
+#bs section{flex:1;padding:32px 40px;overflow:auto}
+#bs h2{font-weight:300;font-size:32px;margin:0 0 20px}
+#bs .crd{display:flex;gap:16px;flex-wrap:wrap}
+#bs .crd button{width:150px;height:110px;border:1px solid var(--ln);background:var(--hd);border-radius:6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+#bs .crd button:hover{border-color:var(--g)}
+#bs p{color:var(--mut);max-width:60ch}
+#bs aside button.on{background:#ffffff40;font-weight:600}
+#bs .fld{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}
+#bs .fld input[type=text]{height:36px;width:280px;border:1px solid var(--ln);border-radius:4px;padding:0 10px;background:var(--pn)}
+#bs .btn{height:36px;padding:0 18px;border:1px solid var(--g);background:var(--g);color:#fff;border-radius:4px;cursor:pointer}
+#bs .btn.sec{background:var(--pn);color:var(--ink);border-color:var(--ln)}
+#bs .lib{border-top:1px solid var(--ln);max-width:620px}
+#bs .lib div{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--ln);padding:8px 4px}
+#bs .lib div b{flex:1;font-weight:600}#bs .lib small{color:var(--mut)}
+#bs .lib button{background:none;border:1px solid var(--ln);border-radius:4px;height:32px;padding:0 12px;cursor:pointer}
+#bs .pv{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}
+#bs .opt{display:flex;flex-direction:column;gap:12px;width:240px}
+#bs .opt select{height:36px;border:1px solid var(--ln);border-radius:4px;background:var(--pn);padding:0 8px}
+#bs .pg{background:#fff;color:#000;box-shadow:0 2px 10px #0003;padding:24px;overflow:hidden;flex:none}
+.pt{border-collapse:collapse;font:11px Calibri,Carlito,"Segoe UI",sans-serif;color:#000}
+.pt td{padding:1px 4px;white-space:nowrap;border:1px solid transparent}
+.pt.gl td{border-color:#bbb}
+#prt{display:none}
+#prt,.pg{--bd:#000}
+@media print{body>*{display:none!important}#prt{display:block!important;position:static}#prt .pt{font-size:10pt}@page{margin:12mm}}
+</style>
+<div id="toast" role="status"></div>
+<div id="pop"></div>
+<div id="bs" role="dialog" aria-label="Ficheiro">
+  <aside>
+    <button data-a="bsClose">← Voltar</button>
+    <button data-p="inicio">Início</button>
+    <button data-p="novo">Novo</button>
+    <button data-p="abrir">Abrir</button>
+    <button data-a="saveB">Guardar</button>
+    <button data-p="como">Guardar como</button>
+    <button data-p="imprimir">Imprimir</button>
+    <button data-p="exportar">Exportar</button>
+  </aside>
+  <section id="bsp"></section>
+</div>
+<div id="prt"></div>
+
+<script src="hyperformula.full.min.js"></script>
+<script src="ptPT.js"></script>
+<script>
+/* Ícones: Fluent UI System Icons, © Microsoft, licença MIT. Motor de cálculo: HyperFormula (GPLv3). */
+{
+if(!window.HyperFormula){document.getElementById('load').textContent='Não foi possível carregar o motor de cálculo. Feche e volte a abrir a app.';throw new Error('sem motor')}
+const IC={"clipboard_paste":"M4.5 4h1.59c.2.58.76 1 1.41 1h3c.65 0 1.2-.42 1.41-1h1.59c.28 0 .5.22.5.5v1a.5.5 0 0 0 1 0v-1c0-.83-.67-1.5-1.5-1.5h-1.59c-.2-.58-.76-1-1.41-1h-3c-.65 0-1.2.42-1.41 1H4.5C3.67 3 3 3.67 3 4.5v12c0 .83.67 1.5 1.5 1.5h3a.5.5 0 0 0 0-1h-3a.5.5 0 0 1-.5-.5v-12c0-.28.22-.5.5-.5m3 0a.5.5 0 0 1 0-1h3a.5.5 0 0 1 0 1zm3 3C9.67 7 9 7.67 9 8.5v8c0 .83.67 1.5 1.5 1.5h5c.83 0 1.5-.67 1.5-1.5v-8c0-.83-.67-1.5-1.5-1.5zM10 8.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v8a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z","cut":"M5.92 2.23a.5.5 0 0 0-.84.54L9.4 9.43l-1.92 2.96a3 3 0 1 0 .78.64L10 10.35l1.74 2.68a3 3 0 1 0 .78-.64zM14 17a2 2 0 1 1 0-4 2 2 0 0 1 0 4M4 15a2 2 0 1 1 4 0 2 2 0 0 1-4 0m7.2-6.49-.6-.92 3.48-5.36a.5.5 0 0 1 .84.54z","copy":"M7 7H5a2 2 0 0 0-2 2v6c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2h1a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3h2zm8-5a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3zm-4 1a2 2 0 0 0-2 2v6c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z","paint_brush":"M5.5 2a.5.5 0 0 0-.5.5V11c0 1.1.9 2 2 2h1v3a2 2 0 1 0 4 0v-3h1a2 2 0 0 0 2-2V2.5a.5.5 0 0 0-.5-.5zm.5 8h8v1a1 1 0 0 1-1 1h-1.5a.5.5 0 0 0-.5.5V16a1 1 0 1 1-2 0v-3.5a.5.5 0 0 0-.5-.5H7a1 1 0 0 1-1-1zm8-1H6V3h4v1.5a.5.5 0 0 0 1 0V3h1v2.5a.5.5 0 0 0 1 0V3h1z","text_bold":"M5.5 4.25C5.5 3.56 6.06 3 6.75 3h3.5a4 4 0 0 1 3.17 6.44c.9.7 1.58 1.8 1.58 3.31A4.23 4.23 0 0 1 10.75 17h-4c-.69 0-1.25-.56-1.25-1.25zM8 11v3.5h2.75c.81 0 1.75-.62 1.75-1.75S11.56 11 10.75 11zm0-2.5h2.25a1.5 1.5 0 1 0 0-3H8z","text_italic":"M16 3a.5.5 0 0 1 0 1h-3.16L8.23 16h3.27a.5.5 0 0 1 0 1H4a.5.5 0 0 1 0-1h3.16l4.61-12H8.5a.5.5 0 0 1 0-1z","text_underline":"M6 3.5a.5.5 0 0 0-1 0v6.45A5 5 0 0 0 10 15c2.77 0 5-2.26 5-5.05V3.5a.5.5 0 0 0-1 0v6.45C14 12.2 12.2 14 10 14s-4-1.8-4-4.05zm-1 13c0-.28.22-.5.5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5","border_bottom":"M8.5 3a.5.5 0 0 0 0 1h3a.5.5 0 0 0 0-1zM5.54 4.05a2 2 0 0 0-1.5 1.55.5.5 0 0 1-.59.4.5.5 0 0 1-.38-.66 3 3 0 0 1 2.34-2.29.5.5 0 0 1 .6.4.5.5 0 0 1-.47.6M3.07 14.66l-.02-.07a.5.5 0 0 1 .4-.6.5.5 0 0 1 .6.47A2 2 0 0 0 6 16h8a2 2 0 0 0 1.95-1.6.5.5 0 0 1 .6-.4.5.5 0 0 1 .38.66A3 3 0 0 1 14 17H6a3 3 0 0 1-2.93-2.34M14.6 3.06l.07.01a3 3 0 0 1 2.29 2.34.5.5 0 0 1-.4.6.5.5 0 0 1-.6-.47 2 2 0 0 0-1.55-1.5.5.5 0 0 1-.4-.59.5.5 0 0 1 .6-.4M16.5 12a.5.5 0 0 1-.5-.5v-3a.5.5 0 0 1 1 0v3a.5.5 0 0 1-.5.5M3 11.5a.5.5 0 0 0 1 0v-3a.5.5 0 0 0-1 0z","paint_bucket":"M9 2.5a.5.5 0 0 0-1 0V4q-.31.1-.56.35L2.35 9.44a1.5 1.5 0 0 0 0 2.12L6.7 15.9a1.5 1.5 0 0 0 2.12 0l5.09-5.09a1.5 1.5 0 0 0 0-2.12L9.56 4.35A2 2 0 0 0 9 4zM8 5.2v1.3a.5.5 0 0 0 1 0V5.2l4.19 4.2a.5.5 0 0 1 .08.6H3.2zm-.6 9.99L3.2 11h9.1l-4.2 4.19a.5.5 0 0 1-.7 0m8.62-3.8a.6.6 0 0 0-1.04 0l-1.65 2.83a2.51 2.51 0 1 0 4.34 0zm-1.82 3.34 1.3-2.24 1.3 2.24a1.51 1.51 0 1 1-2.6 0","text_color":"M10.46 2.31a.5.5 0 0 0-.92 0l-3 7.5a.5.5 0 1 0 .92.38L8.54 7.5h2.92l1.08 2.69a.5.5 0 1 0 .92-.38zM10 3.85l1.06 2.65H8.94zM4.5 12c-.83 0-1.5.67-1.5 1.5v3c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-3c0-.83-.67-1.5-1.5-1.5zM4 13.5c0-.28.22-.5.5-.5h11c.28 0 .5.22.5.5v3a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5z","text_align_left":"M2 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m.5 4.5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1z","text_align_center":"M4 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-2 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5M6.5 14a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1z","text_align_right":"M6 4.5c0-.28.22-.5.5-.5h11a.5.5 0 0 1 0 1h-11a.5.5 0 0 1-.5-.5m-4 5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5M9.5 14a.5.5 0 0 0 0 1h8a.5.5 0 0 0 0-1z","align_top":"M2 3.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5M11 7c0-1.1.9-2 2-2h1a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v5a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1zM6 5a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h1a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM5 7a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z","align_center_vertical":"M10.5 18a.5.5 0 0 1-.5-.5V16H8a2 2 0 0 1-2-2v-1c0-1.1.9-2 2-2h2V9H6a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h4V2.5a.5.5 0 0 1 1 0V4h4a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-4v2h2a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-2v1.5a.5.5 0 0 1-.5.5M6 5a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1zm2 7a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1h5a1 1 0 0 0 1-1v-1a1 1 0 0 0-1-1z","align_bottom":"M2 16.5c0 .28.22.5.5.5h15a.5.5 0 0 0 0-1h-15a.5.5 0 0 0-.5.5m9-3.5c0 1.1.9 2 2 2h1a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2zm2 1a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1zm-7 1a2 2 0 0 1-2-2V5c0-1.1.9-2 2-2h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2zm-1-2a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1H6a1 1 0 0 0-1 1z","text_wrap":"M2 4.5c0-.28.22-.5.5-.5h15a.5.5 0 0 1 0 1h-15a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5H16a3 3 0 1 1 0 6h-4.3l.65.65a.5.5 0 0 1-.7.7l-1.5-1.5a.5.5 0 0 1 0-.7l1.5-1.5a.5.5 0 0 1 .7.7l-.64.65H16a2 2 0 1 0 0-4H2.5a.5.5 0 0 1-.5-.5m0 5c0-.28.22-.5.5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5","table_cells_merge":"M7.35 8.85a.5.5 0 1 0-.7-.7l-1.5 1.5a.5.5 0 0 0 0 .7l1.5 1.5a.5.5 0 0 0 .7-.7l-.64-.65h6.58l-.64.65a.5.5 0 0 0 .7.7l1.5-1.5a.5.5 0 0 0 0-.7l-1.5-1.5a.5.5 0 0 0-.7.7l.64.65H6.71zM6 3a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zM4 7h12v6H4zm10 9H6a2 2 0 0 1-2-2h12a2 2 0 0 1-2 2m2-10H4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2","currency_dollar_euro":"M5.5 2a.5.5 0 0 0-.5.5v.54c-1.7.24-3 1.7-3 3.46v.13c0 1.43.84 2.73 2.14 3.31l.86.38v5.62a2.5 2.5 0 0 1-2-2.45v-.99a.5.5 0 1 0-1 0v.99a3.5 3.5 0 0 0 3 3.46v.55a.5.5 0 0 0 1 0v-.55c1.7-.24 3-1.7 3-3.46v-.12c0-1.43-.84-2.72-2.14-3.3L6 9.66V4.06A2.5 2.5 0 0 1 8 6.5v1a.5.5 0 0 0 1 0v-1a3.5 3.5 0 0 0-3-3.46V2.5a.5.5 0 0 0-.5-.5M3 6.5c0-1.2.86-2.22 2-2.45v5.18l-.45-.2A2.6 2.6 0 0 1 3 6.63zm3 9.44v-5.17l.45.2A2.6 2.6 0 0 1 8 13.37v.12a2.5 2.5 0 0 1-2 2.45M12 10q0-.52.06-1h1.44a.5.5 0 1 0 0-1h-1.26q.33-1.34 1.01-2.3C14.02 4.6 15.03 4 16.1 4c.39 0 .81.11 1.12.31a.5.5 0 1 0 .55-.84A3 3 0 0 0 16.1 3c-1.48 0-2.76.85-3.66 2.12-.57.8-1 1.79-1.23 2.88h-.71a.5.5 0 1 0 0 1h.55a10 10 0 0 0-.05 1h-.5a.5.5 0 0 0 0 1h.55c.16 1.5.65 2.84 1.39 3.88A4.6 4.6 0 0 0 16.1 17c.54 0 1.17-.13 1.68-.48a.5.5 0 0 0-.56-.82c-.3.2-.72.3-1.12.3-1.07 0-2.08-.6-2.85-1.7a7 7 0 0 1-1.2-3.3h1.45a.5.5 0 0 0 0-1z","decimal_arrow_left":"M8.5 3A2.5 2.5 0 0 0 6 5.5v4a2.5 2.5 0 0 0 5 0v-4A2.5 2.5 0 0 0 8.5 3M7 5.5a1.5 1.5 0 1 1 3 0v4a1.5 1.5 0 0 1-3 0zM3 12a1 1 0 1 0 0-2 1 1 0 0 0 0 2m12.5-9A2.5 2.5 0 0 0 13 5.5v3.7q.49-.13 1-.18V5.5a1.5 1.5 0 0 1 3 0v4.1q.48.24.9.58.1-.33.1-.68v-4A2.5 2.5 0 0 0 15.5 3m-1 16a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9m-2.35-4.85a.5.5 0 0 0-.15.35.5.5 0 0 0 .15.35l2 2a.5.5 0 0 0 .7-.7L13.71 15h2.79a.5.5 0 0 0 0-1h-2.8l1.15-1.15a.5.5 0 0 0-.7-.7z","decimal_arrow_right":"M8.5 3A2.5 2.5 0 0 0 6 5.5v4a2.5 2.5 0 0 0 5 0v-4A2.5 2.5 0 0 0 8.5 3M7 5.5a1.5 1.5 0 1 1 3 0v4a1.5 1.5 0 0 1-3 0zM3 12a1 1 0 1 0 0-2 1 1 0 0 0 0 2m12.5-9A2.5 2.5 0 0 0 13 5.5v3.7q.49-.13 1-.18V5.5a1.5 1.5 0 0 1 3 0v4.1q.48.24.9.58.1-.33.1-.68v-4A2.5 2.5 0 0 0 15.5 3m-1 7a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m2.35 4.85a.5.5 0 0 0 .15-.35.5.5 0 0 0-.15-.35l-2-2a.5.5 0 0 0-.7.7L15.29 14H12.5a.5.5 0 0 0 0 1h2.8l-1.15 1.15a.5.5 0 0 0 .7.7z","table_lightning":"M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h6a1.5 1.5 0 0 1-1.41-1H8v-3h2.92l.41-1H8V8h4v2.4l.2-.48c.15-.37.45-.65.8-.8V8h3v1h1zm-13 9V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5M12 7H8V4h4zm1-3h1.64A1.5 1.5 0 0 1 16 5.5V7h-3zM4 7V5.36A1.5 1.5 0 0 1 5.5 4H7v3zm3 1v4H4V8zm5.61 8c.33 0 .56.3.49.62l-.44 1.74c-.12.48.46.83.83.49l4.87-4.55a.75.75 0 0 0-.51-1.3h-.4a.5.5 0 0 1-.48-.66l.56-1.68a.5.5 0 0 0-.47-.66h-3.48a.5.5 0 0 0-.46.3l-2.08 5c-.14.34.1.7.46.7z","table":"M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zm-13 9V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5m8-1.5v3H8v-3zm2.5 3H13v-3h3v1.64A1.5 1.5 0 0 1 14.5 16M12 8v4H8V8zm1 0h3v4h-3zm-1-4v3H8V4zm1 0h1.64A1.5 1.5 0 0 1 16 5.5V7h-3zM7 4v3H4V5.36A1.5 1.5 0 0 1 5.5 4zm0 4v4H4V8z","table_edit":"M17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h3.72l.21-.85.05-.15H8v-3h3.94L13 11.94V8h3v1.23q.48-.2 1-.23zm-13 9V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5M12 8v4H8V8zm0-1H8V4h4zm1-3h1.64A1.5 1.5 0 0 1 16 5.5V7h-3zM4 7V5.36A1.5 1.5 0 0 1 5.5 4H7v3zm3 1v4H4V8zm8.8 2.55-4.82 4.83a2 2 0 0 0-.58 1.02l-.37 1.5a.9.9 0 0 0 1.08 1.07l1.5-.37q.58-.16 1.01-.58l4.83-4.83a1.87 1.87 0 0 0-2.64-2.64M14.66 17 17 14.65Z","table_insert_row":"M3.5 16a.5.5 0 0 0 0 1h13a.5.5 0 0 0 0-1zm0-13a.5.5 0 0 0 0 1h13a.5.5 0 0 0 0-1zM3 11c0 1.1.9 2 2 2h10a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2zm9 1H8V8h4zM5 8h2v4H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1m8 4V8h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1z","table_delete_row":"M16.5 2c.28 0 .5.22.5.5V4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V2.5a.5.5 0 0 1 1 0V4a1 1 0 0 0 1 1h2V2.5a.5.5 0 0 1 1 0V5h4V2.5a.5.5 0 0 1 1 0V5h2a1 1 0 0 0 1-1V2.5c0-.28.22-.5.5-.5m0 16a.5.5 0 0 0 .5-.5V16a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v1.5a.5.5 0 0 0 1 0V16a1 1 0 0 1 1-1h2v2.5a.5.5 0 0 0 1 0V15h4v2.5a.5.5 0 0 0 1 0V15h2a1 1 0 0 1 1 1v1.5c0 .28.22.5.5.5m1-7.5a.5.5 0 0 0 0-1h-4.89a5 5 0 0 1-.48.5l.14.13q.19.18.35.37zm-15-1h4.89l.34.35.14.14-.14.14q-.19.18-.35.37H2.5a.5.5 0 0 1 0-1m9.35 2.35a.5.5 0 0 0 0-.7L10.71 10l1.14-1.15a.5.5 0 0 0-.7-.7L10 9.29 8.85 8.15a.5.5 0 1 0-.7.7L9.29 10l-1.14 1.15a.5.5 0 0 0 .7.7L10 10.71l1.15 1.14c.2.2.5.2.7 0","table_settings":"M14.5 3A2.5 2.5 0 0 1 17 5.5v4.1q-.48-.24-1-.4V8h-3v1.2q-.52.16-1 .4V8H8v4h1.6q-.24.48-.4 1H8v3h1.2q.16.52.4 1H5.5A2.5 2.5 0 0 1 3 14.5v-9A2.5 2.5 0 0 1 5.5 3zM4 13v1.5c0 .78.6 1.42 1.36 1.5H7v-3zm4-6h4V4H8zm6.5-3H13v3h3V5.5c0-.78-.6-1.42-1.36-1.5zM4 5.5V7h3V4H5.5c-.78 0-1.42.6-1.5 1.36zM7 12V8H4v4zm5.06-.56a2 2 0 0 1-1.43 2.48l-.46.12a5 5 0 0 0 .01 1.01l.35.09A2 2 0 0 1 12 17.66l-.13.42q.39.3.84.52l.32-.35a2 2 0 0 1 2.91 0l.34.36q.45-.2.82-.5l-.16-.55a2 2 0 0 1 1.44-2.48l.46-.12a5 5 0 0 0-.01-1.01l-.35-.09A2 2 0 0 1 17 11.34l.13-.42q-.39-.3-.84-.52l-.32.35a2 2 0 0 1-2.91 0l-.34-.36q-.45.2-.82.5zm2.44 4.06a1 1 0 1 1 0-2 1 1 0 0 1 0 2","autosum":"M4.04 3.8a.5.5 0 0 1 .46-.3h11a.5.5 0 1 1 0 1H5.67l4.56 4.73a.5.5 0 0 1 .02.67l-4.68 5.6h9.93a.5.5 0 1 1 0 1h-11a.5.5 0 0 1-.38-.82L9.2 9.6 4.14 4.35a.5.5 0 0 1-.1-.55","arrow_download":"M15.5 17a.5.5 0 0 1 .09 1H4.5a.5.5 0 0 1-.09-1H15.5M10 2a.5.5 0 0 1 .5.41V14.3l3.64-3.65a.5.5 0 0 1 .64-.06l.07.06c.17.17.2.44.06.63l-.06.07-4.5 4.5a.5.5 0 0 1-.25.14L10 16a.5.5 0 0 1-.4-.2l-4.46-4.45a.5.5 0 0 1 .64-.76l.07.06 3.65 3.64V2.5c0-.27.22-.5.5-.5","eraser":"M11.2 2.44a1.5 1.5 0 0 1 2.12 0l4.24 4.24a1.5 1.5 0 0 1 0 2.12L9.36 17h5.14a.5.5 0 1 1 0 1H7.82a1.5 1.5 0 0 1-1.14-.44l-4.24-4.24a1.5 1.5 0 0 1 0-2.12zm1.41.7a.5.5 0 0 0-.7 0L5.53 9.52l4.95 4.95 6.36-6.36a.5.5 0 0 0 0-.71zM9.78 15.18l-4.95-4.95-1.69 1.69a.5.5 0 0 0 0 .7l4.25 4.25c.2.2.5.2.7 0z","arrow_sort":"M2.35 7.35 5 4.71V16.5a.5.5 0 0 0 1 0V4.7l2.65 2.65a.5.5 0 0 0 .7-.7l-3.49-3.5A.5.5 0 0 0 5.5 3a.5.5 0 0 0-.39.18L1.65 6.65a.5.5 0 1 0 .7.7m15.3 5.3L15 15.29V3.5a.5.5 0 0 0-1 0v11.8l-2.65-2.65a.5.5 0 0 0-.7.7l3.49 3.5a.5.5 0 0 0 .36.15.5.5 0 0 0 .39-.18l3.46-3.47a.5.5 0 1 0-.7-.7","filter":"M7.5 13h5a.5.5 0 0 1 .09 1H7.5a.5.5 0 0 1-.09-1zh5zm-2-4h9a.5.5 0 0 1 .09 1H5.5a.5.5 0 0 1-.09-1zh9zm-2-4h13a.5.5 0 0 1 .09 1H3.5a.5.5 0 0 1-.09-1zh13z","search":"M13.73 14.44a6.5 6.5 0 1 1 .7-.7l3.42 3.4a.5.5 0 0 1-.63.77l-.07-.06zm-.71-.71A5.5 5.5 0 0 0 15 9.5a5.5 5.5 0 1 0-1.98 4.23","save":"M3 5c0-1.1.9-2 2-2h8.38a2 2 0 0 1 1.41.59l1.62 1.62A2 2 0 0 1 17 6.62V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1v-4.5c0-.83.67-1.5 1.5-1.5h7c.83 0 1.5.67 1.5 1.5V16a1 1 0 0 0 1-1V6.62a1 1 0 0 0-.3-.7L14.1 4.28a1 1 0 0 0-.71-.29H13v2.5c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 6 6.5V4zm2 0v2.5c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5V4zm7 12v-4.5a.5.5 0 0 0-.5-.5h-7a.5.5 0 0 0-.5.5V16z","arrow_undo":"M5 2.5a.5.5 0 0 0-1 0v4.9c0 .33.27.6.6.6h4.9a.5.5 0 0 0 0-1H5.9l3.48-3.02a4 4 0 0 1 5.25 6.04l-8.17 7.1a.5.5 0 0 0 .65.76l8.17-7.1a5 5 0 0 0-6.56-7.55L5 6.46z","arrow_redo":"M15 2.5a.5.5 0 0 1 1 0v4.9a.6.6 0 0 1-.6.6h-4.9a.5.5 0 0 1 0-1h3.6l-3.48-3.02a4 4 0 1 0-5.24 6.04l8.17 7.1a.5.5 0 1 1-.66.76l-8.17-7.1a5 5 0 1 1 6.56-7.55L15 6.46z","document":"M6 2a2 2 0 0 0-2 2v12c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V7.41c0-.4-.16-.78-.44-1.06l-3.91-3.91A1.5 1.5 0 0 0 10.59 2zM5 4a1 1 0 0 1 1-1h4v3.5c0 .83.67 1.5 1.5 1.5H15v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1zm9.8 3h-3.3a.5.5 0 0 1-.5-.5V3.2z","table_simple":"M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5zm1 5v4c0 .83.67 1.5 1.5 1.5h4v-5.5zm5.5-1V4h-4C4.67 4 4 4.67 4 5.5v4zm1 1V16h4c.83 0 1.5-.67 1.5-1.5v-4zm5.5-1v-4c0-.83-.67-1.5-1.5-1.5h-4v5.5z","image":"M14 7.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0M3 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3zm3-2a2 2 0 0 0-2 2v8q0 .56.28 1.02l4.67-4.59a1.5 1.5 0 0 1 2.1 0l4.67 4.59Q16 14.56 16 14V6a2 2 0 0 0-2-2zm0 12h8a2 2 0 0 0 1.01-.27l-4.66-4.58a.5.5 0 0 0-.7 0l-4.66 4.58A2 2 0 0 0 6 16","shapes":"M7.5 3a4.5 4.5 0 0 0-.5 8.97v1A5.5 5.5 0 1 1 12.98 7h-1A4.5 4.5 0 0 0 7.5 3m3 5A2.5 2.5 0 0 0 8 10.5v5a2.5 2.5 0 0 0 2.5 2.5h5a2.5 2.5 0 0 0 2.5-2.5v-5A2.5 2.5 0 0 0 15.5 8zM9 10.5c0-.83.67-1.5 1.5-1.5h5c.83 0 1.5.67 1.5 1.5v5c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 9 15.5z","chart_multiple":"M16.52 9c.26 0 .48-.2.48-.46V8.5A6.5 6.5 0 0 0 10.5 2h-.04a.47.47 0 0 0-.46.48V8.5c0 .28.22.5.5.5zM11 3.02A5.5 5.5 0 0 1 15.98 8H11zM8 9V5.1A5 5 0 0 0 9 15v1a6 6 0 0 1-.5-11.98c.28-.02.5.2.5.48V9a1 1 0 0 0 1 1h4.5c.28 0 .5.22.48.5l-.06.5H10a2 2 0 0 1-2-2m9 1a1 1 0 0 0-1 1v7a1 1 0 1 0 2 0v-7a1 1 0 0 0-1-1m-3 2a1 1 0 0 0-1 1v5a1 1 0 1 0 2 0v-5a1 1 0 0 0-1-1m-4 3a1 1 0 1 1 2 0v3a1 1 0 1 1-2 0z","link":"M8 6a.5.5 0 0 1 .09 1H6a3 3 0 0 0-.2 6H8a.5.5 0 0 1 .09 1H6a4 4 0 0 1-.22-8H8m6 0a4 4 0 0 1 .22 8H12a.5.5 0 0 1-.09-1H14a3 3 0 0 0 .2-6H12a.5.5 0 0 1-.09-1H14M6 9.5h8a.5.5 0 0 1 .09 1H6a.5.5 0 0 1-.09-1zh8z","comment":"M10.48 13.84h4.92c.9 0 1.6-.71 1.6-1.56V5.57C17 4.7 16.3 4 15.4 4H4.6C3.7 4 3 4.71 3 5.57v6.7c0 .86.7 1.57 1.6 1.57h1.6V17zM6.8 17.8a1 1 0 0 1-1.4-.2 1 1 0 0 1-.2-.59v-2.17h-.6A2.6 2.6 0 0 1 2 12.28V5.57A2.6 2.6 0 0 1 4.6 3h10.8C16.84 3 18 4.15 18 5.57v6.7a2.6 2.6 0 0 1-2.6 2.57h-4.59z","math_formula":"M9.68 3.09q-.26-.06-.7 0-.76.14-1.12.68-.39.57-.46 1.45c0 .2-.04.87-.09 1.78H9.5a.5.5 0 0 1 0 1H7.26c-.13 2.25-.3 5.15-.36 5.94v.07c-.05.57-.11 1.25-.31 1.88-.21.67-.6 1.3-1.33 1.74-1.02.63-2.13.34-2.98-.08a.5.5 0 1 1 .44-.9c.75.38 1.44.49 2.02.13v-.01c.47-.27.73-.68.9-1.18.16-.52.2-1.1.26-1.7v-.03c.06-.8.23-3.64.36-5.86H4.5a.5.5 0 1 1 0-1h1.81l.1-1.84c.05-.7.24-1.4.63-1.96.4-.57 1-.97 1.78-1.1q.59-.08 1.05.01.47.1.89.36a.5.5 0 0 1-.52.86q-.32-.19-.56-.24m7.17 6.06c.2.2.2.5 0 .7l-3.22 3.22 1.4 2.47.04.07q.09.18.15.25.07.12.25.22c.21.03.28-.01.3-.03l.13-.13.1-.14.1-.13a.5.5 0 0 1 .8.6l-.06.08c-.11.16-.28.39-.5.54q-.46.32-1.14.17l-.12-.04q-.43-.21-.67-.56-.12-.16-.2-.33l-.05-.08-.19-.32-1.07-1.9-3.05 3.04a.5.5 0 0 1-.7-.7l3.24-3.25-1.47-2.57a1 1 0 0 0-.32-.32q-.09-.03-.21.04-.18.12-.39.4a.5.5 0 1 1-.8-.6c.16-.2.38-.47.66-.65a1.2 1.2 0 0 1 1.16-.1c.3.16.53.4.7.63q.26.36.42.68l.99 1.76 3.02-3.02c.2-.2.5-.2.7 0","calendar":"M7 11a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m2-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m2-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m4-5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zM4 7h12v7.5c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5zm1.5-3h9c.83 0 1.5.67 1.5 1.5V6H4v-.5C4 4.67 4.67 4 5.5 4","textbox":"M6.5 6a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zM6 9.5c0-.28.22-.5.5-.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 1-.5-.5m.5 2.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1zM17 5.5A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17h9a2.5 2.5 0 0 0 2.5-2.5zM5.5 4h9c.83 0 1.5.67 1.5 1.5v9c0 .83-.67 1.5-1.5 1.5h-9A1.5 1.5 0 0 1 4 14.5v-9C4 4.67 4.67 4 5.5 4","braces":"M6.5 3A2.5 2.5 0 0 0 4 5.5v2.88c0 .5-.28.95-.72 1.17a.5.5 0 0 0 0 .9c.44.22.72.68.72 1.17v2.88A2.5 2.5 0 0 0 6.5 17a.5.5 0 0 0 0-1A1.5 1.5 0 0 1 5 14.5v-2.88c0-.62-.24-1.2-.66-1.62.42-.42.66-1 .66-1.62V5.5C5 4.67 5.67 4 6.5 4a.5.5 0 0 0 0-1m7 0A2.5 2.5 0 0 1 16 5.5v2.88c0 .5.28.95.72 1.17a.5.5 0 0 1 0 .9 1.3 1.3 0 0 0-.72 1.17v2.88a2.5 2.5 0 0 1-2.5 2.5.5.5 0 0 1 0-1c.83 0 1.5-.67 1.5-1.5v-2.88c0-.62.24-1.2.66-1.62A2.3 2.3 0 0 1 15 8.38V5.5c0-.83-.67-1.5-1.5-1.5a.5.5 0 0 1 0-1","data_bar_vertical":"M5 3a2 2 0 0 0-2 2v10a2 2 0 1 0 4 0V5a2 2 0 0 0-2-2M4 5a1 1 0 0 1 2 0v10a1 1 0 1 1-2 0zm4 3a2 2 0 1 1 4 0v7a2 2 0 1 1-4 0zm2-1a1 1 0 0 0-1 1v7a1 1 0 1 0 2 0V8a1 1 0 0 0-1-1m3 4a2 2 0 1 1 4 0v4a2 2 0 1 1-4 0zm2-1a1 1 0 0 0-1 1v4a1 1 0 1 0 2 0v-4a1 1 0 0 0-1-1","text_proofing_tools":"M4.94 3c.21 0 .4.14.47.33l1.77 5a.5.5 0 0 1-.94.34l-.26-.73V8H3.73l-.26.68a.5.5 0 1 1-.94-.36l1.94-5A.5.5 0 0 1 4.94 3m-.02 1.94L4.12 7h1.53zm12.49-.41c-.25-.69-.6-1.1-1.06-1.33-.4-.2-.83-.2-1.1-.2h-.03c-.55 0-1 .19-1.33.49-.32.29-.52.65-.64.99A4 4 0 0 0 13 5.77v.05c0 .39 0 1.09.25 1.73.13.33.33.67.66.93q.48.41 1.25.5c.42.05 1.67.02 2.23-1.24a.5.5 0 1 0-.9-.4c-.3.64-.94.68-1.22.65a1.3 1.3 0 0 1-.73-.28 1.3 1.3 0 0 1-.36-.52A4 4 0 0 1 14 5.8V5.8l.02-.28q.04-.31.16-.68.14-.37.38-.6a1 1 0 0 1 .66-.23c.3 0 .5 0 .7.1.15.08.36.25.55.77a.5.5 0 1 0 .94-.34m-5.94 1.3q.31-.4.32-1.07 0-.57-.22-.96a1.4 1.4 0 0 0-.56-.57c-.4-.23-.84-.23-1-.23H8.5a.5.5 0 0 0-.5.5v5c0 .28.22.5.5.5h1.75c.22 0 .66-.03 1.07-.27.45-.26.8-.74.8-1.49q0-.57-.25-.98a2 2 0 0 0-.4-.42m-.95-1.73q.1.06.18.18a1 1 0 0 1 .1.48c0 .4-.16.54-.28.62-.17.1-.38.12-.5.12H9V4h1q.26-.02.52.1M9.36 6.5h.83c.18 0 .43 0 .62.1q.14.07.2.18.1.12.1.46c0 .38-.14.54-.3.62-.18.11-.42.14-.56.14H9V6.5zm4.4 4.32a.5.5 0 1 0-.78-.64l-3.74 4.58-1.89-1.89a.5.5 0 0 0-.7.71l2.27 2.27a.5.5 0 0 0 .74-.03z","eye":"M3.26 11.6A7 7 0 0 1 10 6c3.2 0 6.06 2.33 6.74 5.6a.5.5 0 0 0 .98-.2A8 8 0 0 0 10 5a8 8 0 0 0-7.72 6.4.5.5 0 0 0 .98.2M10 8a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7m-2.5 3.5a2.5 2.5 0 1 1 5 0 2.5 2.5 0 0 1-5 0","zoom_in":"M8.5 5.5c.28 0 .5.22.5.5v2h2a.5.5 0 0 1 0 1H9v2a.5.5 0 0 1-1 0V9H6a.5.5 0 0 1 0-1h2V6c0-.28.22-.5.5-.5m0-3.5a6.5 6.5 0 0 1 4.94 10.73l3.41 3.42a.5.5 0 0 1-.63.76l-.07-.06-3.42-3.41A6.5 6.5 0 1 1 8.5 2m0 1a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11","grid":"M7.5 11c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 2 16.5v-4c0-.83.67-1.5 1.5-1.5zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4a1.5 1.5 0 0 1-1.5-1.5v-4c0-.83.67-1.5 1.5-1.5zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5m9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5m-9-10C8.33 2 9 2.67 9 3.5v4C9 8.33 8.33 9 7.5 9h-4A1.5 1.5 0 0 1 2 7.5v-4C2 2.67 2.67 2 3.5 2zm9 0c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-4A1.5 1.5 0 0 1 11 7.5v-4c0-.83.67-1.5 1.5-1.5zm-9 1h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5m9 0h-4a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5","table_freeze_row":"M14.5 17a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 14.5 3h-9A2.5 2.5 0 0 0 3 5.5v9A2.5 2.5 0 0 0 5.5 17zM4 12V8h3v4zm12-5H4V5.36A1.5 1.5 0 0 1 5.5 4h9.14A1.5 1.5 0 0 1 16 5.5zM8 8h4v4H8zm-4 6.5V13h3v3H5.36A1.5 1.5 0 0 1 4 14.5m8-1.5v3H8v-3zm4-5v4h-3V8zm0 5v1.64A1.5 1.5 0 0 1 14.5 16H13v-3z","lock_closed":"M10 1a4 4 0 0 1 4 4v2.05a2.5 2.5 0 0 1 2 2.45v6a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-6c0-1.2.86-2.22 2-2.45V5a4 4 0 0 1 4-4M6.5 8C5.67 8 5 8.67 5 9.5v6c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5v-6c0-.83-.67-1.5-1.5-1.5zm3.5 3.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2M10 2a3 3 0 0 0-3 3v2h6V5a3 3 0 0 0-3-3","column":"M16.5 17a.5.5 0 0 0 0-1H16a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h.5a.5.5 0 0 0 0-1H16a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2zM7 5c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zm5 10V5a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1m-8 2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-.5a.5.5 0 0 0 0 1H4a1 1 0 0 1 1 1v10.1a1 1 0 0 1-1 .9h-.5a.5.5 0 1 0 0 1z","add":"M10 2.5c.28 0 .5.22.5.5v6.5H17a.5.5 0 0 1 0 1h-6.5V17a.5.5 0 0 1-1 0v-6.5H3a.5.5 0 0 1 0-1h6.5V3c0-.28.22-.5.5-.5","chevron_down":"M15.85 7.65c.2.2.2.5 0 .7l-5.46 5.49a.55.55 0 0 1-.78 0L4.15 8.35a.5.5 0 1 1 .7-.7L10 12.8l5.15-5.16c.2-.2.5-.2.7 0","number_symbol":"M8.99 2.6a.5.5 0 0 0-.98-.2L7.09 7H3.5a.5.5 0 1 0 0 1h3.39l-.8 4H2.5a.5.5 0 0 0 0 1h3.4L5 17.4a.5.5 0 1 0 .98.2l.92-4.6h5l-.9 4.4a.5.5 0 0 0 .98.2l.95-4.6h3.56a.5.5 0 0 0 0-1h-3.36l.82-4h3.54a.5.5 0 1 0 0-1h-3.33l.9-4.39a.5.5 0 1 0-.98-.2l-.95 4.6H8.11zM7.91 8h5.03l-.82 4h-5z","print":"M5 4.5C5 3.67 5.67 3 6.5 3h7c.83 0 1.5.67 1.5 1.5V5h.5A2.5 2.5 0 0 1 18 7.5v5c0 .83-.67 1.5-1.5 1.5H15v1.5c0 .83-.67 1.5-1.5 1.5h-7A1.5 1.5 0 0 1 5 15.5V14H3.5A1.5 1.5 0 0 1 2 12.5v-5A2.5 2.5 0 0 1 4.5 5H5zM6 5h8v-.5a.5.5 0 0 0-.5-.5h-7a.5.5 0 0 0-.5.5zm-1 8v-1.5c0-.83.67-1.5 1.5-1.5h7c.83 0 1.5.67 1.5 1.5V13h1.5a.5.5 0 0 0 .5-.5v-5c0-.83-.67-1.5-1.5-1.5h-11C3.67 6 3 6.67 3 7.5v5c0 .28.22.5.5.5zm1.5-2a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h7a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5z","document_landscape":"M18 14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6c0-1.1.9-2 2-2h8.59q.62.01 1.06.44l3.91 3.91c.28.28.44.67.44 1.06zm-2 1a1 1 0 0 0 1-1v-4h-3.5A1.5 1.5 0 0 1 12 8.5V5H4a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1zm-3-9.8v3.3c0 .28.22.5.5.5h3.3z","ruler":"M12.5 2c.83 0 1.5.67 1.5 1.5v13c0 .83-.67 1.5-1.5 1.5h-5A1.5 1.5 0 0 1 6 16.5v-13C6 2.67 6.67 2 7.5 2zm-5 1a.5.5 0 0 0-.5.5v1h2.5a.5.5 0 0 1 0 1H7V7h3.5a.5.5 0 0 1 0 1H7v1.5h2.5a.5.5 0 0 1 0 1H7V12h3.5a.5.5 0 0 1 0 1H7v1.5h2.5a.5.5 0 0 1 0 1H7v1c0 .28.22.5.5.5h5a.5.5 0 0 0 .5-.5v-13a.5.5 0 0 0-.5-.5z","calculator":"M8 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0m0 3a1 1 0 1 1-2 0 1 1 0 0 1 2 0m5-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0m-4-2a1 1 0 1 0 0-2 1 1 0 0 0 0 2m1 2a1 1 0 1 1-2 0 1 1 0 0 1 2 0M7.5 4C6.67 4 6 4.67 6 5.5v1C6 7.33 6.67 8 7.5 8h5c.83 0 1.5-.67 1.5-1.5v-1c0-.83-.67-1.5-1.5-1.5zM7 5.5c0-.28.22-.5.5-.5h5c.28 0 .5.22.5.5v1a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5zm9 10a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 4 15.5v-11A2.5 2.5 0 0 1 6.5 2h7A2.5 2.5 0 0 1 16 4.5zm-1-11c0-.83-.67-1.5-1.5-1.5h-7C5.67 3 5 3.67 5 4.5v11c0 .83.67 1.5 1.5 1.5h7c.83 0 1.5-.67 1.5-1.5z","data_pie":"M18 9.14c-.01.5-.44.86-.94.86H11a1 1 0 0 1-1-1V2.94c0-.5.37-.93.86-.94H11a7 7 0 0 1 7 7.14M11 3v6h6a6 6 0 0 0-6-6M9 4.52a.5.5 0 0 0-.54-.5 7 7 0 1 0 7.52 7.52.5.5 0 0 0-.5-.54H10.5A1.5 1.5 0 0 1 9 9.5zM3 11a6 6 0 0 1 5-5.92V9.5a2.5 2.5 0 0 0 2.5 2.5h4.42A6 6 0 0 1 3 11","data_histogram":"M8 5v11h4V5a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1M7 9V5c0-1.1.9-2 2-2h2a2 2 0 0 1 2 2v1h2a2 2 0 0 1 2 2v8.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5V11c0-1.1.9-2 2-2zm0 7v-6H5a1 1 0 0 0-1 1v5zm6 0h3V8a1 1 0 0 0-1-1h-2z","document_margins":"M6.5 13a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 1 0v5a.5.5 0 0 1-.5.5m7 0a.5.5 0 0 1-.5-.5v-5a.5.5 0 0 1 1 0v5a.5.5 0 0 1-.5.5M4 4c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zm3-1v2.5a.5.5 0 0 1-1 0V3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1v-2.5a.5.5 0 0 1 1 0V17h6v-2.5a.5.5 0 0 1 1 0V17a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1v2.5a.5.5 0 0 1-1 0V3z","orientation":"M3.25 5a.25.25 0 0 0-.25.25v.25a.5.5 0 0 1-1 0v-.25C2 4.56 2.56 4 3.25 4h.25a.5.5 0 0 1 0 1zM5 4.5c0-.28.22-.5.5-.5h1a.5.5 0 0 1 0 1h-1a.5.5 0 0 1-.5-.5M8 4.5c0-.28.22-.5.5-.5h.25C9.44 4 10 4.56 10 5.25v.25a.5.5 0 0 1-1 0v-.25A.25.25 0 0 0 8.75 5H8.5a.5.5 0 0 1-.5-.5m14.85 5.85-.15.16a3.5 3.5 0 0 1-.2 6.99.5.5 0 0 1 0-1 2.5 2.5 0 0 0 .22-5l.13.15a.5.5 0 0 1-.7.7l-1-1a.5.5 0 0 1 0-.7l1-1a.5.5 0 0 1 .7.7M2 10.5C2 9.67 2.67 9 3.5 9h8c.83 0 1.5.67 1.5 1.5v4c0 .83-.67 1.5-1.5 1.5h-8A1.5 1.5 0 0 1 2 14.5zm1.5-.5a.5.5 0 0 0-.5.5v4c0 .28.22.5.5.5h8a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 0-.5-.5zM9.5 9a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 1 0v1a.5.5 0 0 1-.5.5M3 7.5a.5.5 0 0 0-1 0v1a.5.5 0 0 0 1 0z","page_fit":"M5.5 6C4.67 6 4 6.67 4 7.5v1a.5.5 0 0 0 1 0v-1c0-.28.22-.5.5-.5h1a.5.5 0 0 0 0-1zm8 0a.5.5 0 0 0 0 1h1c.28 0 .5.22.5.5v1a.5.5 0 0 0 1 0v-1c0-.83-.67-1.5-1.5-1.5zM5 11.5a.5.5 0 0 0-1 0v1c0 .83.67 1.5 1.5 1.5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 1-.5-.5zm11 0a.5.5 0 0 0-1 0v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 0 0 1h1c.83 0 1.5-.67 1.5-1.5zM2 6c0-1.1.9-2 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm1 0v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1m2.5 0C4.67 6 4 6.67 4 7.5v1a.5.5 0 0 0 1 0v-1c0-.28.22-.5.5-.5h1a.5.5 0 0 0 0-1zM5 11.5a.5.5 0 0 0-1 0v1c0 .83.67 1.5 1.5 1.5h1a.5.5 0 0 0 0-1h-1a.5.5 0 0 1-.5-.5z","scale_fit":"M6.88 7.92a.5.5 0 0 1-.05.7l-1 .88H8.5a.5.5 0 0 1 0 1H5.83l1 .87a.5.5 0 1 1-.66.76l-2-1.75a.5.5 0 0 1 0-.76l2-1.75a.5.5 0 0 1 .7.05m7.29 2.58-1 .87a.5.5 0 0 0 .66.76l2-1.75a.5.5 0 0 0 0-.76l-2-1.75a.5.5 0 0 0-.66.76l1 .87H11.5a.5.5 0 0 0 0 1zM2 6c0-1.1.9-2 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zm2-1a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z","document_page_break":"M16 2.5V6c0 .83-.68 1.5-1.5 1.5H5.49A1.5 1.5 0 0 1 4 6V2.5a.5.5 0 1 1 1 0V6c0 .28.21.5.49.5h9.01A.5.5 0 0 0 15 6V2.5c0-.28.23-.5.5-.5s.5.22.5.5m-13 7a.5.5 0 0 0 0 1h1.2a.5.5 0 0 0 0-1zm3.2 0a.5.5 0 0 0 0 1h1.2a.5.5 0 0 0 0-1zm2.7.5c0-.28.22-.5.5-.5h1.2a.5.5 0 0 1 0 1H9.4a.5.5 0 0 1-.5-.5m3.7-.5a.5.5 0 0 0 0 1h1.2a.5.5 0 0 0 0-1zm2.7.5c0-.28.22-.5.5-.5H17a.5.5 0 0 1 0 1h-1.2a.5.5 0 0 1-.5-.5m.7 4v3.5a.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5V14a.5.5 0 0 0-.5-.5H5.49a.5.5 0 0 0-.5.5v3.5a.5.5 0 0 1-.5.5.5.5 0 0 1-.49-.5V14c0-.83.67-1.5 1.49-1.5h9.01c.82 0 1.5.67 1.5 1.5","translate":"M4.08 4.22c.7-.21 1.7-.34 2.84 0 1.01.3 1.56.9 1.83 1.56.26.63.26 1.27.26 1.67v5.05a.5.5 0 0 1-1 0v-.53q-.47.29-1.05.55c-.78.34-1.74.6-2.64.42a3 3 0 0 1-2.25-2.09c-.29-.97-.08-2.1.8-2.84a4.6 4.6 0 0 1 3.21-1c.71.03 1.38.17 1.93.32 0-.37-.03-.79-.18-1.17-.16-.4-.48-.77-1.19-.98a4 4 0 0 0-3.15.37h-.01a.5.5 0 0 1-.57-.82h.01l.02-.02.3-.17q.3-.16.84-.32M6.04 8a3.6 3.6 0 0 0-2.52.77 1.7 1.7 0 0 0-.5 1.79c.2.66.73 1.23 1.5 1.39.6.12 1.33-.04 2.04-.35.58-.26 1.1-.6 1.45-.85V8.37a8 8 0 0 0-1.97-.36m8.43-1.34a.5.5 0 0 0-.94-.34c-.18.5-.37 1.22-.47 1.65q-.74.04-1.53 0a.5.5 0 1 0-.06 1q.7.04 1.36 0-.17.87-.25 1.56a4.7 4.7 0 0 0-2.3 2.3c-.44 1.02-.4 2.17.25 2.85.43.46 1.06.53 1.64.4q.64-.16 1.28-.61l.08.2a.5.5 0 0 0 .93-.36l-.23-.53a6.7 6.7 0 0 0 1.68-3.6c.77.26 1.28.8 1.5 1.38.38 1.04-.04 2.55-2.11 3.47a.5.5 0 1 0 .4.92c2.43-1.08 3.26-3.07 2.64-4.73A3.4 3.4 0 0 0 16 10.17V10a.5.5 0 1 0-1 0v.02q-.64-.02-1.36.13l.23-1.25a21 21 0 0 0 2.24-.41.5.5 0 0 0-.22-.98q-.92.23-1.77.35c.1-.38.23-.85.35-1.2m-3.27 6.57c.23-.52.64-1.06 1.3-1.5q-.01.94.13 1.61.16.71.38 1.2-.58.45-1.06.56c-.39.09-.6 0-.69-.1-.27-.3-.4-.97-.06-1.77m3.73-2.22a6 6 0 0 1-1.15 2.76l-.17-.62a7 7 0 0 1-.09-1.94l.13-.04q.7-.18 1.28-.16","zoom_out":"M11 8a.5.5 0 0 1 0 1H6a.5.5 0 0 1 0-1zM8.5 2a6.5 6.5 0 0 1 4.94 10.73l3.41 3.42a.5.5 0 0 1-.63.76l-.07-.06-3.42-3.41A6.5 6.5 0 1 1 8.5 2m0 1a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11","window_new":"M14 3a3 3 0 0 1 3 3v6a3 3 0 0 1-2.13 2.87A3 3 0 0 1 12 17H7.5A4.5 4.5 0 0 1 3 12.5V8a3 3 0 0 1 2.13-2.87A3 3 0 0 1 8 3zM5 6.27A2 2 0 0 0 4 8v4.5A3.5 3.5 0 0 0 7.5 16H12a2 2 0 0 0 1.73-1H8a3 3 0 0 1-3-3zM8 4a2 2 0 0 0-2 2v6c0 1.1.9 2 2 2h6a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm5.5 2c.28 0 .5.22.5.5v4a.5.5 0 0 1-1 0V7.7l-4.15 4.15a.5.5 0 1 1-.7-.7L12.29 7H9.5a.5.5 0 0 1 0-1z","split_vertical":"M10 2.5a.5.5 0 0 0-1 0v15a.5.5 0 0 0 1 0zM4 4a2 2 0 0 0-2 2v8c0 1.1.9 2 2 2h4v-1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h4V4zm7 0v1h4a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-4v1h4a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z","arrow_clockwise":"M4 10a6 6 0 0 1 10.47-4H12.5a.5.5 0 0 0 0 1h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-1 0v1.6a7 7 0 1 0 1.98 4.36.5.5 0 1 0-1 .08L16 10a6 6 0 0 1-12 0","checkmark_circle":"M10 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16m0 1a7 7 0 1 0 0 14 7 7 0 0 0 0-14m3.36 4.65c.17.17.2.44.06.63l-.06.07-4 4a.5.5 0 0 1-.64.07l-.07-.06-2-2a.5.5 0 0 1 .63-.77l.07.06L9 11.3l3.65-3.65c.2-.2.51-.2.7 0","database":"M4 5c0-1 .88-1.76 1.9-2.22C6.98 2.28 8.43 2 10 2s3.02.29 4.1.78C15.12 3.24 16 3.99 16 5v10c0 1-.88 1.76-1.9 2.22-1.08.5-2.53.78-4.1.78s-3.02-.29-4.1-.78C4.88 16.76 4 16.01 4 15zm1 0c0 .37.36.88 1.32 1.31.91.42 2.22.69 3.68.69s2.77-.27 3.68-.69C14.64 5.88 15 5.37 15 5s-.36-.88-1.32-1.31A9 9 0 0 0 10 3c-1.46 0-2.77.27-3.68.69C5.36 4.12 5 4.63 5 5m10 1.7q-.41.3-.9.52c-1.08.5-2.53.78-4.1.78s-3.02-.29-4.1-.78A5 5 0 0 1 5 6.7V15c0 .37.36.88 1.32 1.31.91.42 2.22.69 3.68.69s2.77-.27 3.68-.69c.96-.43 1.32-.94 1.32-1.31z","arrow_sync":"M11.41 3.64a.5.5 0 0 0 0-.71L9.3.8a.5.5 0 0 0-.7.7l1 1a7.5 7.5 0 0 0-4.08 13.5.5.5 0 0 0 .6-.8A6.5 6.5 0 0 1 10.14 3.5L8.59 5.04a.5.5 0 0 0 .7.7zM8.6 16.36a.5.5 0 0 0 0 .71l2.12 2.12a.5.5 0 0 0 .7-.7l-1-1a7.5 7.5 0 0 0 4.07-13.5.5.5 0 1 0-.59.8q.37.28.7.61a6.5 6.5 0 0 1-4.73 11.1l1.55-1.55a.5.5 0 1 0-.7-.7z","book_open":"M10 16c-.46.6-1.18 1-2 1H3.5A1.5 1.5 0 0 1 2 15.5v-11C2 3.67 2.67 3 3.5 3H8c.82 0 1.54.4 2 1 .46-.6 1.18-1 2-1h4.5c.83 0 1.5.67 1.5 1.5v11c0 .83-.67 1.5-1.5 1.5H12a2.5 2.5 0 0 1-2-1M3 4.5v11c0 .28.22.5.5.5H8c.83 0 1.5-.67 1.5-1.5v-9C9.5 4.67 8.83 4 8 4H3.5a.5.5 0 0 0-.5.5m7.5 10c0 .83.67 1.5 1.5 1.5h4.5a.5.5 0 0 0 .5-.5v-11a.5.5 0 0 0-.5-.5H12c-.83 0-1.5.67-1.5 1.5z","shield_lock":"M9.72 2.08a.5.5 0 0 1 .56 0q2.9 1.94 6.3 2.43A.5.5 0 0 1 17 5v4.34q-.4-.57-1-.94V5.43a16 16 0 0 1-5.6-2.08L10 3.1l-.4.25A16 16 0 0 1 4 5.43V9.5c0 3.4 1.97 5.86 6 7.46V17a2 2 0 0 0 .24.94l-.06.03a.5.5 0 0 1-.36 0C5.31 16.23 3 13.39 3 9.5V5a.5.5 0 0 1 .43-.5 15 15 0 0 0 6.3-2.42M12.5 12v-1a2 2 0 1 1 4 0v1h.5a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1zm1-1v1h2v-1a1 1 0 1 0-2 0m1.75 4a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0","text_font_size":"M13 3.5c.2 0 .4.13.47.32l3 8v.02l1.5 3.98a.5.5 0 1 1-.94.36l-1.38-3.68h-5.3l-1.38 3.68a.5.5 0 0 1-.93 0L6.96 13.5H4.04l-1.08 2.69a.5.5 0 1 1-.92-.38l1.2-2.98v-.03l1.8-4.49a.5.5 0 0 1 .92 0l1.8 4.5v.02l.73 1.79 1.04-2.78v-.03l3-7.99A.5.5 0 0 1 13 3.5m-2.28 8h4.56L13 5.42zm-4.16 1L5.5 9.85 4.44 12.5z","form":"M5.5 5a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1zm1 6a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3m0-1a.5.5 0 1 1 0-1 .5.5 0 0 1 0 1M8 13.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0m-1 0a.5.5 0 1 0-1 0 .5.5 0 0 0 1 0m2-4c0-.28.22-.5.5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5m.5 3.5a.5.5 0 0 0 0 1h5a.5.5 0 0 0 0-1zM6 3a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V6a3 3 0 0 0-3-3zM4 6c0-1.1.9-2 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z","text_effects":"M11.62 4.1a1.75 1.75 0 0 0-3.24 0l-3.02 7.46-.03.07-1.2 2.96a1.75 1.75 0 0 0 3.24 1.32L8.14 14h3.72l.77 1.9a1.75 1.75 0 0 0 3.24-1.3l-1.2-2.97-.03-.07zm-1.18 6.4L10 9.41l-.44 1.09zm.26-6.03 3.03 7.48v.03l1.22 2.99a.75.75 0 0 1-1.4.56L12.54 13H7.47l-1.02 2.53a.75.75 0 0 1-1.4-.56l1.21-2.99.02-.03L9.3 4.47a.75.75 0 0 1 1.39 0m1.22 7.03H8.08L10 6.75z","table_freeze_column":"M14.5 3A2.5 2.5 0 0 1 17 5.5v9a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-9A2.5 2.5 0 0 1 5.5 3zM8 16h4v-3H8zm5 0h1.5c.78 0 1.42-.6 1.5-1.36V13h-3zm-1-4V8H8v4zm4-4h-3v4h3zm-4-1V4H8v3zm2.5-3H13v3h3V5.5c0-.78-.6-1.42-1.36-1.5zm-9 12H7V4H5.5c-.78 0-1.42.6-1.5 1.36v9.14c0 .78.6 1.42 1.36 1.5z"};
+const ic=n=>`<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="${IC[n]||''}"/></svg>`;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= constantes e estado ================= */
+const NR=10000,NC=104,DCW=76,DRH=21;
+const CN=c=>{let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
+const COLS=[...Array(NC)].map((_,i)=>CN(i));
+const ci=s=>s.toUpperCase().split('').reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
+const key=(r,c)=>COLS[c]+(r+1);
+const pk=k=>{const m=k.match(/^([A-Z]+)(\d+)$/);return[+m[2]-1,ci(m[1])]};
+const wrap=$('#wrap'),sz=$('#sz'),chb=$('#chb'),rhb=$('#rhb'),cells=$('#cells'),cur=$('#cur'),ed=$('#ed'),fx=$('#fx'),nb=$('#nb'),ks=$('#ks');
+let B,si=0,sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0},editing=null,showF=false,clip=null,painter=null,undoS=[],redoS=[],Z=1;
+let curFill='#ffff00',curFont='#c00000';
+const S=()=>B.sheets[si];
+const demo=()=>({v:2,name:'Despesas da casa',sheets:[{name:'Despesas',cw:{0:170,1:96,2:96,3:96,4:104},rh:{0:30},mg:[],cells:{
+A1:{v:'Despesas da casa',b:1,sz:20,color:'#1e7145',va:'m'},
+A3:{v:'Despesa',b:1,fill:'#e3f1e9',bb:1},B3:{v:'Outubro',b:1,fill:'#e3f1e9',al:'r',bb:1},C3:{v:'Novembro',b:1,fill:'#e3f1e9',al:'r',bb:1},D3:{v:'Dezembro',b:1,fill:'#e3f1e9',al:'r',bb:1},E3:{v:'Média',b:1,fill:'#e3f1e9',al:'r',bb:1},
+A4:{v:'Eletricidade'},B4:{v:'62,40',f:'eur'},C4:{v:'71,15',f:'eur'},D4:{v:'84,90',f:'eur'},E4:{v:'=MÉDIA(B4:D4)',f:'eur'},
+A5:{v:'Água'},B5:{v:'18,70',f:'eur'},C5:{v:'17,95',f:'eur'},D5:{v:'19,20',f:'eur'},E5:{v:'=MÉDIA(B5:D5)',f:'eur'},
+A6:{v:'Gás'},B6:{v:'24',f:'eur'},C6:{v:'31,50',f:'eur'},D6:{v:'38,75',f:'eur'},E6:{v:'=MÉDIA(B6:D6)',f:'eur'},
+A7:{v:'Internet e telemóvel'},B7:{v:'45,99',f:'eur'},C7:{v:'45,99',f:'eur'},D7:{v:'45,99',f:'eur'},E7:{v:'=MÉDIA(B7:D7)',f:'eur'},
+A8:{v:'Supermercado'},B8:{v:'312,45',f:'eur'},C8:{v:'298,10',f:'eur'},D8:{v:'356,80',f:'eur'},E8:{v:'=MÉDIA(B8:D8)',f:'eur'},
+A9:{v:'Combustível (mota)'},B9:{v:'58',f:'eur'},C9:{v:'42,30',f:'eur'},D9:{v:'36,10',f:'eur'},E9:{v:'=MÉDIA(B9:D9)',f:'eur'},
+A10:{v:'Total',b:1,bt:1,bb:3},B10:{v:'=SOMA(B4:B9)',f:'eur',b:1,bt:1,bb:3},C10:{v:'=SOMA(C4:C9)',f:'eur',b:1,bt:1,bb:3},D10:{v:'=SOMA(D4:D9)',f:'eur',b:1,bt:1,bb:3},E10:{v:'=SOMA(E4:E9)',f:'eur',b:1,bt:1,bb:3},
+A12:{v:'Variação dez/nov',i:1},D12:{v:'=D10/C10-1',f:'pct',d:1,color:'#c00000'},
+A13:{v:'Mês mais caro',i:1},D13:{v:'=ÍNDICE(B3:D3;1;CORRESP(MÁXIMO(B10:D10);B10:D10;0))',al:'r'},
+A14:{v:'Próxima revisão',i:1},D14:{v:'15/01/2027'}
+}},{name:'Folha2',cw:{},rh:{},mg:[],cells:{}}]});
+function norm(b){if(!b||!b.sheets)return null;b.sheets.forEach(s=>{s.cw=s.cw||{};s.rh=s.rh||{};s.mg=s.mg||[];s.cells=s.cells||{};
+ if(!b.v)for(const k in s.cells){const c=s.cells[k];if(c.bb===1)c.bb=2}});b.v=2;return b}
+try{B=norm(JSON.parse(localStorage.getItem('celula-v1')))}catch(e){}
+if(!B)B=demo();
+
+/* ================= motor de cálculo (HyperFormula) ================= */
+const HF=window.HyperFormula;
+const LANG=JSON.parse(JSON.stringify(HF.languages.ptPT));
+Object.assign(LANG.functions,{COUNT:'CONTAR',COUNTA:'CONTAR.VAL',COUNTIF:'CONTAR.SE',COUNTIFS:'CONTAR.SE.S',SUMIF:'SOMA.SE',SUMIFS:'SOMA.SE.S',AVERAGEIF:'MÉDIA.SE',IFERROR:'SE.ERRO',IFNA:'SE.NÃO.DISP',ROUNDUP:'ARRED.PARA.CIMA',ROUNDDOWN:'ARRED.PARA.BAIXO',WEEKDAY:'DIA.SEMANA',MID:'SEG.TEXTO',LEN:'NÚM.CARAT',TRIM:'COMPACTAR',UPPER:'MAIÚSCULAS',LOWER:'MINÚSCULAS',PROPER:'INICIAL.MAIÚSCULA',SUBSTITUTE:'SUBST',REPLACE:'SUBSTITUIR',FIND:'LOCALIZAR',SEARCH:'PROCURAR',SQRT:'RAIZQ',MOD:'RESTO',ISBLANK:'É.CÉL.VAZIA',ISNUMBER:'É.NÚM',ISERROR:'É.ERRO',CHOOSE:'SELECIONAR'});
+Object.assign(LANG.errors,{ERROR:'#ERRO!',CYCLE:'#CIRC!'});
+HF.registerLanguage('ptPT2',LANG);
+const CFG={licenseKey:'gpl-v3',language:'ptPT2',decimalSeparator:',',thousandSeparator:' ',functionArgSeparator:';',dateFormats:['DD/MM/YYYY','DD/MM/YY','DD-MM-YYYY'],timeFormats:['hh:mm','hh:mm:ss'],localeLang:'pt-PT',maxRows:NR,maxColumns:NC,smartRounding:true};
+const FNAMES=Object.values(LANG.functions).sort((a,b)=>a.localeCompare(b,'pt'));
+let hf;
+const num=s=>{if(typeof s==='number')return s;if(s==null)return NaN;let t=String(s).trim().replace(/[€\s\u00a0]/g,'');
+ if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'');t=t.replace(',','.');if(!/^-?(\d+\.?\d*|\.\d+)(e-?\d+)?$/i.test(t))return NaN;return +t};
+function toHF(v,cl){if(v==null||v==='')return null;v=String(v);
+ if(v[0]==='='){return v.replace(/("[^"]*")|\b(VERDADEIRO|FALSO)\b(?!\s*\()/gi,(m,s,b)=>s||b+'()')}
+ if(cl&&cl.f==='txt')return "'"+v.replace(/^'/,'');
+ if(v[0]==="'")return v;
+ const t=v.trim();
+ if(/^-?[\d\s.]*,?\d+\s*%$/.test(t)){const n=num(t.replace('%',''));if(!isNaN(n))return n/100}
+ const n=num(t);if(!isNaN(n))return n;
+ return v}
+function autoFmt(cl){const t=String(cl.v).trim();if(cl.f||t[0]==='=')return;if(/€/.test(t)&&!isNaN(num(t)))cl.f='eur';else if(/%$/.test(t)&&!isNaN(num(t.replace('%','')))){cl.f='pct';const d=(t.split(',')[1]||'').replace(/\D/g,'').length;if(d)cl.d=d}}
+function grid2(sh){let mr=0,mc=0;for(const k in sh.cells){const[r,c]=pk(k);if(r+1>mr)mr=r+1;if(c+1>mc)mc=c+1}
+ const a=[...Array(mr)].map(()=>Array(mc).fill(null));for(const k in sh.cells){const[r,c]=pk(k);a[r][c]=toHF(sh.cells[k].v,sh.cells[k])}return a}
+function rebuild(){const o={};B.sheets.forEach(s=>o[s.name]=grid2(s));try{hf&&hf.destroy()}catch(e){}hf=HF.buildFromSheets(o,CFG)}
+const sid=i=>hf.getSheetId(B.sheets[i].name);
+function hv(r,c,i=si){try{return hf.getCellValue({sheet:sid(i),row:r,col:c})}catch(e){return null}}
+function htype(r,c,i=si){try{return hf.getCellValueDetailedType({sheet:sid(i),row:r,col:c})}catch(e){return ''}}
+function hset(r,c,cl,i=si){try{hf.setCellContents({sheet:sid(i),row:r,col:c},[[cl?toHF(cl.v,cl):null]])}catch(e){rebuild()}}
+const isErr=v=>v&&typeof v==='object'&&'value' in v;
+
+/* ================= formatação de valores ================= */
+const NF={};const nf=o=>{const k=JSON.stringify(o);return NF[k]||(NF[k]=new Intl.NumberFormat('pt-PT',o))};
+const ser2d=v=>new Date(Date.UTC(1899,11,30)+Math.round(v*864e5));
+const p2=n=>String(n).padStart(2,'0');
+const AUTO={NUMBER_DATE:'date',NUMBER_TIME:'time',NUMBER_DATETIME:'dt',NUMBER_CURRENCY:'eur',NUMBER_PERCENT:'pct'};
+function fmt(v,cl,ty){if(v==null||v==='')return '';if(isErr(v))return v.value;if(typeof v==='boolean')return v?'VERDADEIRO':'FALSO';
+ if(typeof v!=='number')return String(v);const f=cl.f||AUTO[ty]||'',d=cl.d;
+ switch(f){case 'eur':return nf({style:'currency',currency:'EUR',useGrouping:'always',minimumFractionDigits:d??2,maximumFractionDigits:d??2}).format(v);
+ case 'pct':return nf({style:'percent',minimumFractionDigits:d??0,maximumFractionDigits:d??0}).format(v);
+ case 'num':return nf({minimumFractionDigits:d??2,maximumFractionDigits:d??2,useGrouping:cl.th?'always':false}).format(v);
+ case 'date':{const x=ser2d(v);return `${p2(x.getUTCDate())}/${p2(x.getUTCMonth()+1)}/${x.getUTCFullYear()}`}
+ case 'datel':return ser2d(v).toLocaleDateString('pt-PT',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ case 'time':{const x=ser2d(v);return `${p2(x.getUTCHours())}:${p2(x.getUTCMinutes())}:${p2(x.getUTCSeconds())}`}
+ case 'dt':{const x=ser2d(v);return `${p2(x.getUTCDate())}/${p2(x.getUTCMonth()+1)}/${x.getUTCFullYear()} ${p2(x.getUTCHours())}:${p2(x.getUTCMinutes())}`}
+ default:if(d!=null)return nf({minimumFractionDigits:d,maximumFractionDigits:d,useGrouping:!!cl.th}).format(v);return nf({maximumFractionDigits:10,useGrouping:!!cl.th}).format(+v.toPrecision(11))}}
+const disp=(r,c,i=si)=>{const cl=B.sheets[i].cells[key(r,c)];if(!cl)return '';if(showF&&i===si)return cl.v;return fmt(hv(r,c,i),cl,htype(r,c,i))};
+
+/* ================= geometria ================= */
+let cx,ry,HW,HH;
+const cw=c=>(S().cw[c]??DCW)*Z,rh=r=>(S().rh[r]??DRH)*Z;
+function geo(){const nh=document.body.classList.contains('noh');HW=nh?0:Math.round(46*Z);HH=nh?0:Math.round(22*Z);chb.style.display=rhb.style.display=nh?'none':'';cx=new Float64Array(NC+1);ry=new Float64Array(NR+1);
+ for(let c=0;c<NC;c++)cx[c+1]=cx[c]+cw(c);for(let r=0;r<NR;r++)ry[r+1]=ry[r]+rh(r);
+ sz.style.width=HW+cx[NC]+'px';sz.style.height=HH+ry[NR]+'px';chb.style.width=HW+cx[NC]+'px';chb.style.height=HH+'px';
+ const cn=$('#cnr');cn.style.width=HW+'px';cn.style.height=HH+'px';rhb.style.width=HW+'px';rhb.style.height=ry[NR]+'px';
+ document.documentElement.style.setProperty('--z',Z);win=null}
+const bs=(a,x)=>{let lo=0,hi=a.length-2;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m]<=x)lo=m;else hi=m-1}return lo};
+const colAt=x=>bs(cx,Math.max(0,x)),rowAt=y=>bs(ry,Math.max(0,y));
+
+/* ================= uniões ================= */
+let MG=new Map();
+function mgIndex(){MG=new Map();S().mg.forEach((m,i)=>{for(let r=m[0];r<=m[2];r++)for(let c=m[1];c<=m[3];c++)MG.set(r*NC+c,m)})}
+const mAt=(r,c)=>MG.get(r*NC+c);
+function expand(n){let ch=true;while(ch){ch=false;for(const m of S().mg){if(m[0]<=n.r2&&m[2]>=n.r1&&m[1]<=n.c2&&m[3]>=n.c1){if(m[0]<n.r1){n.r1=m[0];ch=true}if(m[2]>n.r2){n.r2=m[2];ch=true}if(m[1]<n.c1){n.c1=m[1];ch=true}if(m[3]>n.c2){n.c2=m[3];ch=true}}}}return n}
+const nr=()=>expand({r1:Math.min(sel.r1,sel.r2),r2:Math.max(sel.r1,sel.r2),c1:Math.min(sel.c1,sel.c2),c2:Math.max(sel.c1,sel.c2)});
+
+/* ================= desenho ================= */
+const cvs=document.createElement('canvas').getContext('2d');
+const BD={1:'1px solid var(--bd)',2:'2px solid var(--bd)',3:'3px double var(--bd)'};
+const fontOf=cl=>`${cl.i?'italic ':''}${cl.b?'700 ':'400 '}${(cl.sz||14.67)*Z}px ${cl.ff?cl.ff+',':''}Calibri,Carlito,'Segoe UI',system-ui,sans-serif`;
+let win=null,dirty=true;
+function render(force){if(!hf)return;const t=wrap.scrollTop,l=wrap.scrollLeft,H=wrap.clientHeight,W=wrap.clientWidth;
+ const r0=Math.max(0,rowAt(t)-4),r1=Math.min(NR-1,rowAt(t+H)+4),c0=Math.max(0,colAt(l)-2),c1=Math.min(NC-1,colAt(l+W)+2);
+ if(!force&&!dirty&&win&&r0>=win.r0&&r1<=win.r1&&c0>=win.c0&&c1<=win.c1)return;
+ const R0=Math.max(0,r0-12),R1=Math.min(NR-1,r1+12),C0=Math.max(0,c0-3),C1=Math.min(NC-1,c1+3);win={r0:R0,r1:R1,c0:C0,c1:C1};dirty=false;
+ const sh=S(),gl=!document.body.classList.contains('nogl');let h='';
+ const has=(r,c)=>{const k=sh.cells[key(r,c)];return k&&k.v!==''&&k.v!=null};
+ const seen=new Set();
+ for(let r=R0;r<=R1;r++){let skip=-1;for(let c=C0;c<=C1;c++){
+  if(c<=skip)continue;
+  const m=mAt(r,c);let R2=r,CC2=c;
+  if(m){if(seen.has(m))continue;seen.add(m);R2=m[2];CC2=m[3];if(m[0]!==r||m[1]!==c){r=r;}}
+  const ar=m?m[0]:r,ac=m?m[1]:c,cl=sh.cells[key(ar,ac)];
+  let x=HW+cx[ac],y=HH+ry[ar],w=cx[CC2+1]-cx[ac],hh=ry[R2+1]-ry[ar];
+  let st=`left:${x}px;top:${y}px;`,cls='k',txt='';
+  const bR=(cl&&cl.br)||(sh.cells[key(ar,CC2+1)]||{}).bl,bB=(cl&&cl.bb)||(sh.cells[key(R2+1,ac)]||{}).bt;
+  if(bR)st+=`border-right:${BD[bR]};`;else if(!gl)st+='border-right-color:transparent;';
+  if(bB)st+=`border-bottom:${BD[bB]};`;else if(!gl)st+='border-bottom-color:transparent;';
+  let sh2='';if(cl&&cl.bt&&ar===0)sh2+=`inset 0 ${cl.bt}px var(--bd),`;if(cl&&cl.bl&&ac===0)sh2+=`inset ${cl.bl}px 0 var(--bd),`;if(sh2)st+=`box-shadow:${sh2.slice(0,-1)};`;
+  if(cl){const v=showF?cl.v:hv(ar,ac),ty=showF?'':htype(ar,ac);txt=showF?String(cl.v):fmt(v,cl,ty);
+   const isn=!showF&&typeof v==='number',isb=!showF&&(typeof v==='boolean'||isErr(v));
+   if(isn&&!cl.wr){cvs.font=fontOf(cl);const avail=w-5;if(cvs.measureText(txt).width>avail){
+    if(!cl.f&&cl.d==null&&!AUTO[ty]){let ok=false;for(let k=9;k>=0;k--){const s=nf({maximumFractionDigits:k,useGrouping:!!cl.th}).format(v);if(cvs.measureText(s).width<=avail){txt=s;ok=true;break}}
+     if(!ok){const s=v.toExponential(2).replace('.',',').replace('e+','E+').replace('e-','E-');txt=cvs.measureText(s).width<=avail?s:''}}
+    if(cvs.measureText(txt).width>avail||!txt)txt='#'.repeat(Math.max(1,Math.floor(avail/cvs.measureText('#').width)))}}
+   const al=cl.al||(isn?'r':isb?'c':'l');
+   st+=`justify-content:${al==='r'?'flex-end':al==='c'?'center':'flex-start'};`;if(al==='c')st+='text-align:center;';if(al==='r')st+='text-align:right;';
+   if(cl.va)st+=`align-items:${cl.va==='t'?'flex-start':cl.va==='m'?'center':'flex-end'};`;
+   st+=`font:${fontOf(cl)};`;if(cl.u||cl.s)st+=`text-decoration:${cl.u?'underline ':''}${cl.s?'line-through':''};`;
+   if(cl.color)st+=`color:${cl.color};`;else if(isErr(v))st+='color:#c42b1c;';
+   if(cl.fill)st+=`background:${cl.fill};`+(cl.color?'':'color:#242424;');
+   if(cl.wr)cls+=' wr';
+   else if(txt&&al==='l'&&!m&&typeof v==='string'){cvs.font=fontOf(cl);const need=cvs.measureText(txt).width+8;let c2=c;while(x+w-HW-cx[ac]<need&&c2+1<NC&&!has(r,c2+1)&&!mAt(r,c2+1)){c2++;w+=cw(c2)}
+    if(c2>c){cls+=' sp';if(!cl.fill)st+='background:var(--pn);';skip=-1;
+     const bR2=(sh.cells[key(r,c2)]||{}).br||(sh.cells[key(r,c2+1)]||{}).bl;st=st.replace(/border-right:[^;]*;|border-right-color:transparent;/,'')+(bR2?`border-right:${BD[bR2]};`:gl?'':'border-right-color:transparent;')}}
+  }else st+=`font:${14.67*Z}px Calibri,Carlito,'Segoe UI',system-ui,sans-serif;`;
+  h+=`<div class="${cls}" style="${st}width:${w}px;height:${hh}px">${esc(txt)}</div>`;
+  if(m)c=CC2;
+ }}
+ cells.innerHTML=h;headers();drawSel()}
+function headers(){const n=nr();let h='';const fs=`font-size:${12*Z}px;`;
+ for(let c=win.c0;c<=win.c1;c++){const s=c>=n.c1&&c<=n.c2;h+=`<div class="h${s?(n.r1===0&&n.r2===NR-1?' ha':' hs'):''}" style="left:${HW+cx[c]}px;width:${cx[c+1]-cx[c]}px;height:${HH}px;${fs}">${COLS[c]}</div>`}
+ chb.querySelectorAll('.h').forEach(e=>e.remove());chb.insertAdjacentHTML('beforeend',h);h='';
+ for(let r=win.r0;r<=win.r1;r++){const s=r>=n.r1&&r<=n.r2;h+=`<div class="h${s?(n.c1===0&&n.c2===NC-1?' ha':' hs'):''}" style="top:${ry[r]}px;height:${ry[r+1]-ry[r]}px;width:${HW}px;${fs}">${r+1}</div>`}
+ rhb.innerHTML=h}
+const rect=(n)=>({x:HW+cx[n.c1],y:HH+ry[n.r1],w:cx[n.c2+1]-cx[n.c1],h:ry[n.r2+1]-ry[n.r1]});
+const place=(el,q,pad=0)=>Object.assign(el.style,{display:'block',left:q.x-pad+'px',top:q.y-pad+'px',width:q.w+pad*2+'px',height:q.h+pad*2+'px'});
+function drawSel(scroll){if(!win)return;const n=nr(),q=rect(n),m=mAt(sel.r,sel.c),a=m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3]}:{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c};
+ const single=n.r1===a.r1&&n.r2===a.r2&&n.c1===a.c1&&n.c2===a.c2;
+ if(single)$('#tint').style.display='none';else place($('#tint'),q);
+ if(single)$('#act').style.display='none';else place($('#act'),rect(a));
+ place(cur,q,1);
+ if(clip&&clip.si===si)place($('#cpy'),rect(clip.n),1);else $('#cpy').style.display='none';
+ const cl=S().cells[key(sel.r,sel.c)];
+ nb.value=single?key(a.r1,a.c1):`${n.r2-n.r1+1}L x ${n.c2-n.c1+1}C`;
+ if(document.activeElement!==fx)fx.value=cl?cl.v:'';
+ if(win){chb.querySelectorAll('.h').forEach((e,i)=>{const c=win.c0+i;e.className='h'+(c>=n.c1&&c<=n.c2?(n.r1===0&&n.r2===NR-1?' ha':' hs'):'')});
+  rhb.querySelectorAll('.h').forEach((e,i)=>{const r=win.r0+i;e.className='h'+(r>=n.r1&&r<=n.r2?(n.c1===0&&n.c2===NC-1?' ha':' hs'):'')})}
+ stats(n);ribState();
+ if(scroll){const t=rect(a),vw=wrap.clientWidth,vh=wrap.clientHeight;
+  if(t.x-HW<wrap.scrollLeft)wrap.scrollLeft=t.x-HW;else if(t.x+t.w>wrap.scrollLeft+vw)wrap.scrollLeft=Math.min(t.x-HW,t.x+t.w-vw);
+  if(t.y-HH<wrap.scrollTop)wrap.scrollTop=t.y-HH;else if(t.y+t.h>wrap.scrollTop+vh)wrap.scrollTop=t.y+t.h-vh}}
+let rq=0;wrap.addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(()=>{rq=0;render()})},{passive:true});
+function stats(n){const st=$('#stat');if((n.r2-n.r1+1)*(n.c2-n.c1+1)<2||(n.r2-n.r1+1)*(n.c2-n.c1+1)>200000){st.textContent='';return}
+ const sh=S();let cnt=0,sum=0,nn=0;for(const k in sh.cells){const[r,c]=pk(k);if(r<n.r1||r>n.r2||c<n.c1||c>n.c2)continue;const v=hv(r,c);if(v==null||v==='')continue;cnt++;if(typeof v==='number'){sum+=v;nn++}}
+ if(cnt<2){st.textContent='';return}const f=x=>nf({maximumFractionDigits:2}).format(x);
+ st.innerHTML=(nn?`<span>Média: ${f(sum/nn)}</span>`:'')+`<span>Contagem: ${cnt}</span>`+(nn?`<span>Soma: ${f(sum)}</span>`:'')}
+function refresh(){dirty=true;mgIndex();render(true);saveSoon()}
+function go(r,c,ext){r=Math.max(0,Math.min(NR-1,r));c=Math.max(0,Math.min(NC-1,c));
+ if(ext){sel.r2=r;sel.c2=c}else{const m=mAt(r,c);sel=m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3],r:m[0],c:m[1]}:{r1:r,c1:c,r2:r,c2:c,r,c}}
+ drawSel(true);render()}
+
+/* ================= edição ================= */
+function snap(){modified=true;undoS.push(JSON.stringify(B));if(undoS.length>80)undoS.shift();redoS=[]}
+function setCell(r,c,v,i=si){const sh=B.sheets[i],k=key(r,c);const cl=sh.cells[k]||(sh.cells[k]={});cl.v=v;autoFmt(cl);
+ if(v===''&&Object.keys(cl).length===1){delete sh.cells[k];hset(r,c,null,i)}else hset(r,c,cl,i)}
+function edRect(){const m=mAt(sel.r,sel.c);return rect(m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3]}:{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c})}
+function edSize(){const q=edRect(),cl=S().cells[key(editing.r,editing.c)]||{};cvs.font=fontOf(cl);const need=cvs.measureText(ed.value).width+14;
+ ed.style.width=Math.max(q.w+2,Math.min(need,wrap.clientWidth-40))+'px'}
+function startEdit(init){const q=edRect();editing={r:sel.r,c:sel.c,typed:init!=null};const cl=S().cells[key(sel.r,sel.c)]||{};
+ Object.assign(ed.style,{display:'block',left:q.x-1+'px',top:q.y-1+'px',height:q.h+2+'px',font:fontOf(cl),textAlign:'left',background:cl.fill||'var(--pn)'});
+ ed.value=init!=null?init:(cl.v??'');fx.value=ed.value;edSize();ed.focus({preventScroll:true});ed.setSelectionRange(ed.value.length,ed.value.length);$('#md').textContent=init!=null?'Introduzir':'Editar';refTrack=null}
+function commit(v){if(!editing)return;const{r,c}=editing;editing=null;ed.style.display='none';$('#md').textContent='Pronto';
+ const old=(S().cells[key(r,c)]||{}).v??'';v=v.trim()===''?'':v;
+ if(v.startsWith('=')){const o=(v.match(/\(/g)||[]).length-(v.match(/\)/g)||[]).length;if(o>0)v+=')'.repeat(o)}
+ if(String(old)!==v){snap();setCell(r,c,v);const cl=S().cells[key(r,c)];
+  if(cl&&S().cw[c]==null&&!mAt(r,c)&&typeof hv(r,c)==='number'){cvs.font=fontOf(cl);const wv=cvs.measureText(disp(r,c)).width/Z+10;if(wv>DCW)S().cw[c]=Math.ceil(wv);geo()}
+  refresh()}else drawSel();ks.focus({preventScroll:true})}
+function cancel(){editing=null;ed.style.display='none';$('#md').textContent='Pronto';drawSel();ks.focus({preventScroll:true})}
+ed.addEventListener('input',()=>{fx.value=ed.value;edSize();refTrack=null});
+fx.addEventListener('input',()=>{if(editing)ed.value=fx.value});
+fx.addEventListener('focus',()=>{if(!editing){editing={r:sel.r,c:sel.c};$('#md').textContent='Editar'}});
+fx.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();commit(fx.value);go(sel.r+1,sel.c)}else if(e.key==='Escape')cancel()});
+$('#fxo').onclick=()=>{if(editing)commit(document.activeElement===fx?fx.value:ed.value)};$('#fxx').onclick=cancel;
+function f4(inp){const p=inp.selectionStart,s=inp.value;const re=/(\$?)([A-Z]{1,3})(\$?)(\d+)/gi;let m,hit=null;while((m=re.exec(s))){if(m.index<=p&&re.lastIndex>=p-0){hit=m}}if(!hit)return;
+ const[a,dc,col,dr,row]=hit;const st=dc&&dr?0:dc?2:dr?1:3,nx=[`${col}${row}`,`$${col}$${row}`,`${col}$${row}`,`$${col}${row}`][(st+1)%4];
+ inp.value=s.slice(0,hit.index)+nx+s.slice(hit.index+a.length);const np=hit.index+nx.length;inp.setSelectionRange(np,np);fx.value=inp.value}
+ed.addEventListener('keydown',e=>{const mv={Enter:[1,0],Tab:[0,1]}[e.key];
+ if(e.key==='Escape'){e.preventDefault();cancel()}
+ else if(e.key==='F4'){e.preventDefault();f4(ed)}
+ else if(mv){e.preventDefault();commit(ed.value);go(sel.r+(e.shiftKey?-mv[0]:mv[0]),sel.c+(e.shiftKey?-mv[1]:mv[1]))}
+ else if(editing&&editing.typed&&e.key.startsWith('Arrow')&&!ed.value.startsWith('=')){e.preventDefault();commit(ed.value);const d={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];go(sel.r+d[0],sel.c+d[1])}});
+ed.addEventListener('blur',()=>setTimeout(()=>{const a=document.activeElement;if(editing&&a!==fx&&a!==ed&&!$('#pop').contains(a)&&!$('#dlg').contains(a))commit(ed.value)},0));
+nb.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const v=nb.value.trim().toUpperCase().replace(/\$/g,'');let m=v.match(/^([A-Z]{1,3})(\d+)(?::([A-Z]{1,3})(\d+))?$/);
+ if(m){go(+m[2]-1,ci(m[1]));if(m[3])go(+m[4]-1,ci(m[3]),true)}else toast('Referência inválida.');ks.focus()}});
+
+/* ================= teclado ================= */
+ks.addEventListener('input',()=>{const v=ks.value;ks.value='';if(v&&!editing)startEdit(v)});
+function edgeJump(dr,dc,ext){const sh=S();let r=ext?sel.r2:sel.r,c=ext?sel.c2:sel.c;const has=(r,c)=>!!(sh.cells[key(r,c)]&&sh.cells[key(r,c)].v!=='');
+ const nr2=r+dr,nc2=c+dc;if(nr2<0||nc2<0||nr2>=NR||nc2>=NC)return go(r,c,ext);
+ if(has(r,c)&&has(nr2,nc2)){while(r+dr>=0&&c+dc>=0&&r+dr<NR&&c+dc<NC&&has(r+dr,c+dc)){r+=dr;c+=dc}}
+ else{r=nr2;c=nc2;while(!has(r,c)&&r+dr>=0&&c+dc>=0&&r+dr<NR&&c+dc<NC){r+=dr;c+=dc}}
+ go(r,c,ext)}
+function onKey(e){if(editing)return;const k=e.key,ctl=e.ctrlKey||e.metaKey;
+ const AR={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+ if(AR){e.preventDefault();if(ctl)return edgeJump(AR[0],AR[1],e.shiftKey);if(e.shiftKey)go(sel.r2+AR[0],sel.c2+AR[1],true);else{const m=mAt(sel.r,sel.c);go(AR[0]>0&&m?m[2]+1:AR[1]>0&&m?sel.r:sel.r+AR[0],AR[1]>0&&m?m[3]+1:AR[0]>0&&m?sel.c:sel.c+AR[1])}return}
+ if(k==='Enter'||k==='Tab'){e.preventDefault();const n=nr();const d=k==='Enter'?[1,0]:[0,1],sg=e.shiftKey?-1:1;
+  if(n.r1!==n.r2||n.c1!==n.c2){let r=sel.r+d[0]*sg,c=sel.c+d[1]*sg;if(r>n.r2){r=n.r1;c++}if(c>n.c2){c=n.c1;r++}if(r>n.r2)r=n.r1;if(r<n.r1)r=n.r2;if(c<n.c1)c=n.c2;sel.r=r;sel.c=c;drawSel(true)}else go(sel.r+d[0]*sg,sel.c+d[1]*sg);return}
+ if(k==='F2'){e.preventDefault();startEdit();return}
+ if(k==='Escape'){if(clip){clip=null;drawSel()}return}
+ if(k==='Delete'||k==='Backspace'){e.preventDefault();const n=nr();if(k==='Backspace'&&n.r1===n.r2&&n.c1===n.c2){startEdit('');return}act('clearC');return}
+ if(k==='Home'){e.preventDefault();ctl?go(0,0):go(sel.r,0);return}
+ if(k==='End'&&ctl){e.preventDefault();let mr=0,mc=0;for(const x in S().cells){const[r,c]=pk(x);mr=Math.max(mr,r);mc=Math.max(mc,c)}go(mr,mc);return}
+ if(k==='PageDown'||k==='PageUp'){e.preventDefault();const rows=Math.max(1,Math.floor(wrap.clientHeight/(DRH*Z))-1);go(sel.r+(k==='PageDown'?rows:-rows),sel.c,e.shiftKey);return}
+ if(ctl){const m={z:'undo',y:'redo',b:'bold',i:'italic',u:'under',c:'copy',x:'cut',s:'save',d:'fillD',r:'fillR',f:'find',h:'replace',a:'selAll',g:'goto','5':'strike'}[k.toLowerCase()];if(m){e.preventDefault();act(m)}}}
+ks.addEventListener('keydown',onKey);
+document.addEventListener('keydown',e=>{if(e.target!==document.body||editing)return;ks.focus({preventScroll:true});onKey(e);if(!e.defaultPrevented&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();startEdit(e.key)}});
+$('#rb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+ks.addEventListener('paste',e=>{if(editing)return;e.preventDefault();const t=(e.clipboardData||{}).getData?.('text/plain')??'';
+ if(clip&&t.replace(/\r/g,'')===clip.text)return pasteSel();if(!t)return pasteSel();pasteText(t)});
+function pasteText(t){const rows=t.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));snap();
+ hf.batch(()=>rows.forEach((row,i)=>row.forEach((v,j)=>{const r=sel.r+i,c=sel.c+j;if(r<NR&&c<NC)setCell(r,c,v)})));
+ sel.r2=Math.min(NR-1,sel.r+rows.length-1);sel.c2=Math.min(NC-1,sel.c+Math.max(...rows.map(r=>r.length))-1);sel.r1=sel.r;sel.c1=sel.c;refresh()}
+
+/* ================= toque e rato ================= */
+let drag=null,lastTap={t:0},refTrack=null;
+function rcAt(e){const b=sz.getBoundingClientRect();return{r:rowAt(e.clientY-b.top-HH),c:colAt(e.clientX-b.left-HW),x:e.clientX-b.left-HW,y:e.clientY-b.top-HH}}
+function refIns(n){const a=key(n.r1,n.c1),b=key(n.r2,n.c2),t=a===b?a:a+':'+b;const s=ed.value;
+ if(refTrack){ed.value=s.slice(0,refTrack.p)+t+s.slice(refTrack.p+refTrack.len);refTrack.len=t.length}else{refTrack={p:s.length,len:t.length};ed.value=s+t}
+ fx.value=ed.value;edSize();ed.focus({preventScroll:true})}
+const canRef=()=>editing&&ed.style.display==='block'&&/^=/.test(ed.value)&&(refTrack||/[=(;:+\-*/^&<>]\s*$/.test(ed.value));
+wrap.addEventListener('pointerdown',e=>{
+ if(e.target.id==='fh'){e.preventDefault();e.stopPropagation();wrap.setPointerCapture?.(e.pointerId);drag={mode:'fill',n:nr()};return}
+ if(e.target===ed)return;
+ if(e.target.closest('#cnr')){if(editing)commit(ed.value);sel={r1:0,c1:0,r2:NR-1,c2:NC-1,r:0,c:0};render(true);ks.focus({preventScroll:true});return}
+ const hc=e.target.closest('#chb'),hr=e.target.closest('#rhb'),p=rcAt(e);
+ if(hc){const x=p.x+wrap.scrollLeft*0;const c=colAt(p.x),edge=Math.abs(cx[c+1]-p.x)<6?c:Math.abs(cx[c]-p.x)<6&&c>0?c-1:-1;
+  if(edge>=0){e.preventDefault();const now=Date.now();if(now-lastTap.t<400&&lastTap.rz==='c'+edge){autofit(edge);lastTap={t:0};return}lastTap={t:now,rz:'c'+edge};drag={mode:'cw',c:edge,x0:e.clientX,w0:S().cw[edge]??DCW};return}
+  if(editing)commit(ed.value);if(e.shiftKey){sel.c2=c;sel.r1=0;sel.r2=NR-1}else sel={r1:0,r2:NR-1,c1:c,c2:c,r:0,c};drag={mode:'col'};render(true);ks.focus({preventScroll:true});return}
+ if(hr){const r=rowAt(p.y),edge=Math.abs(ry[r+1]-p.y)<5?r:Math.abs(ry[r]-p.y)<5&&r>0?r-1:-1;
+  if(edge>=0){e.preventDefault();drag={mode:'rh',r:edge,y0:e.clientY,h0:S().rh[edge]??DRH};return}
+  if(editing)commit(ed.value);if(e.shiftKey){sel.r2=r;sel.c1=0;sel.c2=NC-1}else sel={r1:r,r2:r,c1:0,c2:NC-1,r,c:0};drag={mode:'row'};render(true);ks.focus({preventScroll:true});return}
+ if(p.x<0||p.y<0)return;const{r,c}=p;
+ if(canRef()){e.preventDefault();refTrack=refTrack&&refTrack.fixed?null:refTrack;const n={r1:r,c1:c,r2:r,c2:c};refIns(n);drag={mode:'ref',a:{r,c}};return}
+ if(editing)commit(ed.value);
+ if(painter){snap();const n=nr();const pr=painter;const m=mAt(r,c);applyFmt(r,c,pr);painter=null;refresh();return}
+ const now=Date.now();if(now-lastTap.t<400&&lastTap.r===r&&lastTap.c===c){lastTap={t:0};const m=mAt(r,c);sel=m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3],r:m[0],c:m[1]}:{r1:r,c1:c,r2:r,c2:c,r,c};drawSel();startEdit();return}lastTap={t:now,r,c};
+ if(e.shiftKey){sel.r2=r;sel.c2=c}else{const m=mAt(r,c);sel=m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3],r:m[0],c:m[1]}:{r1:r,c1:c,r2:r,c2:c,r,c}}
+ render();drawSel();if(e.pointerType==='mouse')drag={mode:'sel'};ks.focus({preventScroll:true})});
+wrap.addEventListener('mousedown',e=>{if(e.target!==ed)e.preventDefault()});
+addEventListener('pointermove',e=>{if(!drag)return;const p=rcAt(e);
+ if(drag.mode==='cw'){S().cw[drag.c]=Math.max(8,Math.round(drag.w0+(e.clientX-drag.x0)/Z));geo();render(true);return}
+ if(drag.mode==='rh'){S().rh[drag.r]=Math.max(8,Math.round(drag.h0+(e.clientY-drag.y0)/Z));geo();render(true);return}
+ if(drag.mode==='sel'){sel.r2=p.r;sel.c2=p.c;drawSel();return}
+ if(drag.mode==='col'){sel.c2=p.c;render(true);return}if(drag.mode==='row'){sel.r2=p.r;render(true);return}
+ if(drag.mode==='ref'){refIns({r1:Math.min(drag.a.r,p.r),c1:Math.min(drag.a.c,p.c),r2:Math.max(drag.a.r,p.r),c2:Math.max(drag.a.c,p.c)});return}
+ if(drag.mode==='fill'){const n=drag.n;let t={...n};const dr=p.r-n.r2,dc=p.c-n.c2;if(dr>0&&dr>=dc)t.r2=p.r;else if(dc>0)t.c2=p.c;drag.t=t;place($('#fil'),rect(t))}});
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;
+ if(d.mode==='cw'||d.mode==='rh')saveSoon();
+ if(d.mode==='ref'&&refTrack)refTrack=null;
+ if(d.mode==='fill'){$('#fil').style.display='none';if(d.t&&(d.t.r2!==d.n.r2||d.t.c2!==d.n.c2))fillSeries(d.n,d.t)}});
+wrap.addEventListener('contextmenu',e=>{if(e.target.closest('#chb,#rhb,#cells')||e.target===wrap||e.target.closest('#sz')){e.preventDefault();const p=rcAt(e);const n=nr();if(p.x>=0&&p.y>=0&&(p.r<n.r1||p.r>n.r2||p.c<n.c1||p.c>n.c2)){sel={r1:p.r,c1:p.c,r2:p.r,c2:p.c,r:p.r,c:p.c};drawSel()}cellMenu(e.clientX,e.clientY)}});
+function applyFmt(r,c,p){const k=key(r,c);const cl=S().cells[k]||(S().cells[k]={v:''});const v=cl.v;for(const x in cl)if(x!=='v')delete cl[x];Object.assign(cl,p,{v})}
+function autofit(c){const sh=S();let w=20;cvs.font=fontOf({});for(const k in sh.cells){const[r,cc]=pk(k);if(cc!==c||mAt(r,c))continue;const cl=sh.cells[k];cvs.font=fontOf(cl);w=Math.max(w,cvs.measureText(disp(r,c)).width/Z+10)}
+ snap();sh.cw[c]=Math.ceil(w);geo();refresh()}
+
+/* ================= preenchimento ================= */
+function shiftF(f,dr,dc){if(String(f)[0]!=='=')return f;return f.replace(/("[^"]*")|((?:'[^']+'|[A-Za-zÀ-ÿ0-9_]+)!)?(\$?)([A-Z]{1,3})(\$?)(\d+)(?![\w(])/g,(m,str,shn,da,c,dd,r)=>{if(str)return str;let cc=ci(c),rr=+r;if(!da)cc+=dc;if(!dd)rr+=dr;if(cc<0||rr<1||cc>=NC)return '#REF!';return (shn||'')+da+COLS[cc]+dd+rr})}
+function fillSeries(n,t){snap();const sh=S();const down=t.r2>n.r2;
+ const lines=down?[...Array(n.c2-n.c1+1)].map((_,i)=>n.c1+i):[...Array(n.r2-n.r1+1)].map((_,i)=>n.r1+i);
+ hf.batch(()=>{for(const L of lines){const src=[];const len=down?n.r2-n.r1+1:n.c2-n.c1+1;for(let i=0;i<len;i++){const r=down?n.r1+i:L,c=down?L:n.c1+i;src.push({cl:sh.cells[key(r,c)],r,c})}
+  const lit=src.map(s=>s.cl&&String(s.cl.v)[0]!=='='?toHF(s.cl.v,s.cl):null);
+  const allNum=lit.every(x=>typeof x==='number');const isDate=src.length===1&&src[0].cl&&htype(src[0].r,src[0].c).startsWith('NUMBER_DATE');
+  let step=null;if(allNum&&src.length>1)step=(lit[lit.length-1]-lit[0])/(src.length-1);if(isDate)step=1;
+  const tm=src.length===1&&typeof lit[0]==='string'&&/^(.*?)(\d+)$/.exec(lit[0]);
+  const end=down?t.r2:t.c2,from=down?n.r2+1:n.c2+1;
+  for(let p=from,i=0;p<=end;p++,i++){const s=src[i%src.length],r=down?p:L,c=down?L:p,k=key(r,c);
+   if(!s.cl){delete sh.cells[k];hset(r,c,null);continue}const nc={...s.cl};
+   if(step!=null&&!isNaN(step)){const base=lit[lit.length-1]+step*(i+1);nc.v=isDate?fmt(base,{f:'date'}):nf({maximumFractionDigits:10,useGrouping:false}).format(+base.toPrecision(12))}
+   else if(tm){nc.v=tm[1]+(+tm[2]+i+1)}
+   else nc.v=shiftF(s.cl.v,down?r-s.r:0,down?0:c-s.c);
+   sh.cells[k]=nc;hset(r,c,nc)}}});
+ sel.r1=n.r1;sel.c1=n.c1;sel.r2=t.r2;sel.c2=t.c2;refresh()}
+
+/* ================= operações ================= */
+const later=n=>toast(`«${n}» chega numa próxima fase.`);
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2800)}
+let svT;function saveSoon(){clearTimeout(svT);svT=setTimeout(()=>save(true),400)}
+function save(q){try{localStorage.setItem('celula-v1',JSON.stringify(B));if(!q)toast('Livro guardado neste dispositivo.')}catch(e){if(!q)toast('Não foi possível guardar neste navegador.')}}
+function restore(st){B=norm(JSON.parse(st));si=Math.min(si,B.sheets.length-1);rebuild();geo();sheets();title();refresh()}
+function eachSel(fn){const n=nr();const sh=S();for(let r=n.r1;r<=Math.min(n.r2,n.r1+NR);r++)for(let c=n.c1;c<=n.c2;c++){const m=mAt(r,c);if(m&&(m[0]!==r||m[1]!==c))continue;const k=key(r,c);fn(sh.cells[k]||(sh.cells[k]={v:''}),r,c)}
+ for(const k in sh.cells){const c=sh.cells[k];if(c.v===''&&Object.keys(c).length===1)delete sh.cells[k]}}
+function bigSel(){const n=nr();return (n.r2-n.r1+1)*(n.c2-n.c1+1)>50000}
+function eachFmt(fn){if(bigSel()){const n=nr(),sh=S();for(const k in sh.cells){const[r,c]=pk(k);if(r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2)fn(sh.cells[k],r,c)}return}eachSel(fn)}
+function toggle(p){snap();const on=!(S().cells[key(sel.r,sel.c)]||{})[p];eachFmt(cl=>{if(on)cl[p]=1;else delete cl[p]});refresh()}
+function setP(p,v){snap();eachFmt(cl=>{if(v==null)delete cl[p];else cl[p]=v});refresh()}
+function title(){$('#ttl').textContent=(B.name||'Livro1')+' — Célula';const s=document.querySelector('#sb .smp');if(s)s.style.visibility=B.name==='Despesas da casa'?'':'hidden'}
+function sortSel(dir){const n=nr();if(n.r1===n.r2)return toast('Selecione as linhas a ordenar.');if(n.r2-n.r1>5000)return toast('Selecione só a área com dados.');snap();const sh=S(),rows=[];
+ for(let r=n.r1;r<=n.r2;r++){const o=[];for(let c=n.c1;c<=n.c2;c++)o.push(sh.cells[key(r,c)]);const v=hv(r,sel.c);rows.push({o,k:v==null?'':isErr(v)?'':v,r})}
+ rows.sort((a,b)=>{const x=a.k,y=b.k;if(x===''&&y!=='')return 1;if(y===''&&x!=='')return -1;return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'pt'))*dir});
+ rows.forEach((rw,i)=>rw.o.forEach((cl,j)=>{const k=key(n.r1+i,n.c1+j);if(cl){const nc={...cl};nc.v=shiftF(cl.v,n.r1+i-rw.r,0);sh.cells[k]=nc}else delete sh.cells[k]}));rebuild();refresh()}
+function structOp(kind,ins){const n=nr(),sh=S(),id=sid(si);const rows=kind==='r';const a=rows?n.r1:n.c1,cnt=rows?n.r2-n.r1+1:n.c2-n.c1+1;
+ if(!ins&&cnt>=(rows?NR:NC))return toast('Não é possível eliminar tudo.');
+ snap();try{if(rows)(ins?hf.addRows(id,[a,cnt]):hf.removeRows(id,[a,cnt]));else(ins?hf.addColumns(id,[a,cnt]):hf.removeColumns(id,[a,cnt]))}catch(e){toast('Não foi possível: '+(e.message||e));undoS.pop();return}
+ const nc={};for(const k in sh.cells){let[r,c]=pk(k);let p=rows?r:c;if(!ins&&p>=a&&p<a+cnt)continue;if(p>=a)p+=ins?cnt:-cnt;if(p<0||p>=(rows?NR:NC))continue;nc[rows?key(p,c):key(r,p)]=sh.cells[k]}sh.cells=nc;
+ const mp=o=>{const x={};for(const k in o){let p=+k;if(!ins&&p>=a&&p<a+cnt)continue;if(p>=a)p+=ins?cnt:-cnt;x[p]=o[k]}return x};if(rows)sh.rh=mp(sh.rh);else sh.cw=mp(sh.cw);
+ sh.mg=sh.mg.map(m=>{m=[...m];const i0=rows?0:1,i1=rows?2:3;if(ins){if(m[i0]>=a){m[i0]+=cnt;m[i1]+=cnt}else if(m[i1]>=a)m[i1]+=cnt}else{const e=a+cnt-1;if(m[i0]>e){m[i0]-=cnt;m[i1]-=cnt}else if(m[i1]>=a){if(m[i0]>=a&&m[i1]<=e)return null;m[i1]=Math.max(m[i0],m[i1]-Math.min(cnt,m[i1]-Math.max(a,m[i0])+1))}}return m}).filter(Boolean);
+ B.sheets.forEach((s,i)=>{const id2=sid(i);for(const k in s.cells){const cl=s.cells[k];if(String(cl.v)[0]==='='){const[r,c]=pk(k);try{const f=hf.getCellFormula({sheet:id2,row:r,col:c});if(f)cl.v=f.replace(/\b(VERDADEIRO|FALSO)\(\)/g,'$1')}catch(e){}}}});
+ geo();refresh()}
+function copySel(cut){const n=nr();if(bigSel())return toast('A seleção é demasiado grande para copiar.');const cs=[],lines=[];
+ for(let r=n.r1;r<=n.r2;r++){const row=[],ln=[];for(let c=n.c1;c<=n.c2;c++){const cl=S().cells[key(r,c)];row.push(cl?{...cl}:null);ln.push(cl?disp(r,c):'')}cs.push(row);lines.push(ln.join('\t'))}
+ clip={n,cells:cs,cut,si,text:lines.join('\n'),mg:S().mg.filter(m=>m[0]>=n.r1&&m[2]<=n.r2&&m[1]>=n.c1&&m[3]<=n.c2).map(m=>[...m])};
+ try{navigator.clipboard.writeText(clip.text).catch(()=>{})}catch(e){}drawSel()}
+function pasteSel(){if(!clip)return toast('Não há nada copiado. Para colar de outra app use Ctrl+V.');snap();const dr=sel.r-clip.n.r1,dc=sel.c-clip.n.c1;const src=B.sheets[clip.si];
+ if(clip.cut){for(let r=clip.n.r1;r<=clip.n.r2;r++)for(let c=clip.n.c1;c<=clip.n.c2;c++)delete src.cells[key(r,c)];src.mg=src.mg.filter(m=>!(m[0]>=clip.n.r1&&m[2]<=clip.n.r2&&m[1]>=clip.n.c1&&m[3]<=clip.n.c2))}
+ clip.cells.forEach((row,i)=>row.forEach((cl,j)=>{const r=sel.r+i,c=sel.c+j;if(r>=NR||c>=NC)return;const k=key(r,c);if(!cl){delete S().cells[k];return}const x={...cl};if(!clip.cut)x.v=shiftF(x.v,dr,dc);S().cells[k]=x}));
+ clip.mg.forEach(m=>S().mg.push([m[0]+dr,m[1]+dc,m[2]+dr,m[3]+dc]));
+ sel.r2=Math.min(NR-1,sel.r+clip.n.r2-clip.n.r1);sel.c2=Math.min(NC-1,sel.c+clip.n.c2-clip.n.c1);sel.r1=sel.r;sel.c1=sel.c;
+ if(clip.cut)clip=null;rebuild();refresh()}
+function autosum(){const sh=S(),c=sel.c;let r=sel.r-1;while(r>=0&&typeof hv(r,c)!=='number')r--;let top=r;while(top>=0&&typeof hv(top,c)==='number')top--;
+ if(r<0){let cc=sel.c-1;while(cc>=0&&typeof hv(sel.r,cc)!=='number')cc--;let lf=cc;while(lf>=0&&typeof hv(sel.r,lf)==='number')lf--;if(cc<0){startEdit('=SOMA()');ed.setSelectionRange(6,6);return}snap();setCell(sel.r,sel.c,`=SOMA(${key(sel.r,lf+1)}:${key(sel.r,cc)})`);refresh();return}
+ snap();setCell(sel.r,c,`=SOMA(${key(top+1,c)}:${key(r,c)})`);if(!sh.cells[key(sel.r,c)].f){const f=(sh.cells[key(r,c)]||{}).f;if(f)sh.cells[key(sel.r,c)].f=f}refresh()}
+function merge(kind){const n=nr();if(kind==='un'){snap();S().mg=S().mg.filter(m=>!(m[0]<=n.r2&&m[2]>=n.r1&&m[1]<=n.c2&&m[3]>=n.c1));refresh();return}
+ if(n.r1===n.r2&&n.c1===n.c2)return;if(bigSel())return toast('A seleção é demasiado grande para unir.');
+ const ex=S().mg.find(m=>m[0]===n.r1&&m[1]===n.c1&&m[2]===n.r2&&m[3]===n.c2);if(ex&&kind==='c'){merge('un');return}
+ snap();const sh=S();let lost=false;
+ const rows=kind==='a'?[...Array(n.r2-n.r1+1)].map((_,i)=>[n.r1+i,n.r1+i]):[[n.r1,n.r2]];
+ rows.forEach(([a,b])=>{for(let r=a;r<=b;r++)for(let c=n.c1;c<=n.c2;c++){if(r===a&&c===n.c1)continue;const k=key(r,c);if(sh.cells[k]&&sh.cells[k].v!==''){lost=true}if(sh.cells[k]){sh.cells[k].v='';hset(r,c,null)}}
+  sh.mg=sh.mg.filter(m=>!(m[0]<=b&&m[2]>=a&&m[1]<=n.c2&&m[3]>=n.c1));if(n.c2>n.c1||b>a)sh.mg.push([a,n.c1,b,n.c2]);
+  if(kind==='c'){const k=key(a,n.c1);(sh.cells[k]||(sh.cells[k]={v:''})).al='c'}});
+ if(lost)toast('Ao unir, só fica o valor da célula do canto superior esquerdo.');sel.r=n.r1;sel.c=n.c1;refresh()}
+function border(k){snap();const n=nr(),sh=S();const g=(r,c)=>sh.cells[key(r,c)]||(sh.cells[key(r,c)]={v:''});
+ const big=bigSel();if(big&&k!=='none')return toast('Selecione uma área mais pequena.');
+ for(let r=n.r1;r<=n.r2;r++)for(let c=n.c1;c<=n.c2;c++){if(k==='none'){const cl=sh.cells[key(r,c)];if(cl){delete cl.bt;delete cl.bb;delete cl.bl;delete cl.br}continue}
+  const cl=g(r,c);
+  if(k==='all'||k==='thickbox'&&false){cl.bt=cl.bb=cl.bl=cl.br=1}
+  if((k==='out'||k==='thick')&&r===n.r1)cl.bt=k==='thick'?2:1;if((k==='out'||k==='thick')&&r===n.r2)cl.bb=k==='thick'?2:1;if((k==='out'||k==='thick')&&c===n.c1)cl.bl=k==='thick'?2:1;if((k==='out'||k==='thick')&&c===n.c2)cl.br=k==='thick'?2:1;
+  if(k==='b'&&r===n.r2)cl.bb=1;if(k==='t'&&r===n.r1)cl.bt=1;if(k==='l'&&c===n.c1)cl.bl=1;if(k==='r'&&c===n.c2)cl.br=1;
+  if(k==='bb2'&&r===n.r2)cl.bb=2;if(k==='bb3'&&r===n.r2)cl.bb=3;if(k==='tb'){if(r===n.r1)cl.bt=1;if(r===n.r2)cl.bb=1}}
+ for(const x in sh.cells){const c=sh.cells[x];if(c.v===''&&Object.keys(c).length===1)delete sh.cells[x]}
+ lastBorder=k;refresh()}
+let lastBorder='b';
+
+/* ================= diálogos ================= */
+const dlg=$('#dlg');
+function closeDlg(){dlg.style.display='none';ks.focus({preventScroll:true})}
+function ask(titleT,label,val,cb){dlg.innerHTML=`<h3>${esc(titleT)}<button data-x aria-label="Fechar">✕</button></h3><label for="dq">${esc(label)}</label><input type="number" id="dq" value="${esc(val)}" step="any"><div class="bt"><button data-x>Cancelar</button><button class="pr" id="dok">OK</button></div>`;
+ dlg.style.display='block';const i=$('#dq');i.focus();i.select();const ok=()=>{const v=+String(i.value).replace(',','.');if(!isNaN(v)&&v>=0){cb(v);closeDlg()}};$('#dok').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')closeDlg()}}
+dlg.addEventListener('click',e=>{if(e.target.closest('[data-x]'))closeDlg()});
+let fState={q:'',rp:'',mode:'f'};
+function findDlg(mode){fState.mode=mode;const R=mode==='r';
+ dlg.innerHTML=`<h3>Localizar e Substituir<button data-x aria-label="Fechar">✕</button></h3><div class="tb"><button data-fm="f" class="${R?'':'on'}">Localizar</button><button data-fm="r" class="${R?'on':''}">Substituir</button></div>
+ <label for="fq">Localizar</label><input type="text" id="fq" value="${esc(fState.q)}">${R?`<label for="fr">Substituir por</label><input type="text" id="fr" value="${esc(fState.rp)}">`:''}
+ <div class="msg" id="fmsg"></div><div class="bt">${R?'<button id="fra">Substituir Tudo</button><button id="fr1">Substituir</button>':''}<button id="fall">Localizar Tudo</button><button class="pr" id="fnx">Localizar Seguinte</button></div>`;
+ dlg.style.display='block';const q=$('#fq');q.focus();q.select();
+ const rd=()=>{fState.q=q.value;if(R)fState.rp=$('#fr').value};
+ const hits=()=>{rd();const s=fState.q.toLocaleLowerCase('pt');if(!s)return[];const sh=S(),o=[];for(const k in sh.cells){const[r,c]=pk(k);const t=String(sh.cells[k].v).toLocaleLowerCase('pt'),d=String(disp(r,c)).toLocaleLowerCase('pt');if(t.includes(s)||d.includes(s))o.push([r,c])}return o.sort((a,b)=>a[0]-b[0]||a[1]-b[1])};
+ const next=()=>{const h=hits();if(!h.length){$('#fmsg').textContent='Não foi encontrado nada.';return}const i=h.findIndex(([r,c])=>r>sel.r||(r===sel.r&&c>sel.c));const[r,c]=h[i<0?0:i];go(r,c);$('#fmsg').textContent=`${h.length} célula(s) encontrada(s).`};
+ $('#fnx').onclick=next;q.onkeydown=e=>{if(e.key==='Enter')next();if(e.key==='Escape')closeDlg()};
+ $('#fall').onclick=()=>{const h=hits();$('#fmsg').textContent=h.length?`${h.length} célula(s): ${h.slice(0,12).map(([r,c])=>key(r,c)).join(', ')}${h.length>12?'…':''}`:'Não foi encontrado nada.'};
+ const repl=(all)=>{rd();if(!fState.q)return;const re=new RegExp(fState.q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');const sh=S();let n=0;snap();
+  const one=(r,c)=>{const cl=sh.cells[key(r,c)];if(!cl)return;const nv=String(cl.v).replace(re,fState.rp);if(nv!==String(cl.v)){setCell(r,c,nv);n++}};
+  if(all){for(const k in sh.cells){const[r,c]=pk(k);one(r,c)}}else{one(sel.r,sel.c);if(!n){undoS.pop();next();return}}
+  if(!n)undoS.pop();refresh();$('#fmsg').textContent=`${n} substituição(ões) feita(s).`;if(!all)next()};
+ if(R){$('#fra').onclick=()=>repl(true);$('#fr1').onclick=()=>repl(false)}
+ dlg.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{rd();findDlg(b.dataset.fm)})}
+function gotoDlg(){dlg.innerHTML=`<h3>Ir Para<button data-x aria-label="Fechar">✕</button></h3><label for="gq">Referência (ex.: B200 ou A1:D20)</label><input type="text" id="gq"><div class="bt"><button data-x>Cancelar</button><button class="pr" id="gok">OK</button></div>`;dlg.style.display='block';
+ const i=$('#gq');i.focus();const ok=()=>{nb.value=i.value;nb.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}));closeDlg()};$('#gok').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok();if(e.key==='Escape')closeDlg()}}
+
+/* ================= menus ================= */
+const pop=$('#pop');
+function popAt(el,html,up){pop.innerHTML=html;pop.style.display='block';const r=el.getBoundingClientRect?el.getBoundingClientRect():{left:el.x,bottom:el.y,top:el.y};
+ pop.style.left=Math.max(8,Math.min(r.left,innerWidth-pop.offsetWidth-8))+'px';let top=up?r.top-pop.offsetHeight-6:r.bottom+4;if(top+pop.offsetHeight>innerHeight-8)top=Math.max(8,r.top-pop.offsetHeight-6);pop.style.top=top+'px'}
+addEventListener('pointerdown',e=>{if(!e.target.closest('#pop')&&!e.target.closest('[data-pop]'))pop.style.display='none'},true);
+const PAL=['#000000','#ffffff','#e7e6e6','#44546a','#4472c4','#ed7d31','#a5a5a5','#ffc000','#5b9bd5','#70ad47','#c00000','#ff0000','#ffff00','#92d050','#00b050','#00b0f0','#0070c0','#002060','#7030a0','#1e7145','#f2dcdb','#fde9d9','#ebf1de','#dce6f1'];
+function palette(el,cb){popAt(el,`<div class="pal">${PAL.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><div class="lst"><button data-col="">Sem cor</button></div>`);
+ pop.onclick=e=>{const b=e.target.closest('[data-col]');if(b){cb(b.dataset.col||null);pop.style.display='none'}}}
+function menu(el,items,up){popAt(el,`<div class="lst">${items.map(([l,a],i)=>l==='-'?'<hr style="border:0;border-top:1px solid var(--ln);margin:4px 0">':`<button data-mi="${i}">${esc(l)}</button>`).join('')}</div>`,up);
+ pop.onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;pop.style.display='none';const a=items[+b.dataset.mi][1];typeof a==='function'?a():act(a,el);if(!editing&&dlg.style.display!=='block'&&!document.activeElement.matches('#sts input'))ks.focus({preventScroll:true})}}
+function cellMenu(x,y){menu({x,y},[['Cortar','cut'],['Copiar','copy'],['Colar','paste'],['-'],['Inserir linhas','insR'],['Inserir colunas','insC'],['Eliminar linhas','delR'],['Eliminar colunas','delC'],['-'],['Limpar conteúdo','clearC'],['Unir e centrar','merge'],['Ordenar A→Z','sortA'],['Ordenar Z→A','sortZ']])}
+
+/* ================= folhas ================= */
+function sheets(){$('#sts').innerHTML=B.sheets.map((s,i)=>`<button class="${i===si?'on':''}" data-s="${i}"${s.tc?` style="box-shadow:inset 0 -4px ${s.tc}"`:''}></button>`).join('');$('#sts').querySelectorAll('button').forEach((b,i)=>b.textContent=B.sheets[i].name)}
+function selS(i){if(i!==si){si=i;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};sheets();geo();wrap.scrollTo(0,0);refresh()}}
+const uniq=(n,skip)=>{let b=n,k=2;while(B.sheets.some((s,i)=>i!==skip&&s.name.toLowerCase()===n.toLowerCase()))n=`${b} (${k++})`;return n};
+function renameS(i){selS(i);const b=$('#sts').querySelector(`[data-s="${i}"]`);if(!b)return;const inp=document.createElement('input');inp.value=B.sheets[i].name;inp.setAttribute('aria-label','Nome da folha');b.replaceWith(inp);inp.focus();inp.select();let ok=false;
+ const done=()=>{if(ok)return;ok=true;let v=inp.value.trim().replace(/[\\\/?*\[\]:']/g,'').slice(0,31);if(v&&v!==B.sheets[i].name){snap();const old=B.sheets[i].name;v=uniq(v,i);try{hf.renameSheet(sid(i),v)}catch(e){}B.sheets[i].name=v;
+   const re=new RegExp(`(^|[^A-Za-zÀ-ÿ0-9_'])('${old.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}'|${/^[A-Za-zÀ-ÿ0-9_]+$/.test(old)?old.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'):'\u0000'})!`,'g');
+   const ref=/^[A-Za-zÀ-ÿ0-9_]+$/.test(v)?v:`'${v}'`;B.sheets.forEach(s=>{for(const k in s.cells){const cl=s.cells[k];if(String(cl.v)[0]==='=')cl.v=String(cl.v).replace(re,(m,p)=>p+ref+'!')}});rebuild();refresh()}
+  sheets();saveSoon();ks.focus({preventScroll:true})};
+ inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}else if(e.key==='Escape'){ok=true;sheets()}}}
+function addSheet(at){snap();const nm=uniq('Folha'+(B.sheets.length+1));B.sheets.splice(at,0,{name:nm,cw:{},rh:{},mg:[],cells:{}});rebuild();si=-1;selS(at)}
+function tabMenu(i,x,y){selS(i);const n=B.sheets.length;
+ menu({x,y},[['Mudar o Nome',()=>renameS(i)],['Inserir folha',()=>addSheet(i+1)],['Duplicar',()=>{snap();const c=JSON.parse(JSON.stringify(B.sheets[i]));c.name=uniq(B.sheets[i].name+' (2)');B.sheets.splice(i+1,0,c);rebuild();si=-1;selS(i+1)}],
+  ...(i?[['Mover para a esquerda',()=>{snap();const S2=B.sheets;[S2[i-1],S2[i]]=[S2[i],S2[i-1]];si=i-1;rebuild();sheets();refresh()}]]:[]),
+  ...(i<n-1?[['Mover para a direita',()=>{snap();const S2=B.sheets;[S2[i+1],S2[i]]=[S2[i],S2[i+1]];si=i+1;rebuild();sheets();refresh()}]]:[]),
+  ['Cor do Separador',()=>palette({x,y,getBoundingClientRect:()=>({left:x,top:y-260,bottom:y-260})},c=>{snap();B.sheets[i].tc=c;sheets();saveSoon()})],
+  ...(n>1?[['-'],['Eliminar folha',()=>{snap();B.sheets.splice(i,1);rebuild();si=-1;selS(Math.min(i,B.sheets.length-1));toast('Folha eliminada. Pode anular com Ctrl+Z.')}]]:[])],true)}
+let tp={t:0},lp=null;
+$('#sts').addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-s]');if(!b||e.button===2)return;const i=+b.dataset.s,x=e.clientX,y=e.clientY;
+ const now=Date.now();if(now-tp.t<450&&tp.i===i){tp={t:0};clearTimeout(lp);e.preventDefault();renameS(i);return}tp={t:now,i};
+ clearTimeout(lp);lp=setTimeout(()=>{tp={t:0};lp='done';tabMenu(i,x,y)},550);
+ const cancel=ev=>{if(ev.type!=='pointermove'||Math.hypot(ev.clientX-x,ev.clientY-y)>10){if(lp!=='done')clearTimeout(lp);removeEventListener('pointerup',cancel);removeEventListener('pointermove',cancel)}};
+ addEventListener('pointerup',cancel);addEventListener('pointermove',cancel)});
+$('#sts').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;if(lp==='done'){lp=null;return}selS(+b.dataset.s);ks.focus({preventScroll:true})});
+$('#sts').addEventListener('contextmenu',e=>{const b=e.target.closest('button[data-s]');if(!b)return;e.preventDefault();clearTimeout(lp);tabMenu(+b.dataset.s,e.clientX,e.clientY)});
+
+/* ================= vista e zoom ================= */
+function zoom(v){v=Math.max(50,Math.min(200,v));Z=v/100;$('#zr').value=v;$('#zv').textContent=v+'%';geo();render(true);if(editing)cancel();vsave()}
+$('#zr').oninput=e=>zoom(+e.target.value);
+function vsave(){try{localStorage.setItem('celula-view',JSON.stringify({gl:!document.body.classList.contains('nogl'),h:!document.body.classList.contains('noh'),fb:!$('#fb').classList.contains('off'),z:Math.round(Z*100)}))}catch(e){}}
+function vload(){let v;try{v=JSON.parse(localStorage.getItem('celula-view'))}catch(e){}if(!v)return;document.body.classList.toggle('nogl',!v.gl);document.body.classList.toggle('noh',!v.h);$('#fb').classList.toggle('off',!v.fb);if(v.z&&v.z!==100){Z=v.z/100;$('#zr').value=v.z;$('#zv').textContent=v.z+'%'}}
+
+/* ================= ações ================= */
+function act(a,el){switch(a){
+ case 'undo':if(undoS.length){redoS.push(JSON.stringify(B));restore(undoS.pop())}break;
+ case 'redo':if(redoS.length){undoS.push(JSON.stringify(B));restore(redoS.pop())}break;
+ case 'save':case 'saveB':if(FH){saveFile();break}if(B.name&&lib()[B.name])saveAs(B.name);else{$('#bs').classList.add('on');panel('como')}break;
+ case 'bold':toggle('b');break;case 'italic':toggle('i');break;case 'under':toggle('u');break;case 'strike':toggle('s');break;
+ case 'border':border(lastBorder);break;
+ case 'borderP':menu(el,[['Limite Inferior',()=>border('b')],['Limite Superior',()=>border('t')],['Limite Esquerdo',()=>border('l')],['Limite Direito',()=>border('r')],['-'],['Sem Limite',()=>border('none')],['Todos os Limites',()=>border('all')],['Limites Exteriores',()=>border('out')],['Limite Exterior Espesso',()=>border('thick')],['-'],['Limite Inferior Duplo',()=>border('bb3')],['Limite Inferior Espesso',()=>border('bb2')],['Limite Superior e Inferior',()=>border('tb')]]);break;
+ case 'wrap':toggle('wr');break;
+ case 'fill':setP('fill',curFill);break;case 'fillP':palette(el,c=>{if(c)curFill=c;setP('fill',c);$('#swF').style.background=curFill});break;
+ case 'fcol':setP('color',curFont);break;case 'fcolP':palette(el,c=>{if(c)curFont=c;setP('color',c);$('#swT').style.background=curFont});break;
+ case 'al':case 'ac':case 'ar':{const v=a[1];const cl=S().cells[key(sel.r,sel.c)]||{};setP('al',cl.al===v?null:v);break}
+ case 'vt':case 'vm':case 'vb':setP('va',a[1]==='b'?null:a[1]);break;
+ case 'fUp':case 'fDn':{snap();const L=[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72];eachFmt(cl=>{const pt=cl.sz?Math.round(cl.sz/1.333):11;let i=L.findIndex(x=>x>=pt);if(i<0)i=L.length-1;i=a==='fUp'?Math.min(L.length-1,L[i]>pt?i:i+1):Math.max(0,L[i]<pt?i:i-1);const n=L[i];if(n===11)delete cl.sz;else cl.sz=+(n*1.333).toFixed(2)});refresh();break}
+ case 'eur':setP('f','eur');break;case 'pct':setP('f','pct');break;
+ case 'thou':snap();eachFmt(cl=>{cl.f=cl.f&&cl.f!=='eur'&&cl.f!=='pct'?cl.f:cl.f||'num';cl.th=cl.th?0:1});refresh();break;
+ case 'decI':case 'decD':snap();eachFmt((cl,r,c)=>{const v=hv(r,c);let d=cl.d;if(d==null){d=cl.f==='eur'||cl.f==='num'?2:cl.f==='pct'?0:(typeof v==='number'?((String(+v.toPrecision(10)).split('.')[1]||'').length):0)}cl.d=Math.max(0,Math.min(10,d+(a==='decI'?1:-1)))});refresh();break;
+ case 'copy':copySel(false);break;case 'cut':copySel(true);break;case 'paste':pasteSel();break;
+ case 'brush':{const cl=S().cells[key(sel.r,sel.c)]||{};const{v,...p}=cl;painter=p;toast('Toque na célula que deve receber a formatação.');ribState();break}
+ case 'sum':autosum();break;
+ case 'fillD':{const n=nr();if(n.r1===n.r2)break;fillSeries({...n,r2:n.r1},{...n})||0;break}
+ case 'fillR':{const n=nr();if(n.c1===n.c2)break;snap();const sh=S();for(let r=n.r1;r<=n.r2;r++){const s=sh.cells[key(r,n.c1)];for(let c=n.c1+1;c<=n.c2;c++){if(s)sh.cells[key(r,c)]={...s,v:shiftF(s.v,0,c-n.c1)};else delete sh.cells[key(r,c)]}}rebuild();refresh();break}
+ case 'fillM':menu(el,[['Preencher Para Baixo','fillD'],['Preencher Para a Direita','fillR']]);break;
+ case 'clearM':menu(el,[['Limpar Tudo','clearA'],['Limpar Formatos','clearF'],['Limpar Conteúdo','clearC']]);break;
+ case 'clearC':snap();if(bigSel()){const n=nr(),sh=S();for(const k in sh.cells){const[r,c]=pk(k);if(r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2){sh.cells[k].v='';}}for(const k in sh.cells){const c=sh.cells[k];if(c.v===''&&Object.keys(c).length===1)delete sh.cells[k]}rebuild()}else hf.batch(()=>eachSel((cl,r,c)=>{cl.v='';hset(r,c,null)}));refresh();break;
+ case 'clearF':snap();eachFmt(cl=>{for(const x in cl)if(x!=='v')delete cl[x]});rebuild();refresh();break;
+ case 'clearA':{snap();const n=nr(),sh=S();for(const k in sh.cells){const[r,c]=pk(k);if(r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2)delete sh.cells[k]}sh.mg=sh.mg.filter(m=>!(m[0]>=n.r1&&m[2]<=n.r2&&m[1]>=n.c1&&m[3]<=n.c2));rebuild();refresh();break}
+ case 'sortA':sortSel(1);break;case 'sortZ':sortSel(-1);break;
+ case 'sortM':menu(el,[['Ordenar de A a Z','sortA'],['Ordenar de Z a A','sortZ'],['-'],['Filtro','flt']]);break;
+ case 'insR':structOp('r',true);break;case 'delR':structOp('r',false);break;case 'insC':structOp('c',true);break;case 'delC':structOp('c',false);break;
+ case 'insM':menu(el,[['Inserir Linhas na Folha','insR'],['Inserir Colunas na Folha','insC'],['Inserir Folha',()=>addSheet(si+1)]]);break;
+ case 'delM':menu(el,[['Eliminar Linhas da Folha','delR'],['Eliminar Colunas da Folha','delC'],...(B.sheets.length>1?[['Eliminar Folha',()=>{snap();B.sheets.splice(si,1);rebuild();const i=si;si=-1;selS(Math.min(i,B.sheets.length-1))}]]:[])]);break;
+ case 'fmtM':menu(el,[['Altura da Linha…',()=>ask('Altura da Linha','Altura (pontos)',+((S().rh[sel.r]??DRH)*.75).toFixed(1),v=>{snap();const n=nr();for(let r=n.r1;r<=Math.min(n.r2,n.r1+999);r++)S().rh[r]=Math.round(v/.75);geo();refresh()})],
+   ['Largura da Coluna…',()=>ask('Largura da Coluna','Largura (pixels)',S().cw[sel.c]??DCW,v=>{snap();const n=nr();for(let c=n.c1;c<=n.c2;c++)S().cw[c]=Math.round(v);geo();refresh()})],
+   ['Ajustar Automaticamente a Largura',()=>{const n=nr();for(let c=n.c1;c<=Math.min(n.c2,n.c1+50);c++)autofit(c)}],['-'],['Mudar o Nome da Folha',()=>renameS(si)],['Cor do Separador',()=>palette(el,c=>{snap();S().tc=c;sheets()})]]);break;
+ case 'merge':merge('c');break;
+ case 'mergeM':menu(el,[['Unir e Centrar',()=>merge('c')],['Unir Através',()=>merge('a')],['Unir Células',()=>merge('m')],['Anular a União de Células',()=>merge('un')]]);break;
+ case 'findM':menu(el,[['Localizar…','find'],['Substituir…','replace'],['Ir Para…','goto']]);break;
+ case 'find':findDlg('f');break;case 'replace':findDlg('r');break;case 'goto':gotoDlg();break;
+ case 'selAll':sel={r1:0,c1:0,r2:NR-1,c2:NC-1,r:sel.r,c:sel.c};render(true);break;
+ case 'fn':{const fav=['SOMA','MÉDIA','SE','PROCV','CONTAR.SE','SOMA.SE','MÁXIMO','MÍNIMO','ARRED','HOJE','SE.ERRO','CONCATENAR'];
+  popAt(el,`<div class="lst" style="max-height:60vh;overflow:auto;min-width:220px"><input type="text" id="fsrch" placeholder="Procurar função" style="width:100%;height:34px;border:1px solid var(--ln);border-radius:4px;padding:0 8px;margin-bottom:6px;background:var(--pn)"><div id="flist">${fav.map(f=>`<button data-fn="${f}">${f}</button>`).join('')}<hr style="border:0;border-top:1px solid var(--ln)">${FNAMES.map(f=>`<button data-fn="${esc(f)}">${esc(f)}</button>`).join('')}</div></div>`);
+  const fs=$('#fsrch');fs.oninput=()=>{const q=fs.value.toUpperCase();$('#flist').querySelectorAll('button').forEach(b=>b.style.display=b.dataset.fn.includes(q)?'':'none')};setTimeout(()=>fs.focus(),30);
+  pop.onclick=e=>{const b=e.target.closest('[data-fn]');if(!b)return;pop.style.display='none';if(editing&&ed.value.startsWith('=')){ed.value+=b.dataset.fn+'(';fx.value=ed.value;ed.focus()}else startEdit('='+b.dataset.fn+'(')};break}
+ case 'showF':showF=!showF;refresh();break;case 'calc':rebuild();refresh();toast('Cálculo atualizado.');break;
+ case 'grid':document.body.classList.toggle('nogl');refresh();vsave();break;case 'heads':document.body.classList.toggle('noh');geo();render(true);vsave();break;
+ case 'fbar':$('#fb').classList.toggle('off');vsave();ribState();setTimeout(()=>render(true),0);break;
+ case 'vDef':document.body.classList.remove('nogl','noh');$('#fb').classList.remove('off');showF=false;zoom(100);refresh();toast('Vista predefinida reposta.');break;
+ case 'vNorm':ribState();break;
+ case 'zin':zoom(Math.round(Z*100)+10);break;case 'zout':zoom(Math.round(Z*100)-10);break;case 'z100':zoom(100);break;
+ case 'zsel':{const n=nr();const q=rect(n);const f=Math.min(wrap.clientWidth/(q.w/Z+HW/Z+10),wrap.clientHeight/(q.h/Z+HH/Z+10));zoom(Math.round(Math.max(.5,Math.min(2,f))*10)*10);go(n.r1,n.c1);break}
+ case 'stats':{let n=0,f=0;B.sheets.forEach(s=>{for(const k in s.cells){n++;if(String(s.cells[k].v)[0]==='=')f++}});toast(`${B.sheets.length} folhas · ${n} células com dados · ${f} fórmulas`);break}
+ case 'addS':addSheet(B.sheets.length);break;
+ case 'prevS':if(si>0)selS(si-1);break;case 'nextS':if(si<B.sheets.length-1)selS(si+1);break;
+ case 'file':$('#bs').classList.add('on');panel('inicio');break;case 'bsClose':$('#bs').classList.remove('on');ks.focus();break;
+ case 'newB':snap();B={v:2,name:'',sheets:[{name:'Folha1',cw:{},rh:{},mg:[],cells:{}}]};si=0;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};rebuild();title();$('#bs').classList.remove('on');sheets();geo();refresh();break;
+ case 'demo':snap();B=demo();si=0;rebuild();title();$('#bs').classList.remove('on');sheets();geo();refresh();break;
+ case 'csv':{const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}const L=[];for(let r=0;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){let t=String(disp(r,c));if(/[;"\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';row.push(t)}L.push(row.join(';'))}
+  try{navigator.clipboard.writeText(L.join('\n')).then(()=>toast('Folha copiada como CSV.'),()=>toast('A cópia foi recusada pelo navegador.'))}catch(e){toast('A cópia foi recusada pelo navegador.')}break}
+ case 'openX':FSA?pickOpen():fin.click();break;
+ case 'saveAsF':saveAsFile($('#snm')?.value.trim());break;
+ case 'xlsx':saveXlsx();break;
+ case 'csvF':giveFile(fname(B.name+(B.sheets.length>1?' - '+S().name:''),'csv'),csvText());break;
+ case 'print':doPrint();break;
+ case 'coll':$('#rb').classList.toggle('col');setTimeout(()=>render(true),0);break;
+ default:later(el?.title||el?.textContent?.trim()||a)}
+ if(!editing&&!/P$|M$|^(fn|file|find|replace|goto)$/.test(a)&&dlg.style.display!=='block')ks.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.closest('#pop'))act(b.dataset.a,b)});
+
+/* ================= Ficheiro ================= */
+const LIB='celula-lib';
+function lib(){try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return {}}}
+function setLib(o){try{localStorage.setItem(LIB,JSON.stringify(o));return true}catch(e){toast('Não foi possível guardar neste navegador.');return false}}
+function saveAs(n){n=n.trim().slice(0,60);if(!n)return toast('Escreva um nome para o livro.');const L=lib();B.name=n;L[n]={t:Date.now(),d:JSON.stringify(B)};if(setLib(L)){save(true);title();toast(`Guardado como «${n}».`);$('#bs').classList.remove('on')}}
+let po={o:'v',fit:1,gl:0};
+function printTable(){const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}if(mr<0)return '<p style="color:#666">A folha está vazia.</p>';let h=`<table class="pt${po.gl?' gl':''}">`;
+ const cov=new Set();sh.mg.forEach(m=>{for(let r=m[0];r<=m[2];r++)for(let c=m[1];c<=m[3];c++)if(r!==m[0]||c!==m[1])cov.add(r*NC+c)});
+ for(let r=0;r<=mr;r++){h+=`<tr style="height:${(sh.rh[r]??DRH)*.75}px">`;for(let c=0;c<=mc;c++){if(cov.has(r*NC+c))continue;const m=sh.mg.find(m=>m[0]===r&&m[1]===c);const sp=m?` colspan="${m[3]-m[1]+1}" rowspan="${m[2]-m[0]+1}"`:'';
+  const cl=sh.cells[key(r,c)];let st=`min-width:${(sh.cw[c]??DCW)*.75}px;`;if(!cl){h+=`<td${sp} style="${st}"></td>`;continue}const v=hv(r,c);
+  if(cl.b)st+='font-weight:700;';if(cl.i)st+='font-style:italic;';if(cl.u)st+='text-decoration:underline;';if(cl.fill)st+=`background:${cl.fill};`;if(cl.color)st+=`color:${cl.color};`;
+  ['t','b','l','r'].forEach(s=>{const x=cl['b'+s];if(x)st+=`border-${{t:'top',b:'bottom',l:'left',r:'right'}[s]}:${BD[x]};`});if(cl.sz)st+=`font-size:${cl.sz*.75}px;`;
+  st+=`text-align:${cl.al?{l:'left',c:'center',r:'right'}[cl.al]:typeof v==='number'?'right':'left'};`;h+=`<td${sp} style="${st}">${esc(disp(r,c))}</td>`}h+='</tr>'}return h+'</table>'}
+function preview(){const pg=$('#bs .pg');if(!pg)return;const W=po.o==='v'?340:480,H=po.o==='v'?480:340;pg.style.width=W+'px';pg.style.height=H+'px';pg.innerHTML=printTable();
+ const tb=pg.querySelector('table');if(tb){const sc=po.fit?Math.min(1,(W-48)/tb.offsetWidth):0.75;tb.style.transform=`scale(${sc})`;tb.style.transformOrigin='0 0'}}
+function doPrint(){const p=$('#prt');p.innerHTML=printTable()+`<style>@page{size:A4 ${po.o==='v'?'portrait':'landscape'}}</style>`;try{window.print()}catch(e){}setTimeout(()=>toast('Se a janela de impressão não abriu, é o visualizador do Claude a bloqueá-la. Na app instalada vai funcionar.'),600)}
+function panel(n){document.querySelectorAll('#bs aside [data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===n));const P=$('#bsp');
+ const L=lib(),ks2=Object.keys(L).sort((a,b)=>L[b].t-L[a].t),dt=t=>new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
+ const list=ks2.length?`<div class="lib">${ks2.map(k=>`<div><b>${esc(k)}</b><small>${dt(L[k].t)}</small><button data-open="${esc(k)}">Abrir</button><button data-del="${esc(k)}">Apagar</button></div>`).join('')}</div>`:'<p>Ainda não há livros guardados neste dispositivo.</p>';
+ const H={
+ inicio:`<h2>Bom dia</h2><div class="crd"><button data-a="newB">${ic('document')}<span>Livro em branco</span></button><button data-a="demo">${ic('table_simple')}<span>Despesas da casa</span></button><button data-p2="abrir">${ic('book_open')}<span>Abrir guardado</span></button></div><h3 style="margin-top:28px;font-weight:400">Recentes</h3>${list}`,
+ novo:`<h2>Novo</h2><div class="crd"><button data-a="newB">${ic('document')}<span>Livro em branco</span></button><button data-a="demo">${ic('table_simple')}<span>Despesas da casa</span></button></div>`,
+ abrir:`<h2>Abrir</h2><div class="fld"><button class="btn" data-a="openX">Procurar ficheiro no dispositivo…</button></div><p>Abre livros do Excel (.xlsx, .xlsm) e ficheiros CSV. Também pode arrastar um ficheiro para a grelha.</p><h3 style="font-weight:400;margin-top:24px">Guardados na app</h3>${list}`,
+ como:`<h2>Guardar como</h2><p>O livro fica guardado neste dispositivo com o nome que escolher.</p><div class="fld"><input type="text" id="snm" aria-label="Nome do livro" value="${esc(B.name||'Livro1')}"><button class="btn" id="sgo">Guardar</button></div><p id="swarn"></p><div class="fld">${FSA?'<button class="btn" data-a="saveAsF">Guardar como ficheiro Excel (.xlsx)…</button>':'<button class="btn sec" id="sxl">Transferir como Livro do Excel (.xlsx)</button>'}</div>${ks2.length?'<h3 style="font-weight:400">Já guardados</h3>'+list:''}`,
+ imprimir:`<h2>Imprimir</h2><div class="pv"><div class="opt"><button class="btn" data-a="print">Imprimir</button>
+  <label>Folha<br><select id="pfo" disabled><option>${esc(S().name)}</option></select></label>
+  <label>Orientação<br><select id="por"><option value="v">Vertical</option><option value="h">Horizontal</option></select></label>
+  <label>Dimensionamento<br><select id="pfit"><option value="1">Ajustar à largura da página</option><option value="0">Tamanho real</option></select></label>
+  <label><input type="checkbox" id="pgl"> Imprimir linhas de grelha</label></div><div class="pg"></div></div>`,
+ exportar:`<h2>Exportar</h2><div class="crd"><button data-a="xlsx">${ic('table')}<span>Livro do Excel (.xlsx)</span></button><button data-a="csvF">${ic('document')}<span>CSV (folha atual)</span></button><button data-a="csv">${ic('copy')}<span>Copiar como CSV</span></button></div><p style="margin-top:20px">O ficheiro .xlsx abre no Excel do PC com as fórmulas, formatos, cores, limites, uniões e larguras.</p>`};
+ P.innerHTML=H[n];if(n==='inicio'||n==='abrir')recentHtml().then(h=>{if(h&&document.querySelector('#bs aside .on')?.dataset.p===n){const d=document.createElement('div');d.innerHTML=h;P.querySelector('h2').after(d)}});
+ if(n==='como'){const i=$('#snm'),w=$('#swarn');const chk=()=>{w.textContent=lib()[i.value.trim()]&&i.value.trim()!==B.name?'Já existe um livro com este nome: vai ser substituído.':''};i.oninput=chk;chk();$('#sgo').onclick=()=>saveAs(i.value);const sx=$('#sxl');if(sx)sx.onclick=()=>saveXlsx(i.value.trim()||B.name);i.onkeydown=e=>{if(e.key==='Enter')saveAs(i.value)};setTimeout(()=>{i.focus();i.select()},50)}
+ if(n==='imprimir'){$('#por').value=po.o;$('#pfit').value=po.fit;$('#pgl').checked=!!po.gl;$('#por').onchange=e=>{po.o=e.target.value;preview()};$('#pfit').onchange=e=>{po.fit=+e.target.value;preview()};$('#pgl').onchange=e=>{po.gl=e.target.checked?1:0;preview()};preview()}}
+$('#bs').addEventListener('click',e=>{const rc=e.target.closest('[data-rec]');if(rc){openRecent(+rc.dataset.rec);return}const p=e.target.closest('[data-p],[data-p2]');if(p){panel(p.dataset.p||p.dataset.p2);return}
+ const o=e.target.closest('[data-open]');if(o){const L=lib(),k=o.dataset.open;if(!L[k])return;snap();B=norm(JSON.parse(L[k].d));B.name=k;si=0;rebuild();title();sheets();geo();refresh();go(0,0);$('#bs').classList.remove('on');toast(`«${k}» aberto.`);return}
+ const d=e.target.closest('[data-del]');if(d){const k=d.dataset.del;if(d.dataset.sure){const L=lib();delete L[k];setLib(L);panel(document.querySelector('#bs aside .on')?.dataset.p||'abrir')}else{d.dataset.sure=1;d.textContent='Confirmar?';d.style.borderColor='#c42b1c';d.style.color='#c42b1c'}}});
+
+/* ================= friso ================= */
+const big=(i,l,a)=>`<button class="big" data-a="${a}" title="${l}">${ic(i)}<span>${l}</span></button>`;
+const bigM=(i,l,a)=>`<button class="big" data-a="${a}" data-pop title="${l}">${ic(i)}<span>${l} ▾</span></button>`;
+const sm=(i,l,a,lab)=>`<button class="sm" data-a="${a}" title="${l}" aria-label="${l}">${ic(i)}${lab?`<span class="lb">${l}</span>`:''}</button>`;
+const smM=(i,l,a)=>`<button class="sm" data-a="${a}" data-pop title="${l}" aria-label="${l}">${ic(i)}<span class="lb">${l}</span><span style="font-size:10px">▾</span></button>`;
+const chk=(l,a)=>`<label class="ck"><input type="checkbox" data-ck="${a}">${l}</label>`;
+const stk=(...b)=>`<div class="stk">${b.join('')}</div>`;
+const grp=(t,...h)=>`<div class="grp"><div class="gb">${h.join('')}</div><div class="gt">${t}</div></div>`;
+const dd=(ap,l)=>`<button class="sm" data-a="${ap}" data-pop title="${l}" aria-label="${l}" style="width:14px;padding:0">${ic('chevron_down').replace('class="i"','class="i" style="width:12px"')}</button>`;
+const swb=(i,l,a,ap,id,col)=>`<span style="display:inline-flex"><button class="sm cb" data-a="${a}" title="${l}" aria-label="${l}">${ic(i)}<span class="sw" id="${id}" style="background:${col}"></span></button>${dd(ap,'Mais cores')}</span>`;
+const tbtn=(l,a,t,st='')=>`<button class="sm" data-a="${a}" title="${t}" aria-label="${t}" style="font-weight:600;min-width:26px;justify-content:center;${st}">${l}</button>`;
+const TABS={
+'Base':()=>grp('Área de Transferência',big('clipboard_paste','Colar','paste'),stk(sm('cut','Cortar','cut',1),sm('copy','Copiar','copy',1),sm('paint_brush','Pincel de Formatação','brush',1)))+
+ grp('Tipo de Letra',`<div class="stk"><div class="row"><select class="sel" id="ff" aria-label="Tipo de letra" style="width:118px">${['Calibri','Aptos','Arial','Segoe UI','Times New Roman','Courier New','Verdana','Georgia'].map(f=>`<option>${f}</option>`).join('')}</select><select class="sel" id="fs" aria-label="Tamanho" style="width:52px">${[8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72].map(s=>`<option ${s===11?'selected':''}>${s}</option>`).join('')}</select>${tbtn('A<sup>+</sup>','fUp','Aumentar tamanho do tipo de letra')}${tbtn('A<sup>−</sup>','fDn','Diminuir tamanho do tipo de letra')}</div><div class="row">${sm('text_bold','Negrito (Ctrl+B)','bold')}${sm('text_italic','Itálico (Ctrl+I)','italic')}${sm('text_underline','Sublinhado (Ctrl+U)','under')}${tbtn('<s>abc</s>','strike','Rasurado (Ctrl+5)','font-weight:400')}<span style="display:inline-flex">${sm('border_bottom','Limites','border')}${dd('borderP','Mais limites')}</span>${swb('paint_bucket','Cor de preenchimento','fill','fillP','swF',curFill)}${swb('text_color','Cor do tipo de letra','fcol','fcolP','swT',curFont)}</div></div>`)+
+ grp('Alinhamento',`<div class="stk"><div class="row">${sm('align_top','Alinhar acima','vt')}${sm('align_center_vertical','Alinhar ao meio','vm')}${sm('align_bottom','Alinhar abaixo','vb')}${sm('text_wrap','Moldar Texto','wrap',1)}</div><div class="row">${sm('text_align_left','Alinhar à esquerda','al')}${sm('text_align_center','Centrar','ac')}${sm('text_align_right','Alinhar à direita','ar')}<span style="display:inline-flex">${sm('table_cells_merge','Unir e Centrar','merge',1)}${dd('mergeM','Opções de união')}</span></div></div>`)+
+ grp('Número',`<div class="stk"><div class="row"><select class="sel" id="nf" aria-label="Formato de número" style="width:140px"><option value="">Geral</option><option value="num">Número</option><option value="eur">Moeda</option><option value="date">Data Abreviada</option><option value="datel">Data por Extenso</option><option value="time">Hora</option><option value="pct">Percentagem</option><option value="txt">Texto</option></select></div><div class="row">${sm('currency_dollar_euro','Formato de moeda (€)','eur')}${tbtn('%','pct','Estilo de percentagem')}${tbtn('000','thou','Separador de milhares')}${sm('decimal_arrow_right','Aumentar casas decimais','decI')}${sm('decimal_arrow_left','Diminuir casas decimais','decD')}</div></div>`)+
+ grp('Estilos',big('table_lightning','Formatação Condicional','cond'),big('table','Formatar como Tabela','fmtT'),big('table_edit','Estilos de Célula','cst'))+
+ grp('Células',stk(smM('table_insert_row','Inserir','insM'),smM('table_delete_row','Eliminar','delM'),smM('table_settings','Formatar','fmtM')))+
+ grp('Edição',stk(sm('autosum','Soma Automática','sum',1),smM('arrow_download','Preencher','fillM'),smM('eraser','Limpar','clearM')),bigM('arrow_sort','Ordenar e Filtrar','sortM'),bigM('search','Localizar e Selecionar','findM')),
+'Inserir':()=>grp('Tabelas',big('table','Tabela','insT'))+grp('Ilustrações',big('image','Imagens','img'),big('shapes','Formas','shp'))+grp('Gráficos',big('chart_multiple','Gráficos Recomendados','chr'),big('data_bar_vertical','Colunas','chc'),big('data_pie','Circular','chp'),big('data_histogram','Histograma','chh'))+grp('Ligações',big('link','Ligação','lnk'))+grp('Comentários',big('comment','Comentário','cmt'))+grp('Texto',big('textbox','Caixa de Texto','tbx')),
+'Esquema de Página':()=>grp('Configurar Página',big('document_margins','Margens','mrg'),big('orientation','Orientação','ori'),big('document_landscape','Tamanho','siz'),big('print','Área de Impressão','pra'),big('document_page_break','Quebras','brk'))+grp('Ajustar à Página',big('scale_fit','Ajustar','fit'))+grp('Opções de Folha',`<div class="stk">${chk('Linhas de Grelha','grid')}${chk('Cabeçalhos','heads')}</div>`),
+'Fórmulas':()=>grp('Biblioteca de Funções',big('math_formula','Inserir Função','fn'),big('autosum','Soma Automática','sum'),big('calculator','Matemática','fn'),big('braces','Lógica','fn'),big('calendar','Data e Hora','fn'))+grp('Nomes Definidos',big('textbox_settings','Gestor de Nomes','nms'))+grp('Auditoria de Fórmulas',big('eye','Mostrar Fórmulas','showF'))+grp('Cálculo',big('arrow_sync','Calcular Agora','calc')),
+'Dados':()=>grp('Obter e Transformar',big('database','Obter Dados','get'),big('arrow_clockwise','Atualizar Tudo','calc'))+grp('Ordenar e Filtrar',big('arrow_sort','Ordenar A→Z','sortA'),big('arrow_sort','Ordenar Z→A','sortZ'),big('filter','Filtro','flt'))+grp('Ferramentas de Dados',big('split_vertical','Texto para Colunas','t2c'),big('checkmark_circle','Validação de Dados','val')),
+'Rever':()=>grp('Verificação',big('text_proofing_tools','Ortografia','spl'),big('book_open','Estatísticas do Livro','stats'))+grp('Idioma',big('translate','Traduzir','trn'))+grp('Comentários',big('comment','Novo Comentário','cmt'))+grp('Proteger',big('shield_lock','Proteger Folha','prt'),big('lock_closed','Proteger Livro','prb')),
+'Ver':()=>grp('Vistas do Livro',big('table_simple','Normal','vNorm'),big('document','Esquema de Página','vLay'),big('document_page_break','Quebras de Página','vBrk'))+grp('Vista de Folha',big('eye','Predefinição','vDef'))+grp('Mostrar',`<div class="stk">${chk('Barra de Fórmulas','fbar')}${chk('Linhas de Grelha','grid')}${chk('Cabeçalhos','heads')}</div>`)+grp('Zoom',big('zoom_in','Zoom','zin'),big('page_fit','100%','z100'),big('scale_fit','Zoom para a Seleção','zsel'))+grp('Janela',big('window_new','Nova Janela','nw'),big('table_freeze_row','Fixar Painéis','frz'),big('split_vertical','Dividir','spv'))
+};
+let tab='Base';
+function tabs(){$('#tabs').innerHTML=`<button class="file" data-a="file">Ficheiro</button>`+Object.keys(TABS).map(t=>`<button role="tab" class="${t===tab?'on':''}" data-t="${t}">${t}</button>`).join('')+`<span class="sp"></span><button data-a="coll" title="Recolher o friso" aria-label="Recolher o friso">${ic('chevron_down')}</button>`;
+ $('#rib').innerHTML=TABS[tab]();
+ const ff=$('#ff'),fs=$('#fs'),nfm=$('#nf');
+ if(ff)ff.onchange=()=>setP('ff',ff.value==='Calibri'?null:ff.value);
+ if(fs)fs.onchange=()=>setP('sz',+fs.value===11?null:+(+fs.value*1.333).toFixed(2));
+ if(nfm)nfm.onchange=()=>{const v=nfm.value||null;snap();eachFmt((cl,r,c)=>{if(v==null)delete cl.f;else cl.f=v;delete cl.d});rebuild();refresh()};
+ ribState()}
+$('#rib').addEventListener('change',e=>{const i=e.target.closest('[data-ck]');if(i)act(i.dataset.ck)});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){tab=b.dataset.t;$('#rb').classList.remove('col');tabs();setTimeout(()=>render(true),0)}});
+function ribState(){const cl=S().cells[key(sel.r,sel.c)]||{},bd=document.body;
+ const on={bold:cl.b,italic:cl.i,under:cl.u,strike:cl.s,wrap:cl.wr,al:cl.al==='l',ac:cl.al==='c',ar:cl.al==='r',vt:cl.va==='t',vm:cl.va==='m',vb:!cl.va||cl.va==='b',merge:!!mAt(sel.r,sel.c),showF,grid:!bd.classList.contains('nogl'),heads:!bd.classList.contains('noh'),brush:!!painter,vNorm:true,fbar:!$('#fb').classList.contains('off')};
+ document.querySelectorAll('#rib [data-a]').forEach(b=>b.classList.toggle('on',!!on[b.dataset.a]));
+ document.querySelectorAll('#rib [data-ck]').forEach(i=>i.checked=!!on[i.dataset.ck]);
+ const nfm=$('#nf');if(nfm)nfm.value=cl.f||'';const ff=$('#ff');if(ff)ff.value=cl.ff||'Calibri';const fs=$('#fs');if(fs){const v=cl.sz?String(Math.round(cl.sz/1.333)):'11';if(![...fs.options].some(o=>o.value===v))fs.add(new Option(v,v));fs.value=v}}
+
+/* ================= ficheiros Excel (.xlsx) ================= */
+let DL=null;try{window.claude?.use?.('downloads').then(d=>DL=d).catch(()=>{})}catch(e){}
+function needX(){if(window.ExcelJS)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='exceljs.min.js';s.onload=ok;s.onerror=()=>ko(new Error('Não foi possível carregar o leitor de ficheiros Excel. Feche e volte a abrir a app.'));document.head.appendChild(s)})}
+const EN2PT={},PT2EN={};
+{const base=HF.languages.enGB?HF.languages.enGB.functions:null;for(const id in LANG.functions){const pt=LANG.functions[id],en=base&&base[id]||id;EN2PT[en.toUpperCase()]=pt;PT2EN[pt.toUpperCase()]=en}}
+const XLFN=new Set(['XLOOKUP','XMATCH','IFS','SWITCH','CONCAT','TEXTJOIN','MAXIFS','MINIFS','IFNA','FILTER','SORT','UNIQUE','SEQUENCE','DAYS','FLOOR.MATH','CEILING.MATH','ISOWEEKNUM','XOR','NORM.DIST','STDEV.S','STDEV.P','VAR.S','VAR.P','PERCENTILE.INC','RANK.EQ','MODE.SNGL']);
+function mapCode(f,fn){let o='',i=0;while(i<f.length){const ch=f[i];if(ch==='"'||ch==="'"){let j=i+1;while(j<f.length){if(f[j]===ch){if(f[j+1]===ch){j+=2;continue}break}j++}o+=f.slice(i,j+1);i=j+1;continue}let j=i;while(j<f.length&&f[j]!=='"'&&f[j]!=="'")j++;o+=fn(f.slice(i,j));i=j}return o}
+function toPT(f){f=String(f).replace(/^=/,'');return '='+mapCode(f,s=>s.replace(/_xl(?:fn|ws)\./gi,'').replace(/,/g,'\u0001').replace(/(^|[^A-Za-z$\d_.])(\d+)\.(\d+)/g,'$1$2,$3').replace(/\u0001/g,';')
+ .replace(/([A-Za-z_][A-Za-z0-9_.]*)(\s*\()/g,(m,n,p)=>(EN2PT[n.toUpperCase()]||n)+p).replace(/\b(TRUE|FALSE)\b(?!\s*\()/gi,m=>m.toUpperCase()==='TRUE'?'VERDADEIRO':'FALSO'))}
+function toEN(f){f=String(f).replace(/^=/,'');return mapCode(f,s=>s.replace(/(^|[^A-Za-zÀ-ÿ$\d_.])(\d+),(\d+)/g,'$1$2.$3').replace(/;/g,',')
+ .replace(/([A-Za-zÀ-ÿ_][A-Za-zÀ-ÿ0-9_.]*)(\s*\()/g,(m,n,p)=>{const e=PT2EN[n.toUpperCase()]||n.toUpperCase();return (XLFN.has(e)?'_xlfn.':'')+e+p}).replace(/\b(VERDADEIRO|FALSO)\b(?!\s*\()/gi,m=>m.toUpperCase()==='VERDADEIRO'?'TRUE':'FALSE'))}
+const THEME=['FFFFFF','000000','E7E6E6','44546A','4472C4','ED7D31','A5A5A5','FFC000','5B9BD5','70AD47'];
+function xcol(c){if(!c)return null;let h=null;if(c.argb)h=c.argb.slice(-6);else if(c.theme!=null&&THEME[c.theme])h=THEME[c.theme];else if(c.indexed===64||c.indexed===65)return null;if(!h)return null;
+ let t=c.tint||0,rgb=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16));if(t)rgb=rgb.map(v=>Math.round(t>0?v+(255-v)*t:v*(1+t)));return '#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('')}
+function fmtFromXl(nf){if(!nf||/^general$/i.test(nf))return{};if(nf==='@')return{f:'txt'};const s=nf.split(';')[0].replace(/"[^"]*"|\\./g,'').replace(/\[(?!\$€)[^\]]*\]/g,'');const dm=s.match(/0\.(0+)/),d=dm?dm[1].length:0;
+ if(/€/.test(nf))return{f:'eur',d:d===2?undefined:d};if(/%/.test(s))return{f:'pct',d:d||undefined};
+ if(/[dy]/i.test(s)||/m{3,}/i.test(s)){if(/h/i.test(s))return{f:'dt'};if(/dddd|mmmm/i.test(s))return{f:'datel'};return{f:'date'}}if(/h/i.test(s))return{f:'time'};
+ if(/0/.test(s))return{f:'num',d,th:/#,##/.test(s)?1:undefined};return{}}
+function fmtToXl(cl){const z=n=>n?'.'+'0'.repeat(n):'';switch(cl.f){case 'eur':return '#,##0'+z(cl.d??2)+' [$€-816]';case 'pct':return '0'+z(cl.d??0)+'%';case 'num':return (cl.th?'#,##0':'0')+z(cl.d??2);
+ case 'date':return 'dd/mm/yyyy';case 'datel':return 'dddd, d" de "mmmm" de "yyyy';case 'time':return 'hh:mm:ss';case 'dt':return 'dd/mm/yyyy hh:mm';case 'txt':return '@';default:return cl.d!=null?(cl.th?'#,##0':'0')+z(cl.d):cl.th?'#,##0':undefined}}
+const BS={thin:1,hair:1,dotted:1,dashed:1,medium:2,mediumDashed:2,thick:2,double:3};
+async function importXlsx(file){await needX();const wb=new ExcelJS.Workbook();await wb.xlsx.load(await file.arrayBuffer());const out={v:2,name:file.name.replace(/\.[^.]+$/,''),sheets:[]};let cut=false;
+ wb.eachSheet(ws=>{const sh={name:String(ws.name).slice(0,31),cw:{},rh:{},mg:[],cells:{}};if(ws.properties&&ws.properties.tabColor)sh.tc=xcol(ws.properties.tabColor);
+  const ncol=Math.min(NC,ws.columnCount||0);for(let c=1;c<=ncol;c++){const col=ws.getColumn(c);if(col.width)sh.cw[c-1]=Math.round(col.width*7+5)}
+  ws.eachRow({includeEmpty:false},(row,rn)=>{if(rn>NR){cut=true;return}if(row.height&&Math.abs(row.height-15)>.5)sh.rh[rn-1]=Math.round(row.height/.75);
+   row.eachCell({includeEmpty:true},(cell,cn)=>{if(cn>NC){cut=true;return}const st=cell.style||{},v=cell.value;let fill=st.fill&&st.fill.type==='pattern'&&st.fill.pattern==='solid'?xcol(st.fill.fgColor):null;
+    const bd=st.border||{};const hasB=['top','bottom','left','right'].some(k=>bd[k]&&bd[k].style);if((v==null||v==='')&&!fill&&!hasB)return;
+    const cl={v:''};
+    if(cell.formula){cl.v=toPT(cell.formula)}
+    else if(v instanceof Date){const ser=(v.getTime()-Date.UTC(1899,11,30))/864e5;const nf=fmtFromXl(cell.numFmt);if(nf.f==='dt'||nf.f==='time'||ser%1){cl.v=String(+ser.toFixed(8)).replace('.',',');cl.f=nf.f||'dt'}else{cl.v=`${p2(v.getUTCDate())}/${p2(v.getUTCMonth()+1)}/${v.getUTCFullYear()}`;cl.f=nf.f||'date'}}
+    else if(typeof v==='number')cl.v=String(v).replace('.',',');
+    else if(typeof v==='boolean')cl.v=v?'VERDADEIRO':'FALSO';
+    else if(v&&typeof v==='object'){if(v.richText)cl.v=v.richText.map(t=>t.text).join('');else if('text' in v)cl.v=String(v.text&&v.text.richText?v.text.richText.map(t=>t.text).join(''):v.text);else if(v.error)cl.v=v.error;else if('result' in v)cl.v=String(v.result??'')}
+    else if(v!=null){cl.v=String(v);const t=toHF(cl.v,{});if(typeof t==='number'||cl.v[0]==='=')cl.v="'"+cl.v}
+    if(!cl.f)Object.assign(cl,fmtFromXl(cell.numFmt));for(const k in cl)if(cl[k]===undefined)delete cl[k];
+    const fo=st.font||{};if(fo.bold)cl.b=1;if(fo.italic)cl.i=1;if(fo.underline)cl.u=1;if(fo.strike)cl.s=1;if(fo.size&&fo.size!==11)cl.sz=+(fo.size*1.333).toFixed(2);
+    if(fo.name&&!/^(calibri|aptos|aptos narrow|arial)$/i.test(fo.name))cl.ff=fo.name;else if(fo.name&&/^arial$/i.test(fo.name))cl.ff='Arial';const fc=xcol(fo.color);if(fc&&fc!=='#000000')cl.color=fc;
+    if(fill&&fill!=='#ffffff')cl.fill=fill;const al=st.alignment||{};const H={left:'l',center:'c',right:'r',centerContinuous:'c'}[al.horizontal];if(H)cl.al=H;const V={top:'t',middle:'m'}[al.vertical];if(V)cl.va=V;if(al.wrapText)cl.wr=1;
+    [['top','bt'],['bottom','bb'],['left','bl'],['right','br']].forEach(([k,p])=>{if(bd[k]&&bd[k].style)cl[p]=BS[bd[k].style]||1});
+    sh.cells[key(rn-1,cn-1)]=cl})});
+  (ws.model.merges||[]).forEach(m=>{const[a,b]=m.split(':');const[r1,c1]=pk(a),[r2,c2]=pk(b);if(r2<NR&&c2<NC)sh.mg.push([r1,c1,r2,c2])});
+  out.sheets.push(sh)});
+ if(!out.sheets.length)throw new Error('O ficheiro não tem folhas.');
+ const seen=new Set();out.sheets.forEach(s=>{let n=s.name.replace(/[\\\/?*\[\]:']/g,'')||'Folha',b=n,k=2;while(seen.has(n.toLowerCase()))n=`${b} (${k++})`;seen.add(n.toLowerCase());s.name=n});
+ return{book:out,cut}}
+function importCsv(file,text){const first=text.split('\n')[0];const sep=(first.match(/;/g)||[]).length>=(first.match(/,/g)||[]).length?';':first.includes('\t')?'\t':',';
+ const rows=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+ if(cur||row.length){row.push(cur);rows.push(row)}const sh={name:file.name.replace(/\.[^.]+$/,'').slice(0,31)||'Folha1',cw:{},rh:{},mg:[],cells:{}};
+ rows.slice(0,NR).forEach((r,i)=>r.slice(0,NC).forEach((v,j)=>{if(v!=='')sh.cells[key(i,j)]={v:sep===','?v.replace(/^(-?\d+)\.(\d+)$/,'$1,$2'):v}}));return{v:2,name:sh.name,sheets:[sh]}}
+async function openFile(file){if(!file)return;const t0=Date.now();toast(`A abrir «${file.name}»…`);
+ try{let res;if(/\.(csv|txt)$/i.test(file.name)){res={book:importCsv(file,await file.text()),cut:false}}else res=await importXlsx(file);
+  snap();B=res.book;si=0;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};rebuild();title();sheets();geo();refresh();wrap.scrollTo(0,0);$('#bs').classList.remove('on');
+  FH=null;FHname='';const n=B.sheets.reduce((a,s)=>a+Object.keys(s.cells).length,0);toast(`«${file.name}» aberto: ${B.sheets.length} folha(s), ${n} células.${/\.xlsm$/i.test(file.name)?' As macros VBA não são carregadas.':''}${res.cut?' Parte do ficheiro ficou de fora (máx. 10 000 linhas e 104 colunas).':''}`);return true}
+ catch(e){console.warn(e);toast('Não foi possível abrir: '+(e.message||e));return false}}
+const fin=document.createElement('input');fin.type='file';fin.accept='.xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';fin.style.display='none';document.body.appendChild(fin);
+fin.onchange=()=>{const f=fin.files[0];fin.value='';openFile(f)};
+wrap.addEventListener('dragover',e=>e.preventDefault());wrap.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openFile(f)});
+async function buildXlsx(){await needX();const wb=new ExcelJS.Workbook();wb.creator='Célula';wb.created=new Date();
+ B.sheets.forEach((sh,i)=>{const ws=wb.addWorksheet(sh.name,sh.tc?{properties:{tabColor:{argb:'FF'+sh.tc.slice(1).toUpperCase()}}}:{});
+  for(const c in sh.cw)ws.getColumn(+c+1).width=+(Math.max(0,(sh.cw[c]-5)/7)).toFixed(2);for(const r in sh.rh)ws.getRow(+r+1).height=+(sh.rh[r]*.75).toFixed(2);
+  for(const k in sh.cells){const cl=sh.cells[k],[r,c]=pk(k),cell=ws.getCell(r+1,c+1);const v=hv(r,c,i);
+   if(String(cl.v)[0]==='='){cell.value={formula:toEN(cl.v),result:isErr(v)?{error:v.value}:v??undefined}}
+   else if(cl.v!==''&&cl.v!=null){const t=toHF(cl.v,cl);if(typeof t==='number')cell.value=t;else if(typeof v==='number'){cell.value=v;if(!cl.f)cell.numFmt='dd/mm/yyyy'}else if(cl.v==='VERDADEIRO'||cl.v==='FALSO')cell.value=cl.v==='VERDADEIRO';else cell.value=String(cl.v).replace(/^'/,'')}
+   const nfm=fmtToXl(cl);if(nfm)cell.numFmt=nfm;
+   const font={};if(cl.b)font.bold=true;if(cl.i)font.italic=true;if(cl.u)font.underline=true;if(cl.s)font.strike=true;if(cl.sz)font.size=Math.round(cl.sz/1.333);if(cl.ff)font.name=cl.ff;if(cl.color)font.color={argb:'FF'+cl.color.slice(1).toUpperCase()};if(Object.keys(font).length)cell.font={name:'Calibri',size:11,...font};
+   if(cl.fill)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+cl.fill.slice(1).toUpperCase()}};
+   if(cl.al||cl.va||cl.wr)cell.alignment={horizontal:{l:'left',c:'center',r:'right'}[cl.al],vertical:{t:'top',m:'middle'}[cl.va]||'bottom',wrapText:!!cl.wr};
+   const SB={1:'thin',2:'medium',3:'double'};const bd={};[['bt','top'],['bb','bottom'],['bl','left'],['br','right']].forEach(([p,k])=>{if(cl[p])bd[k]={style:SB[cl[p]],color:{argb:'FF000000'}}});if(Object.keys(bd).length)cell.border=bd}
+  sh.mg.forEach(m=>{try{ws.mergeCells(m[0]+1,m[1]+1,m[2]+1,m[3]+1)}catch(e){}})});
+ return wb.xlsx.writeBuffer()}
+const fname=(n,ext)=>(String(n||'Livro1').replace(/[\\\/:*?"<>|#&']/g,'').trim()||'Livro1')+'.'+ext;
+async function giveFile(name,data){
+ if(DL){try{await DL.save({filename:name,data});toast(`«${name}» transferido.`);return true}catch(e){const c=e&&e.code;if(c==='declined')toast('Transferência cancelada.');else if(c==='rate_limited')toast('Aguarde um momento e tente de novo.');else if(c==='host_unavailable')toast('Esta app do Claude não grava ficheiros. Abra num navegador ou instale a Célula.');else toast('Não foi possível transferir o ficheiro aqui.');return false}}
+ try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(`«${name}» transferido.`);return true}catch(e){toast('Não foi possível transferir o ficheiro aqui.');return false}}
+async function saveXlsx(n){try{toast('A preparar o ficheiro Excel…');const buf=await buildXlsx();await giveFile(fname(n||B.name,'xlsx'),new Blob([buf]))}catch(e){console.warn(e);toast('Não foi possível criar o ficheiro: '+(e.message||e))}}
+function csvText(){const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}const L=[];for(let r=0;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){let t=String(disp(r,c));if(/[;"\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';row.push(t)}L.push(row.join(';'))}return '﻿'+L.join('\r\n')}
+
+/* ================= gravar no ficheiro original (app instalada) ================= */
+const FSA='showOpenFilePicker' in window&&window.top===window;
+let FH=null,FHname='',modified=false;
+const XT=[{description:'Livros do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm'],'text/csv':['.csv']}}];
+const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('celula-fh',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+async function recentGet(){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('h').objectStore('h').get('list');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}
+async function recentAdd(h){try{let L=await recentGet();const same=[];for(const x of L){try{if(await x.h.isSameEntry(h))continue}catch(e){}same.push(x)}L=[{n:h.name,h,t:Date.now()},...same].slice(0,10);const db=await idb();db.transaction('h','readwrite').objectStore('h').put(L,'list')}catch(e){}}
+async function canWrite(h){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return await h.requestPermission(o)==='granted'}catch(e){return false}}
+async function pickOpen(){try{const[h]=await showOpenFilePicker({types:XT,id:'celula',excludeAcceptAllOption:false});await openHandle(h)}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);fin.click()}}}
+async function openHandle(h){const f=await h.getFile();const ok=await openFile(f);if(ok){FH=/\.(xlsx|csv)$/i.test(h.name)?h:null;FHname=h.name;modified=false;recentAdd(h);
+ if(/\.xlsm$/i.test(h.name))toast('Ficheiro com macros: ao guardar, use «Guardar como» para criar uma versão .xlsx. O original .xlsm não é alterado.')}}
+async function writeTo(h){const isCsv=/\.csv$/i.test(h.name);const data=isCsv?csvText():new Blob([await buildXlsx()]);const w=await h.createWritable();await w.write(data);await w.close()}
+async function saveFile(){if(!FH)return false;try{if(!(await canWrite(FH))){toast('Sem autorização para gravar no ficheiro. Use «Guardar como».');return true}
+ if(/\.csv$/i.test(FH.name)&&B.sheets.length>1)toast('Atenção: num CSV só fica guardada a folha atual.');
+ await writeTo(FH);modified=false;save(true);toast(`Guardado em «${FH.name}».`)}catch(e){console.warn(e);toast('Não foi possível gravar: '+(e.message||e))}return true}
+async function saveAsFile(name){try{const h=await showSaveFilePicker({suggestedName:fname(name||B.name,'xlsx'),types:[XT[0]],id:'celula'});await writeTo(h);FH=h;FHname=h.name;B.name=h.name.replace(/\.[^.]+$/,'');title();modified=false;save(true);recentAdd(h);$('#bs').classList.remove('on');toast(`Guardado em «${h.name}».`)}
+ catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível gravar: '+(e.message||e))}}
+async function openRecent(i){const L=await recentGet();const x=L[i];if(!x)return;try{const o={mode:'readwrite'};let p=await x.h.queryPermission(o);if(p!=='granted')p=await x.h.requestPermission(o);if(p!=='granted'&&(await x.h.queryPermission({mode:'read'}))!=='granted')return toast('Sem autorização para abrir o ficheiro.');await openHandle(x.h)}catch(e){toast('O ficheiro já não está disponível (foi movido ou apagado).')}}
+async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.length)return '';const dt=t=>new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
+ return `<h3 style="font-weight:400;margin-top:24px">Ficheiros recentes</h3><div class="lib">${L.map((x,i)=>`<div><b>${esc(x.n)}</b><small>${dt(x.t)}</small><button data-rec="${i}">Abrir</button></div>`).join('')}</div>`}
+addEventListener('beforeunload',e=>{if(FH&&modified){e.preventDefault();e.returnValue=''}});
+
+/* ================= app instalada ================= */
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Há uma versão nova da Célula. Feche e volte a abrir a app para a usar.')})})}).catch(()=>{});
+if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)openHandle(p.files[0])});
+/* ================= arranque ================= */
+rebuild();tabs();sheets();title();vload();geo();mgIndex();$('#load').remove();
+render(true);go(3,1);ks.focus({preventScroll:true});
+new ResizeObserver(()=>render(true)).observe(wrap);
+}
+
+</script>
+</body>
+</html>
