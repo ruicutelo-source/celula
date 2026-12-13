@@ -234,6 +234,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 13/12/2026 · 17:15</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -928,7 +929,9 @@ function closeBook(){if(editing)commit(ed.value);if(!modified)return blankBook()
  $('#cnos').onclick=()=>{dlg.style.display='none';blankBook()};
  $('#cyes').onclick=async()=>{dlg.style.display='none';if(FH){await saveFile();if(!modified)blankBook()}else saveAs(B.name||'Livro1',blankBook)}}
 /* ================= app instalada ================= */
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Há uma versão nova da Célula. Feche e volte a abrir a app para a usar.')})})}).catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadCtl=!!navigator.serviceWorker.controller;let rl=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||rl)return;if(modified){toast('Há uma versão nova da Célula. Guarde o trabalho e feche e volte a abrir a app.');return}rl=true;location.reload()});
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});}
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)openHandle(p.files[0])});
 /* ================= arranque ================= */
 rebuild();tabs();sheets();title();vload();geo();mgIndex();$('#load').remove();
