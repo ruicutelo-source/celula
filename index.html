@@ -233,6 +233,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
     <button data-p="como">Guardar como</button>
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
+    <button data-a="closeB">Fechar</button>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -471,7 +472,7 @@ function onKey(e){if(editing)return;const k=e.key,ctl=e.ctrlKey||e.metaKey;
  if(k==='Home'){e.preventDefault();ctl?go(0,0):go(sel.r,0);return}
  if(k==='End'&&ctl){e.preventDefault();let mr=0,mc=0;for(const x in S().cells){const[r,c]=pk(x);mr=Math.max(mr,r);mc=Math.max(mc,c)}go(mr,mc);return}
  if(k==='PageDown'||k==='PageUp'){e.preventDefault();const rows=Math.max(1,Math.floor(wrap.clientHeight/(DRH*Z))-1);go(sel.r+(k==='PageDown'?rows:-rows),sel.c,e.shiftKey);return}
- if(ctl){const m={z:'undo',y:'redo',b:'bold',i:'italic',u:'under',c:'copy',x:'cut',s:'save',d:'fillD',r:'fillR',f:'find',h:'replace',a:'selAll',g:'goto','5':'strike'}[k.toLowerCase()];if(m){e.preventDefault();act(m)}}}
+ if(ctl){const m={w:'closeB',z:'undo',y:'redo',b:'bold',i:'italic',u:'under',c:'copy',x:'cut',s:'save',d:'fillD',r:'fillR',f:'find',h:'replace',a:'selAll',g:'goto','5':'strike'}[k.toLowerCase()];if(m){e.preventDefault();act(m)}}}
 ks.addEventListener('keydown',onKey);
 document.addEventListener('keydown',e=>{if(e.target!==document.body||editing)return;ks.focus({preventScroll:true});onKey(e);if(!e.defaultPrevented&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();startEdit(e.key)}});
 $('#rb').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
@@ -734,6 +735,7 @@ function act(a,el){switch(a){
  case 'xlsx':saveXlsx();break;
  case 'csvF':giveFile(fname(B.name+(B.sheets.length>1?' - '+S().name:''),'csv'),csvText());break;
  case 'print':doPrint();break;
+ case 'closeB':closeBook();break;
  case 'coll':$('#rb').classList.toggle('col');setTimeout(()=>render(true),0);break;
  default:later(el?.title||el?.textContent?.trim()||a)}
  if(!editing&&!/P$|M$|^(fn|file|find|replace|goto)$/.test(a)&&dlg.style.display!=='block')ks.focus({preventScroll:true})}
@@ -743,7 +745,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&
 const LIB='celula-lib';
 function lib(){try{return JSON.parse(localStorage.getItem(LIB))||{}}catch(e){return {}}}
 function setLib(o){try{localStorage.setItem(LIB,JSON.stringify(o));return true}catch(e){toast('Não foi possível guardar neste navegador.');return false}}
-function saveAs(n){n=n.trim().slice(0,60);if(!n)return toast('Escreva um nome para o livro.');const L=lib();B.name=n;L[n]={t:Date.now(),d:JSON.stringify(B)};if(setLib(L)){save(true);title();toast(`Guardado como «${n}».`);$('#bs').classList.remove('on')}}
+function saveAs(n,after){n=n.trim().slice(0,60);if(!n)return toast('Escreva um nome para o livro.');const L=lib();B.name=n;L[n]={t:Date.now(),d:JSON.stringify(B)};if(setLib(L)){modified=false;if(after){after();return}save(true);title();toast(`Guardado como «${n}».`);$('#bs').classList.remove('on')}}
 let po={o:'v',fit:1,gl:0};
 function printTable(){const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}if(mr<0)return '<p style="color:#666">A folha está vazia.</p>';let h=`<table class="pt${po.gl?' gl':''}">`;
  const cov=new Set();sh.mg.forEach(m=>{for(let r=m[0];r<=m[2];r++)for(let c=m[1];c<=m[3];c++)if(r!==m[0]||c!==m[1])cov.add(r*NC+c)});
@@ -917,6 +919,14 @@ async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.le
  return `<h3 style="font-weight:400;margin-top:24px">Ficheiros recentes</h3><div class="lib">${L.map((x,i)=>`<div><b>${esc(x.n)}</b><small>${dt(x.t)}</small><button data-rec="${i}">Abrir</button></div>`).join('')}</div>`}
 addEventListener('beforeunload',e=>{if(FH&&modified){e.preventDefault();e.returnValue=''}});
 
+/* ================= fechar livro ================= */
+function blankBook(){B={v:2,name:'',sheets:[{name:'Folha1',cw:{},rh:{},mg:[],cells:{}}]};si=0;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};FH=null;FHname='';modified=false;undoS=[];redoS=[];clip=null;
+ rebuild();title();$('#bs').classList.remove('on');sheets();geo();refresh();wrap.scrollTo(0,0);toast('Livro fechado.')}
+function closeBook(){if(editing)commit(ed.value);if(!modified)return blankBook();const nm=FH?FH.name:(B.name||'Livro1');
+ dlg.innerHTML=`<h3>Célula<button data-x aria-label="Cancelar">✕</button></h3><p style="margin:4px 0 8px">Pretende guardar as alterações a «${esc(nm)}»?</p><div class="bt"><button data-x>Cancelar</button><button id="cnos">Não Guardar</button><button class="pr" id="cyes">Guardar</button></div>`;
+ dlg.style.display='block';$('#cyes').focus();
+ $('#cnos').onclick=()=>{dlg.style.display='none';blankBook()};
+ $('#cyes').onclick=async()=>{dlg.style.display='none';if(FH){await saveFile();if(!modified)blankBook()}else saveAs(B.name||'Livro1',blankBook)}}
 /* ================= app instalada ================= */
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').then(r=>{r.addEventListener('updatefound',()=>{const w=r.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)toast('Há uma versão nova da Célula. Feche e volte a abrir a app para a usar.')})})}).catch(()=>{});
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)openHandle(p.files[0])});
