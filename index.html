@@ -231,6 +231,7 @@ body.notabs #sh{display:none}
 #vfd .dgh{position:absolute;border:1px dashed #0078d7;background:#0078d71a;pointer-events:none;z-index:7}
 @media (pointer:coarse){#vfd .dh{width:18px;height:18px}#vfd .dh.nw,#vfd .dh.sw,#vfd .dh.w{left:-10px}#vfd .dh.ne,#vfd .dh.se,#vfd .dh.e{right:-10px}#vfd .dh.nw,#vfd .dh.n,#vfd .dh.ne{top:-10px}#vfd .dh.sw,#vfd .dh.s,#vfd .dh.se{bottom:-10px}#vfd .dh.n,#vfd .dh.s{left:calc(50% - 9px)}#vfd .dh.e,#vfd .dh.w{top:calc(50% - 9px)}}
 @media (max-width:900px){#vfd .dpr{width:220px}}
+@media (min-width:761px){#vbe.notree #vbeTree{display:none}}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -336,7 +337,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:40</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:52</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1746,7 +1747,7 @@ async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}emptyVBA();if(VB
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
 function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
 $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b){const m=VBAP.mods.find(x=>x.name===b.dataset.mod);if(m&&m.kind==='frm')return dShow(m.name);return vbeShow(b.dataset.mod)}const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
- if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){const cm=VBAP.mods.find(m=>m.name===vbeCur);if(cm&&cm.kind==='frm'){if(!vbeCompile(true))return;vbeClose();if(!B.mac)B.mac=1;return vbaRun({form:cm.name})}vbaSubs(VBAP);const ta=$('#vbeTa');const ln=ta.value.slice(0,ta.selectionStart).split('\n').length;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop()||VBAP.subs.find(s=>s.mod===vbeCur&&s.line===+$('#vbeProc').value);if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;vbeClose();runMacro(s.mod+'.'+s.name)}
+ if(k==='x')vbeClose();else if(k==='tree'){if(innerWidth>760)$('#vbe').classList.toggle('notree');else $('#vbe').classList.toggle('tree')}else if(k==='run'){const cm=VBAP.mods.find(m=>m.name===vbeCur);if(cm&&cm.kind==='frm'){if(!vbeCompile(true))return;vbeClose();if(!B.mac)B.mac=1;return vbaRun({form:cm.name})}vbaSubs(VBAP);const ta=$('#vbeTa');const ln=ta.value.slice(0,ta.selectionStart).split('\n').length;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop()||VBAP.subs.find(s=>s.mod===vbeCur&&s.line===+$('#vbeProc').value);if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;vbeClose();runMacro(s.mod+'.'+s.name)}
  else if(k==='comp')vbeCompile();else if(k==='newmod')vbeNewModule();else if(k==='ren')vbeRename();else if(k==='newfrm')vbeNewForm();else if(k==='obj'){const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m||m.kind!=='frm')return toast('Escolha um formulário (UserForm) no projeto.');if($('#vbe').classList.contains('obj'))vbeShow(m.name);else dShow(m.name)}
  else if(k==='find'){const q=prompt('Localizar no projeto:');if(!q)return;const ql=q.toLowerCase();let start=VBAP.mods.findIndex(m=>m.name===vbeCur);for(let n=0;n<VBAP.mods.length;n++){const m=VBAP.mods[(start+n)%VBAP.mods.length];const L=m.shown.split('\n');const i=L.findIndex(l=>l.toLowerCase().includes(ql));if(i>=0){vbeShow(m.name,i+1);return}}toast('Não encontrado.')}});
 $('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeTa').scrollTop=0,vbeSync())};
