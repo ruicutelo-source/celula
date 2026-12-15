@@ -85,6 +85,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
 #fx{flex:1;height:28px;border:1px solid var(--ln);border-radius:3px;padding:0 8px;background:var(--pn);font-size:14px}
 #nb:focus,#fx:focus{outline:2px solid var(--g);outline-offset:-1px}
 </style>
+<div id="macbar" role="alert"><b>⚠ AVISO DE SEGURANÇA</b><span>As macros foram desativadas.</span><button class="on" id="macon">Ativar Conteúdo</button><button class="x" id="macx" aria-label="Fechar aviso">✕</button></div>
 <div id="fb">
   <input id="nb" aria-label="Caixa de nome" value="A1">
   <span style="color:var(--ln)">⋮</span>
@@ -171,12 +172,26 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
 #mbx .mbf{background:#f0f0f0;padding:10px 12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}#mbx .mbf button{min-width:84px;height:32px;border:1px solid #adadad;background:#e1e1e1;cursor:pointer;font:inherit;color:#000}
 #mbx .mbf button.pr{border-color:#0078d7;box-shadow:inset 0 0 0 1px #0078d7}#mbx .mbf button:focus-visible{outline:2px dotted #000;outline-offset:-5px}
 body.vbrun #wrap{cursor:progress}.shp .shb p{white-space:pre-wrap}.shp .shb.nw p{white-space:pre}
+#macbar{display:none;align-items:center;gap:10px;padding:6px 12px;background:#fff4ce;color:#3b2f00;border-bottom:1px solid #e4d496;font-size:13px;flex-wrap:wrap}
+#macbar b{font-weight:700}#macbar button.on{height:28px;padding:0 12px;border:1px solid #8a7a3a;background:#fff;border-radius:3px;cursor:pointer;color:#000}#macbar .x{margin-left:auto;background:none;border:0;font-size:16px;cursor:pointer;color:#3b2f00}
+body.notabs #sh{display:none}
+#ufx{position:fixed;inset:0;z-index:35;display:none;place-items:center;background:#0001}
+#ufx .uf{position:relative;background:#f0f0f0;border:1px solid #7a7a7a;box-shadow:0 10px 32px #0005;color:#000;color-scheme:light;transform-origin:center;font:13px Tahoma,'Segoe UI',sans-serif}
+#ufx .uft{height:30px;display:flex;align-items:center;background:#fff;padding-left:10px;font:13px 'Segoe UI',system-ui,sans-serif;user-select:none}#ufx .uft span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ufx .uft .ufx{width:46px;height:30px;border:0;background:none;font-size:15px;cursor:pointer;color:#000}#ufx .uft .ufx:hover{background:#e81123;color:#fff}
+#ufx .ufb{position:relative;overflow:hidden;margin:0 2px 2px}
+#ufx .ufc{position:absolute;box-sizing:border-box;overflow:hidden;line-height:1.2}
+#ufx .ufc>button{width:100%;height:100%;border:1px solid #adadad;background:#e1e1e1;color:#000;cursor:pointer;padding:0 4px;white-space:pre-wrap}#ufx .ufc>button.def{border-color:#0078d7;box-shadow:inset 0 0 0 1px #0078d7}#ufx .ufc>button:active{filter:brightness(.9)}#ufx .ufc>button.on{box-shadow:inset 0 0 0 2px #555}
+#ufx .ufc>button:focus-visible{outline:1px dotted #000;outline-offset:-4px}#ufx .ufc>button:disabled{opacity:.55;cursor:default}
+#ufx .ufc>input,#ufx .ufc>textarea,#ufx .ufc>select{width:100%;height:100%;box-sizing:border-box;border:1px solid #7a7a7a;padding:1px 3px;font:inherit;color:#000;background:#fff;resize:none}
+#ufx .ufc>input[list]{padding-right:2px}#ufx .ufc label{display:flex;align-items:center;gap:4px;height:100%;cursor:pointer}
+#ufx .ufc fieldset{position:absolute;inset:0;margin:0;border:1px solid #c8c8c8;padding:0}#ufx .ufc legend{font-size:inherit;padding:0 3px;margin-left:6px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
 <div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><span style="align-self:center;color:#666;font-size:12px;margin-left:6px">Só leitura — a edição chega numa fase seguinte</span></div>
 <div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vbeCode" tabindex="0"></div></div></div><div id="vbeSt"></div></section>
-<div id="mbx"></div>
+<div id="mbx"></div><div id="ufx"></div>
 <main id="wrap">
   <div id="sz">
     <div id="chb"><div id="cnr" title="Selecionar tudo"></div><div id="fzch"></div></div>
@@ -276,7 +291,7 @@ body.vbrun #wrap{cursor:progress}.shp .shb p{white-space:pre-wrap}.shp .shb.nw p
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 18:40</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 19:01</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -527,13 +542,13 @@ function go(r,c,ext){r=Math.max(0,Math.min(NR-1,r));c=Math.max(0,Math.min(NC-1,c
  drawSel(true);render()}
 
 /* ================= edição ================= */
-function snap(){modified=true;undoS.push(JSON.stringify(B));if(undoS.length>80)undoS.shift();redoS=[]}
+function snap(){if(!XL&&!snapOK&&protBlocked()){protMsg();throw new Error('CELULA_PROT')}modified=true;undoS.push(JSON.stringify(B));if(undoS.length>80)undoS.shift();redoS=[]}
 function setCell(r,c,v,i=si){const sh=B.sheets[i],k=key(r,c);const cl=sh.cells[k]||(sh.cells[k]=newCell(i,k));cl.v=v;autoFmt(cl);
  if(v===''&&Object.keys(cl).length===1){delete sh.cells[k];hset(r,c,null,i)}else hset(r,c,cl,i)}
 function edRect(){const m=mAt(sel.r,sel.c);return rect(m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3]}:{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c})}
 function edSize(){const q=edRect(),cl=S().cells[key(editing.r,editing.c)]||{};cvs.font=fontOf(cl);const need=cvs.measureText(ed.value).width+14;
  ed.style.width=Math.max(q.w+2,Math.min(need,wrap.clientWidth-40))+'px'}
-function startEdit(init){const q=edRect();editing={r:sel.r,c:sel.c,typed:init!=null};const cl=S().cells[key(sel.r,sel.c)]||{};
+function startEdit(init){if(!XL&&protBlocked({r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c})){protMsg();return}const q=edRect();editing={r:sel.r,c:sel.c,typed:init!=null};const cl=S().cells[key(sel.r,sel.c)]||{};
  Object.assign(ed.style,{display:'block',left:q.x-1+'px',top:q.y-1+'px',height:q.h+2+'px',font:fontOf(cl),textAlign:'left',background:cl.fill||'var(--pn)'});
  ed.value=init!=null?init:(cl.v??'');fx.value=ed.value;edSize();ed.focus({preventScroll:true});ed.setSelectionRange(ed.value.length,ed.value.length);$('#md').textContent=init!=null?'Introduzir':'Editar';refTrack=null}
 function commit(v){if(!editing)return;const{r,c}=editing;editing=null;ed.style.display='none';$('#md').textContent='Pronto';
@@ -541,7 +556,7 @@ function commit(v){if(!editing)return;const{r,c}=editing;editing=null;ed.style.d
  if(v.startsWith('=')){const o=(v.match(/\(/g)||[]).length-(v.match(/\)/g)||[]).length;if(o>0)v+=')'.repeat(o)}
  if(String(old)!==v){snap();setCell(r,c,v);const cl=S().cells[key(r,c)];
   if(cl&&S().cw[c]==null&&!mAt(r,c)&&typeof hv(r,c)==='number'){cvs.font=fontOf(cl);const wv=cvs.measureText(disp(r,c)).width/Z+10;if(wv>DCW)S().cw[c]=Math.ceil(wv);geo()}
-  refresh()}else drawSel();ks.focus({preventScroll:true})}
+  refresh();if(B.mac&&!XL)setTimeout(()=>sheetEvent(S(),'Worksheet_Change',[new XRange(S(),[[r,c,r,c]])]),0)}else drawSel();ks.focus({preventScroll:true})}
 function cancel(){editing=null;ed.style.display='none';$('#md').textContent='Pronto';drawSel();ks.focus({preventScroll:true})}
 ed.addEventListener('input',()=>{fx.value=ed.value;edSize();refTrack=null});
 fx.addEventListener('input',()=>{if(editing)ed.value=fx.value});
@@ -760,7 +775,7 @@ function cellMenu(x,y){menu({x,y},[['Cortar','cut'],['Copiar','copy'],['Colar','
 function sheets(){$('#sts').innerHTML=B.sheets.map((s,i)=>s.hid?'':`<button class="${i===si?'on':''}" data-s="${i}"${s.tc?` style="box-shadow:inset 0 -4px ${s.tc}"`:''}></button>`).join('');$('#sts').querySelectorAll('button').forEach(b=>b.textContent=B.sheets[+b.dataset.s].name)}
 const visS=()=>B.sheets.map((s,i)=>s.hid?-1:i).filter(i=>i>=0);
 function unhideMenu(x,y){const H=B.sheets.map((s,i)=>s.hid===1?i:-1).filter(i=>i>=0);if(!H.length)return toast('Não há folhas ocultas.');menu({x,y},H.map(i=>[B.sheets[i].name,()=>{snap();delete B.sheets[i].hid;si=-1;selS(i)}]),true)}
-function selS(i){if(i!==si){si=i;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};sheets();geo();wrap.scrollTo(0,0);refresh()}}
+function selS(i){if(i!==si){const old=B.sheets[si];si=i;if(B.mac&&!XL&&old&&B.sheets[i]){const nw=B.sheets[i];setTimeout(async()=>{await sheetEvent(old,'Worksheet_Deactivate');await sheetEvent(nw,'Worksheet_Activate')},0)}sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};sheets();geo();wrap.scrollTo(0,0);refresh()}}
 const uniq=(n,skip)=>{let b=n,k=2;while(B.sheets.some((s,i)=>i!==skip&&s.name.toLowerCase()===n.toLowerCase()))n=`${b} (${k++})`;return n};
 function renameS(i){selS(i);const b=$('#sts').querySelector(`[data-s="${i}"]`);if(!b)return;const inp=document.createElement('input');inp.value=B.sheets[i].name;inp.setAttribute('aria-label','Nome da folha');b.replaceWith(inp);inp.focus();inp.select();let ok=false;
  const done=()=>{if(ok)return;ok=true;let v=inp.value.trim().replace(/[\\\/?*\[\]:']/g,'').slice(0,31);if(v&&v!==B.sheets[i].name){snap();const old=B.sheets[i].name;v=uniq(v,i);try{hf.renameSheet(sid(i),v)}catch(e){}B.sheets[i].name=v;
@@ -768,8 +783,8 @@ function renameS(i){selS(i);const b=$('#sts').querySelector(`[data-s="${i}"]`);i
    const ref=/^[A-Za-zÀ-ÿ0-9_]+$/.test(v)?v:`'${v}'`;B.sheets.forEach(s=>{for(const k in s.cells){const cl=s.cells[k];if(String(cl.v)[0]==='=')cl.v=String(cl.v).replace(re,(m,p)=>p+ref+'!')}});rebuild();refresh()}
   sheets();saveSoon();ks.focus({preventScroll:true})};
  inp.onblur=done;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();inp.blur()}else if(e.key==='Escape'){ok=true;sheets()}}}
-function addSheet(at){snap();const nm=uniq('Folha'+(B.sheets.length+1));B.sheets.splice(at,0,{name:nm,cw:{},rh:{},mg:[],cells:{}});rebuild();si=-1;selS(at)}
-function tabMenu(i,x,y){selS(i);const n=B.sheets.length;
+function addSheet(at){if(structBlocked())return;snap();const nm=uniq('Folha'+(B.sheets.length+1));B.sheets.splice(at,0,{name:nm,cw:{},rh:{},mg:[],cells:{}});rebuild();si=-1;selS(at)}
+function tabMenu(i,x,y){selS(i);if(B.prot){menu({x,y},[['A estrutura do livro está protegida',()=>{}]],true);return}const n=B.sheets.length;
  menu({x,y},[['Mudar o Nome',()=>renameS(i)],['Inserir folha',()=>addSheet(i+1)],['Duplicar',()=>{snap();const c=JSON.parse(JSON.stringify(B.sheets[i]));c.name=uniq(B.sheets[i].name+' (2)');delete c.on;delete c.op;delete c.hid;B.sheets.splice(i+1,0,c);rebuild();si=-1;selS(i+1)}],
   ...(i?[['Mover para a esquerda',()=>{snap();const S2=B.sheets;[S2[i-1],S2[i]]=[S2[i],S2[i-1]];si=i-1;rebuild();sheets();refresh()}]]:[]),
   ...(i<n-1?[['Mover para a direita',()=>{snap();const S2=B.sheets;[S2[i+1],S2[i]]=[S2[i],S2[i+1]];si=i+1;rebuild();sheets();refresh()}]]:[]),
@@ -962,7 +977,8 @@ let esBusy=null;
 async function ensureES(){if(esBusy)return esBusy;esBusy=(async()=>{const O=await origGet();if(!O)return;await needZ();const zip=await JSZip.loadAsync(O.bytes);
  if(!XFP){const f=zip.file('xl/styles.xml');XFP=f?parseXfProps(await f.async('string')):[]}
  for(const sh of B.sheets){if(!sh.on||ES[sh.on]||!sh.op)continue;const f=zip.file(sh.op);if(f)ES[sh.on]=emptyStyles(await f.async('string'),sh)}})().finally(()=>{esBusy=null});return esBusy}
-function newCell(i,k){const sh=B.sheets[i];if(!ORIG||!XFP||!sh||!sh.on||(sh.ops&&sh.ops.length)||!ES[sh.on])return{v:''};const s=ES[sh.on].get(k);if(s==null)return{v:''};
+function newCell(i,k){const sh=B.sheets[i];const base=newCell0(i,k);if(sh&&(sh.allFmt||sh.colFmt||sh.rowFmt)){const[r,c]=pk(k);Object.assign(base,sh.allFmt||{},(sh.colFmt||{})[c]||{},(sh.rowFmt||{})[r]||{})}return base}
+function newCell0(i,k){const sh=B.sheets[i];if(!ORIG||!XFP||!sh||!sh.on||(sh.ops&&sh.ops.length)||!ES[sh.on])return{v:''};const s=ES[sh.on].get(k);if(s==null)return{v:''};
  const cl={v:'',...(XFP[s]||{})};cl._s=s;cl._f=fsig(cl);return cl}
 let ORIG=null;
 const odb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('celula-orig',1);r.onupgradeneeded=()=>r.result.createObjectStore('o');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
@@ -1060,7 +1076,7 @@ function importCsv(file,text){const first=text.split('\n')[0];const sep=(first.m
  rows.slice(0,NR).forEach((r,i)=>r.slice(0,NC).forEach((v,j)=>{if(v!=='')sh.cells[key(i,j)]={v:sep===','?v.replace(/^(-?\d+)\.(\d+)$/,'$1,$2'):v}}));return{v:2,name:sh.name,sheets:[sh]}}
 async function openFile(file){if(!file)return;const t0=Date.now();toast(`A abrir «${file.name}»…`);
  try{let res;if(/\.(csv|txt)$/i.test(file.name)){res={book:importCsv(file,await file.text()),cut:false}}else res=await importXlsx(file);
-  snap();B=res.book;ORIG=res.orig||null;DRW={};VBAP=null;if(ORIG){B.oid=ORIG.id;origPut(ORIG);setTimeout(()=>loadDrawings().catch(e=>console.warn(e)),0)}si=Math.max(0,B.sheets.findIndex(s=>!s.hid));sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};rebuild();title();sheets();geo();refresh();wrap.scrollTo(0,0);$('#bs').classList.remove('on');
+  snapOK=true;try{snap()}finally{snapOK=false}closeForms();macBar(false);document.body.classList.remove('notabs');B=res.book;ORIG=res.orig||null;DRW={};VBAP=null;VBRT=null;if(ORIG){B.oid=ORIG.id;origPut(ORIG);const fnm=file.name;setTimeout(()=>loadDrawings().then(()=>ensureRT().catch(()=>null)).then(()=>macrosOnOpen(fnm)).catch(e=>console.warn(e)),0)}si=Math.max(0,B.sheets.findIndex(s=>!s.hid));sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};rebuild();title();sheets();geo();refresh();wrap.scrollTo(0,0);$('#bs').classList.remove('on');
   FH=null;FHname='';const n=B.sheets.reduce((a,s)=>a+Object.keys(s.cells).length,0);toast(`«${file.name}» aberto: ${B.sheets.length} folha(s), ${n} células.${/\.xlsm$/i.test(file.name)?' As macros ficam guardadas no ficheiro; veja o código em Programador → Visual Basic.':''}${res.cut?' Parte do ficheiro ficou de fora (máx. 10 000 linhas e 104 colunas).':''}`);return true}
  catch(e){console.warn(e);toast('Não foi possível abrir: '+(e.message||e));return false}}
 const fin=document.createElement('input');fin.type='file';fin.accept='.xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';fin.style.display='none';document.body.appendChild(fin);
@@ -1084,7 +1100,7 @@ const fname=(n,ext)=>(String(n||'Livro1').replace(/[\\\/:*?"<>|#&']/g,'').trim()
 async function giveFile(name,data){
  if(DL){try{await DL.save({filename:name,data});toast(`«${name}» transferido.`);return true}catch(e){const c=e&&e.code;if(c==='declined')toast('Transferência cancelada.');else if(c==='rate_limited')toast('Aguarde um momento e tente de novo.');else if(c==='host_unavailable')toast('Esta app do Claude não grava ficheiros. Abra num navegador ou instale a Célula.');else toast('Não foi possível transferir o ficheiro aqui.');return false}}
  try{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(`«${name}» transferido.`);return true}catch(e){toast('Não foi possível transferir o ficheiro aqui.');return false}}
-async function saveXlsx(n){try{toast('A preparar o ficheiro Excel…');const r=await bookBytes();if(await giveFile(fname(n||B.name,r.ext),new Blob([r.bytes]))&&r.O)afterPatched(r.O,r.bytes)}catch(e){console.warn(e);toast('Não foi possível criar o ficheiro: '+(e.message||e))}}
+async function saveXlsx(n){if(!(await beforeSaveOK(false)))return;try{toast('A preparar o ficheiro Excel…');const r=await bookBytes();if(await giveFile(fname(n||B.name,r.ext),new Blob([r.bytes]))&&r.O)afterPatched(r.O,r.bytes)}catch(e){console.warn(e);toast('Não foi possível criar o ficheiro: '+(e.message||e))}}
 function csvText(){const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}const L=[];for(let r=0;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){let t=String(disp(r,c));if(/[;"\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';row.push(t)}L.push(row.join(';'))}return '﻿'+L.join('\r\n')}
 
 /* ================= gravação fiel: altera só o que mudou no ficheiro original ================= */
@@ -1301,7 +1317,8 @@ function vbaParse(binU8){const F=cfbRead(binU8);const g=n=>{for(const k in F)if(
  mods.forEach(m=>{m.kind=kinds[m.name.toUpperCase()]||(m.type==='cls'?'cls':'std');try{const s=g('VBA/'+(m.stream||m.name).toUpperCase());m.code=s?dec.decode(ovbaDecompress(s,m.off||0)):''}catch(e){m.code="' (não foi possível ler este módulo)"}
   m.code=m.code.replace(/\r\n?/g,'\n');m.shown=m.code.split('\n').filter(l=>!/^Attribute VB_/i.test(l)).join('\n').replace(/^\n+/,'').replace(/\s+$/,'')});
  const subs=[];mods.forEach(m=>{const re=/^[ \t]*((?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*\(([^)]*)\)/gim;let x;while((x=re.exec(m.shown))){subs.push({mod:m.name,kind:m.kind,name:x[3],type:x[2],priv:/private/i.test(x[1]||''),args:x[4].trim(),line:m.shown.slice(0,x.index).split('\n').length})}});
- return{name:proj||'VBAProject',mods,subs,cp}}
+ const frames={};mods.filter(m=>m.kind==='frm').forEach(m=>{const s=g(m.name.toUpperCase()+'/\u0003VBFRAME');if(!s)return;const tx=new TextDecoder('windows-1252').decode(s);const fr={};const c=tx.match(/^\s*Caption\s*=\s*"((?:[^"]|"")*)"/m);if(c)fr.caption=c[1].replace(/""/g,'"');const h=tx.match(/^\s*ClientHeight\s*=\s*(\d+)/m),w=tx.match(/^\s*ClientWidth\s*=\s*(\d+)/m);if(h)fr.ch=+h[1];if(w)fr.cw=+w[1];frames[m.name.toLowerCase()]=fr});
+ return{name:proj||'VBAProject',mods,subs,cp,frames}}
 
 /* ================= formas, botões e imagens da folha (desenhos do Excel) ================= */
 let DRW={},CODEN={},VBAP=null,drwBusy=null;const DURL=[];let IMGURL={};
@@ -1381,7 +1398,7 @@ async function runMacro(n,caller){if(!VBAP)await loadDrawings();const s=macroFin
 $('#shp').addEventListener('pointerdown',e=>{if(e.target.closest('.shp'))e.stopPropagation()});
 $('#shp').addEventListener('mousedown',e=>{if(e.target.closest('.shp')){e.stopPropagation();e.preventDefault()}});
 $('#shp').addEventListener('click',e=>{const d=e.target.closest('.shp');if(!d)return;e.stopPropagation();const s=shapeAt(+d.dataset.shp);if(!s)return;
- if(shpLong){shpLong=false;return}if(s.macro){if(editing)commit(ed.value);runMacro(s.macro,s.name)}});
+ if(shpLong){shpLong=false;return}if(s.macro)runMacro(s.macro,s.name)});
 let shpLong=false,shpT=null;
 $('#shp').addEventListener('touchstart',e=>{const d=e.target.closest('.shp');if(!d)return;shpLong=false;const t=e.touches[0];shpT=setTimeout(()=>{shpLong=true;shapeMenu(+d.dataset.shp,t.clientX,t.clientY)},550)},{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(ev=>$('#shp').addEventListener(ev,()=>clearTimeout(shpT),{passive:true}));
@@ -1411,7 +1428,7 @@ async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}if(!VBAP)return 
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
 function vbeClose(){$('#vbe').style.display='none';ks.focus({preventScroll:true})}
 $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)return vbeShow(b.dataset.mod);const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
- if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){const ln=+$('#vbeProc').value;const s=VBAP.subs.find(s=>s.mod===vbeCur&&s.line===ln);if(!s)return toast('Escolha um procedimento na lista da direita.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');vbeClose();runMacro(s.mod+'.'+s.name)}
+ if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){const ln=+$('#vbeProc').value;const s=VBAP.subs.find(s=>s.mod===vbeCur&&s.line===ln);if(!s)return toast('Escolha um procedimento na lista da direita.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');runMacro(s.mod+'.'+s.name)}
  else if(k==='find'){const q=prompt('Localizar no projeto:');if(!q)return;const ql=q.toLowerCase();let start=VBAP.mods.findIndex(m=>m.name===vbeCur);for(let n=0;n<VBAP.mods.length;n++){const m=VBAP.mods[(start+n)%VBAP.mods.length];const L=m.shown.split('\n');const i=L.findIndex(l=>l.toLowerCase().includes(ql));if(i>=0){vbeShow(m.name,i+1);return}}toast('Não encontrado.')}});
 $('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeCode').scrollTop=0)};
 $('#vbe').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||(e.altKey&&e.key==='F11'))vbeClose()});
@@ -1476,7 +1493,7 @@ class VbParser{
    if(this.isKw('sub')||this.isKw('function')||this.isKw('property')){const pr=this.proc(vis);const key=pr.name.toLowerCase()+(pr.kind==='let'||pr.kind==='set'?'#'+pr.kind:'');M.procs[key]=pr;continue}
    if(this.isKw('const')){this.p++;M.consts.push(...this.constList(vis));this.endLine();continue}
    if(this.isKw('type')){this.p++;const tn=this.ident();this.endLine();const f=[];for(;;){this.skipSep();if(this.eatKw('end')){this.needKw('type');break}const fn=this.ident();let b=null;if(this.isOp('(')){b=this.bounds()}let ty=null;if(this.eatKw('as'))ty=this.typeName();f.push({n:fn,b,ty});this.endLine()}M.types[tn.toLowerCase()]=f;this.endLine();continue}
-   if(this.isKw('enum')){this.p++;this.ident();this.endLine();let v=0;for(;;){this.skipSep();if(this.eatKw('end')){this.needKw('enum');break}const en=this.ident();let ex=null;if(this.eatOp('='))ex=this.expr();M.consts.push({n:en,vis,e:ex||{k:'num',v},enumAuto:!ex});v++;this.endLine()}this.endLine();continue}
+   if(this.isKw('enum')){this.p++;(M.enumNames=M.enumNames||[]).push(this.ident().toLowerCase());this.endLine();let v=0;for(;;){this.skipSep();if(this.eatKw('end')){this.needKw('enum');break}const en=this.ident();let ex=null;if(this.eatOp('='))ex=this.expr();M.consts.push({n:en,vis,e:ex||{k:'num',v},enumAuto:!ex});v++;this.endLine()}this.endLine();continue}
    if(this.isKw('event')||this.isKw('implements')){while(this.c.t!=='nl'&&this.c.t!=='eof')this.p++;continue}
    if(this.isKw('dim'))this.p++;
    M.vars.push(...this.varList(vis));this.endLine()}
@@ -1653,22 +1670,24 @@ function vbFormat(v,f){if(f==null||f===MISSING||f==='')return v instanceof VDate
 /* ---------- estado de execução ---------- */
 class VbRuntime{
  constructor(P,host){this.P=P;this.host=host;this.err=new VErrObj();this.mstate=new Map();this.types={};this.steps=0;this.stop=false;
-  for(const M of P.list)Object.assign(this.types,M.types)}
- async initModules(){for(const M of this.P.list){if(this.mstate.has(M.name.toLowerCase()))continue;const st=new Map();this.mstate.set(M.name.toLowerCase(),st);const fr=this.frame(M,null);fr.locals=st;
+  this.enums=new Set();for(const M of P.list){Object.assign(this.types,M.types);(M.enumNames||[]).forEach(n=>this.enums.add(n))}}
+ async instState(M,me){const st=new Map();const fr=this.frame(M,null);fr.locals=st;fr.me=me;for(const c of M.consts)st.set(c.n.toLowerCase(),Object.assign(new Slot(null,await this.ev(c.e,fr)),{cst:1,vis:c.vis}));for(const v of M.vars){const s=await this.mkVar(v,fr);s.vis=v.vis;st.set(v.n.toLowerCase(),s)}return st}
+ async initModules(){for(const M of this.P.list){if(this.mstate.has(M.name.toLowerCase())||M.kind==='frm')continue;const st=new Map();this.mstate.set(M.name.toLowerCase(),st);const fr=this.frame(M,null);fr.locals=st;
    for(const c of M.consts){st.set(c.n.toLowerCase(),Object.assign(new Slot(null,await this.ev(c.e,fr)),{cst:1,vis:c.vis}))}
    for(const v of M.vars){const s=await this.mkVar(v,fr);s.vis=v.vis;st.set(v.n.toLowerCase(),s)}}}
  frame(M,proc){return{M,proc,locals:new Map(),with:[],onErr:null,inH:false,rt:this}}
  async mkVar(v,fr){if(v.b&&v.b.length){const b=[];for(const[l,h]of v.b)b.push([l?toNum(await this.ev(l,fr)):0,toNum(await this.ev(h,fr))].map(Math.round));return new Slot(null,new VArr(b,v.ty,this))}
   if(v.b)return Object.assign(new Slot(null,new VArr([],v.ty,this)),{dyn:1});
-  if(v.nw)return new Slot(v.ty,await this.newObj(v.ty));const iv=initVal(v.ty,this);return new Slot(PRIM[v.ty]?v.ty:v.ty?'obj':null,typeof iv==='function'?iv():iv)}
+  if(v.nw)return new Slot(v.ty,await this.newObj(v.ty));if(v.ty&&/^(vb|xl|mso|fm)[a-z]/.test(v.ty)&&!/^(vbcomponent|vbproject|xlsheet)/.test(v.ty))return new Slot('long',0);if(v.ty&&this.enums&&this.enums.has(v.ty))return new Slot('long',0);const iv=initVal(v.ty,this);return new Slot(PRIM[v.ty]?v.ty:v.ty?'obj':null,typeof iv==='function'?iv():iv)}
  async newObj(ty){const t=ty.replace(/^.*\./,'');if(t==='collection')return new VCollection();if(t==='dictionary')return new VDict();if(this.host.newObj){const o=await this.host.newObj(t,this);if(o)return o}throw new VErr(429,`Não é possível criar o objeto «${ty}»`)}
  /* ---------- resolução de nomes ---------- */
  findProc(name,M){const n=name.toLowerCase();if(M&&M.procs[n])return M.procs[n];for(const m of this.P.list){if(m.kind==='std'&&m.procs[n]&&m.procs[n].vis!=='private')return m.procs[n]}return null}
- findVar(n,fr){if(fr.locals.has(n))return fr.locals.get(n);const ms=this.mstate.get(fr.M.name.toLowerCase());if(ms&&ms.has(n))return ms.get(n);for(const m of this.P.list){if(m.kind!=='std')continue;const s=this.mstate.get(m.name.toLowerCase());if(s&&s.has(n)&&s.get(n).vis==='public')return s.get(n)}return null}
+ findVar(n,fr){if(fr.locals.has(n))return fr.locals.get(n);const ms=fr.me&&fr.me._st&&fr.me.M===fr.M?fr.me._st:this.mstate.get(fr.M.name.toLowerCase());if(ms&&ms.has(n))return ms.get(n);for(const m of this.P.list){if(m.kind!=='std')continue;const s=this.mstate.get(m.name.toLowerCase());if(s&&s.has(n)&&s.get(n).vis==='public')return s.get(n)}return null}
  async resolve(name,fr,args){const n=name.toLowerCase();
   const s=this.findVar(n,fr);if(s)return{slot:s};
   const pr=this.findProc(n,fr.M);if(pr)return{proc:pr};
-  const md=this.P.mods[n];if(md)return{val:new VModObj(md,this)};
+  if(fr.me&&fr.me._lookup&&fr.me.M===fr.M){const v=fr.me._lookup(n);if(v!==undefined)return{val:v}}
+  const md=this.P.mods[n];if(md){if(md.kind==='frm'&&this.host.formDefault)return{val:await this.host.formDefault(md,this)};return{val:new VModObj(md,this)}}
   if(n in BI)return{bi:BI[n]};
   const k=VBCONST[n];if(k!==undefined)return{val:k};
   if(this.host.G&&('g_'+n in this.host.G))return{host:n};
@@ -1736,10 +1755,11 @@ class VbRuntime{
    case 'like':return vbLike(toStr(a),toStr(b),txt);
    default:{const c=vbCmp(a,b,txt);switch(op){case '=':return c===0;case '<>':return c!==0;case '<':return c<0;case '>':return c>0;case '<=':return c<=0;case '>=':return c>=0}}}}
  /* ---------- procedimentos ---------- */
- async invoke(pr,argNodes,fr,pre){const M=this.P.mods[pr.mod.toLowerCase()];const nf=this.frame(M,pr);if(fr&&fr.me&&M===fr.M)nf.me=fr.me;if(pre&&pre.me)nf.me=pre.me;
+ async invoke(pr,argNodes,fr,pre){const M=this.P.mods[pr.mod.toLowerCase()];const nf=this.frame(M,pr);if(fr&&fr.me&&M===fr.M)nf.me=fr.me;if(pre&&pre.me)nf.me=pre.me;if(!nf.me&&M.kind==='frm'&&this.host.formDefault)nf.me=await this.host.formDefault(M,this);
   const pos=[],named={};if(pre&&pre.vals){pre.vals.forEach(v=>pos.push({v}))}else for(const a of argNodes||[]){if(a.n)named[a.n]=a;else pos.push(a)}
   for(let i=0;i<pr.params.length;i++){const p=pr.params[i];const pn=p.n.toLowerCase();
    if(p.pa){const rest=[];for(let j=i;j<pos.length;j++)rest.push(pos[j].v!==undefined?pos[j].v:await this.ev(pos[j].e,fr));const arr=new VArr([[0,rest.length-1]],null,this);arr.d=rest;nf.locals.set(pn,new Slot(null,arr));break}
+   if(pre&&pre.slots&&pre.slots[i]){nf.locals.set(pn,pre.slots[i]);continue}
    const a=named[pn]||pos[i];
    if(!a||a.miss){if(!p.opt)throw new VErr(449,`Argumento obrigatório em falta: ${p.n} (${pr.name})`);const dv=p.def?await this.ev(p.def,nf):(PRIM[p.ty]&&p.ty!=='variant'?initVal(p.ty):MISSING);nf.locals.set(pn,new Slot(PRIM[p.ty]?p.ty:null,coerce(PRIM[p.ty]?p.ty:null,dv)));continue}
    if(a.v!==undefined){nf.locals.set(pn,new Slot(PRIM[p.ty]?p.ty:null,coerce(PRIM[p.ty]?p.ty:null,a.v)));continue}
@@ -1764,7 +1784,7 @@ class VbRuntime{
   if(tg.k==='id'){const n=tg.n.toLowerCase();let r=await this.resolve(tg.n,fr);
    if(!r){if(fr.M.opts.explicit)throw new VErr(1004,`Variável não definida: ${tg.n}`);const s=new Slot(null,EMPTY);fr.locals.set(n,s);r={slot:s}}
    if(r.slot){if(r.slot.cst)throw new VErr(1004,'Não é possível alterar uma constante');if(isSet){if(v!==null&&!(v instanceof XO||v instanceof VModObj||typeof v==='object'))throw new VErr(424,'É necessário um objeto');r.slot.v=v;return}
-    const cur=r.slot.get();if(r.slot.ty==='obj'||(cur instanceof XO&&r.slot.ty!==null)){if(cur instanceof XO){const d=cur.constructor.DEF;return this.mset(cur,d,[],v instanceof XO?deref(v):v)}throw new VErr(91,'Variável de objeto não definida (falta Set?)')}
+    const cur=r.slot.get();if(r.slot.ty==='obj'||(cur instanceof XO&&r.slot.ty!==null)){if(cur instanceof XO){const d=cur.constructor.DEF;return this.mset(cur,d,[],v instanceof XO?deref(v):v)}if(v instanceof XO||v===null)throw new VErr(91,'Variável de objeto não definida (falta Set?)');r.slot.v=v;return}
     if(v instanceof XO)v=deref(v);if(v instanceof VArr&&r.slot.get() instanceof VArr){r.slot.v=v;return}r.slot.set(v);return}
    if(r.proc){/* Property Let num módulo */const pl=fr.M.procs[n+(isSet?'#set':'#let')]||this.findProc(n+'#let',fr.M);if(pl)return this.invoke(pl,[],fr,{letv:v,vals:[]});throw new VErr(1004,`Não é possível atribuir a «${tg.n}»`)}
    if(r.host)return this.mset(this.host.G,r.host,[],v);throw new VErr(1004,`Não é possível atribuir a «${tg.n}»`)}
@@ -1810,6 +1830,7 @@ class VbRuntime{
   case 'unload':case 'load':{const o=await this.ev(s.e,fr);if(o&&o['g_'+s.k])return o['g_'+s.k]([],{});return}
   case 'midset':{const tg=s.tg;const sl=await this.refOf(tg.args[0].e,fr);const st=toNum(await this.val(tg.args[1].e,fr));const ln=tg.args[2]?toNum(await this.val(tg.args[2].e,fr)):Infinity;const r=toStr(await this.val(s.e,fr));const cur=toStr(sl.get());const L=Math.min(ln,r.length,cur.length-st+1);sl.set(cur.slice(0,st-1)+r.slice(0,L)+cur.slice(st-1+L));return}}
   throw new VErr(1002,'Instrução desconhecida '+s.k)}
+ async callEvent(M,name,slots,me){await this.initModules();const pr=M.procs[name.toLowerCase()];if(!pr)return false;try{await this.invoke(pr,null,null,{vals:[],slots,me})}catch(x){if(x instanceof Sig&&x.k==='end')return true;throw x}return true}
  /* ---------- ponto de entrada ---------- */
  async run(procName,opts={}){this.stop=false;this.steps=0;this.depth=0;await this.initModules();let pr=null;let mod=null,n=procName;if(n.includes('.')){[mod,n]=n.split('.');const M=this.P.mods[mod.toLowerCase()];pr=M&&M.procs[n.toLowerCase()]}else{pr=this.findProc(n,null);if(!pr)for(const M of this.P.list){if(M.procs[n.toLowerCase()]){pr=M.procs[n.toLowerCase()];break}}}
   if(!pr)throw new VErr(1004,`Não encontrei a macro «${procName}»`);
@@ -1919,12 +1940,11 @@ const VBCONST={vbcr:'\r',vblf:'\n',vbcrlf:'\r\n',vbnewline:'\r\n',vbtab:'\t',vbn
  xlmoveandsize:1,xlmove:2,xlfreefloating:3,xlunlockedcells:1,xlnorestrictions:0,xllockedcells:0,xlopenxmlworkbookmacroenabled:52,xlopenxmlworkbook:51,xlworkbookdefault:51,xlcsv:6,xldialogsaveas:5,xldialogprinter:8,xldialogopen:1,xltypepdf:0,xlqualitystandard:0,
  xlcelltypelastcell:11,xlcelltypeconstants:2,xlcelltypeformulas:-4123,xlcelltypeblanks:4,xlcelltypevisible:12,xlerrdiv0:2007,xlerrna:2042,xlerrname:2029,xlerrnull:2000,xlerrnum:2036,xlerrref:2023,xlerrvalue:2015,xlnumber:1,xltext:2,xlcolumnfield:2,xlpatternnone:-4142,xlpatternsolid:1,xlthemecolordark1:1,xlthemecolorlight1:2,xlthemecoloraccent1:5,xlcolorindexnone:-4142,xlcolorindexautomatic:-4105,xlunderlinestylesingle:2,xlunderlinestylenone:-4142,xlmanual:-4135,xlsheet:-4167,xlworksheet:-4167,xlhorizontal:-4128,xlvertical:-4166,xldowntoup:-4171,xluptodown:-4170,
  /* Office */
- msotrue:-1,msofalse:0,msoctrue:1,msotristatemixed:-2,msoshaperectangle:1,msoshaperoundedrectangle:5,msoshapeoval:9,msoshapeflowchartterminator:69,msoshaperighttriangle:8,msoshapeisoscelestriangle:7,msoshapediamond:4,msoshapeparallelogram:2,msoshapehexagon:10,msoshaperightarrow:33,msoshapeleftarrow:34,msoshapeuparrow:35,msoshapedownarrow:36,msoshapestar5:92,msoshapeheart:21,
+ fmbackstyletransparent:0,fmbackstyleopaque:1,fmtextalignleft:1,fmtextaligncenter:2,fmtextalignright:3,fmborderstylenone:0,fmborderstylesingle:1,fmstyledropdownlist:2,fmstyledropdowncombo:0,fmmultiselectsingle:0,fmmultiselectmulti:1,fmmultiselectextended:2,fmspecialeffectflat:0,fmspecialeffectsunken:2,fmspecialeffectraised:1,fmscrollbarsnone:0,fmscrollbarsvertical:2,fmscrollbarsboth:3,fmmatchentrycomplete:1,fmmatchentrynone:2,fmalignmentleft:0,fmalignmentright:1,fmenterkeybehaviornewline:1,fmpicturesizemodestretch:1,fmpicturesizemodezoom:3,fmpicturesizemodeclip:0,vbformcontrolmenu:0,vbformcode:1,vbappwindows:2,vbapptaskmanager:3,msotrue:-1,msofalse:0,msoctrue:1,msotristatemixed:-2,msoshaperectangle:1,msoshaperoundedrectangle:5,msoshapeoval:9,msoshapeflowchartterminator:69,msoshaperighttriangle:8,msoshapeisoscelestriangle:7,msoshapediamond:4,msoshapeparallelogram:2,msoshapehexagon:10,msoshaperightarrow:33,msoshapeleftarrow:34,msoshapeuparrow:35,msoshapedownarrow:36,msoshapestar5:92,msoshapeheart:21,
  msotextorientationhorizontal:1,msoanchortop:1,msoanchormiddle:3,msoanchorbottom:4,msoaligncenter:2,msoalignleft:1,msoalignright:3,msoalignjustify:4,msoautosizenone:0,msoautosizeshapetofittext:1,msoautosizetexttofitshape:2,msolinesolid:1,msolinedash:4,msoshapetypemixed:-2,msoautoshape:1,msopicture:13,msotextbox:17,msoformcontrol:8,msogroup:6,msochart:3,msofillsolid:1,msobringtofront:0,msosendtoback:1,msocolortyperGB:1};
-VBX.Runtime=VbRuntime;Object.assign(VBX,{EMPTY,VNULL,MISSING,VDate,VArr,VErrV,XO,Slot,toNum,toStr,toBool,toDate,deref,vbFormat,numStrPT,dateStr,parseDateStr,nowSer,VErrObj,mkArr,tname,coerce,enumItems,ser2parts,parts2ser,VCollection,VDict});
+VBX.Runtime=VbRuntime;Object.assign(VBX,{Sig,VModObj,EMPTY,VNULL,MISSING,VDate,VArr,VErrV,XO,Slot,toNum,toStr,toBool,toDate,deref,vbFormat,numStrPT,dateStr,parseDateStr,nowSer,VErrObj,mkArr,tname,coerce,enumItems,ser2parts,parts2ser,VCollection,VDict});
 
 return{VBX,VErr}})();
-
 /* ================= motor de VBA: modelo de objetos do Excel ligado à Célula ================= */
 const{EMPTY:VE,MISSING:VM,VDate:VD,VArr:VA,VErrV:VEV,XO:XOb,toNum:tN,toStr:tS,toBool:tB,deref:dR}=VBX;
 const VBE_=(n,d)=>new VErr(n,d);
@@ -1973,7 +1993,9 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  each(fn){for(const[r1,c1,r2,c2]of this.areas){const R2=Math.min(r2,NR-1),C2=Math.min(c2,NC-1);for(let r=r1;r<=R2;r++)for(let c=c1;c<=C2;c++)fn(r,c)}}
  eachUsed(fn){/* só células existentes (mais rápido em linhas/colunas inteiras) */const sh=this.sh;for(const[r1,c1,r2,c2]of this.areas){if((r2-r1+1)*(c2-c1+1)>20000){for(const k in sh.cells){const[r,c]=pk(k);if(r>=r1&&r<=r2&&c>=c1&&c<=c2)fn(r,c)}}else for(let r=r1;r<=Math.min(r2,NR-1);r++)for(let c=c1;c<=Math.min(c2,NC-1);c++)fn(r,c)}}
  batch(fn){let res;try{hf.batch(()=>{res=fn()})}catch(e){if(e instanceof VErr)throw e;res=fn()}return res}
- fmtAll(fn){this.each((r,c)=>{fn(getCl(this.sh,r,c),r,c)});xlDirty()}
+ fmtAll(fn){const sh=this.sh;for(const[r1,c1,r2,c2]of this.areas){if((r2-r1+1)*(c2-c1+1)<=20000){for(let r=r1;r<=Math.min(r2,NR-1);r++)for(let c=c1;c<=Math.min(c2,NC-1);c++)fn(getCl(sh,r,c),r,c);continue}
+  for(const k in sh.cells){const[r,c]=pk(k);if(r>=r1&&r<=r2&&c>=c1&&c<=c2)fn(sh.cells[k],r,c)}const fc=r1===0&&r2>=NR-1,fr=c1===0&&c2>=NC-1;
+  if(fc&&fr){sh.allFmt=sh.allFmt||{};fn(sh.allFmt)}else if(fc){sh.colFmt=sh.colFmt||{};for(let c=c1;c<=Math.min(c2,NC-1);c++)fn(sh.colFmt[c]||(sh.colFmt[c]={}))}else if(fr){sh.rowFmt=sh.rowFmt||{};for(let r=r1;r<=Math.min(r2,NR-1);r++)fn(sh.rowFmt[r]||(sh.rowFmt[r]={}))}}xlDirty()}
  first(){const cl=this.sh.cells[key(this.A[0],this.A[1])];return cl||{}}
  g_value(){const[r1,c1,r2,c2]=this.A;if(r1===r2&&c1===c2)return cellVal(this.sh,r1,c1);const R=Math.min(r2,NR-1)-r1+1,C=Math.min(c2,NC-1)-c1+1;if(R*C>2e6)throw VBE_(7,'Memória insuficiente');const a=new VA([[1,R],[1,C]],null);for(let r=0;r<R;r++)for(let c=0;c<C;c++)a.d[r*C+c]=cellVal(this.sh,r1+r,c1+c);return a}
  s_value(a,v){if(v instanceof XRange)v=v.g_value();if(v instanceof VA){const ar=v;this.batch(()=>{for(const[r1,c1,r2,c2]of this.areas){for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){let x;if(ar.b.length===1){const i=ar.b[0][0]+(c-c1);x=i<=ar.b[0][1]?ar.d[i-ar.b[0][0]]:new VEV(2042)}else{const i=ar.b[0][0]+(r-r1),j=ar.b[1][0]+(c-c1);x=i<=ar.b[0][1]&&j<=ar.b[1][1]?ar.get([i,j]):new VEV(2042)}writeCell(this.sh,r,c,x)}}});return}
@@ -2025,7 +2047,7 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  g_verticalalignment(){const va=this.first().va;return va==='t'?-4160:va==='m'?-4108:-4107}s_verticalalignment(a,v){const n=tN(v);const va={[-4160]:'t',[-4108]:'m'}[n];this.fmtAll(cl=>{if(va)cl.va=va;else delete cl.va})}
  g_wraptext(){return!!this.first().wr}s_wraptext(a,v){const w=tB(v);this.fmtAll(cl=>{if(w)cl.wr=1;else delete cl.wr})}
  g_shrinktofit(){return false}s_shrinktofit(){}g_indentlevel(){return 0}s_indentlevel(){}g_orientation(){return 0}s_orientation(){}
- g_locked(){return!this.first().unl}s_locked(a,v){const l=tB(v);this.fmtAll(cl=>{if(l)delete cl.unl;else cl.unl=1})}g_formulahidden(){return false}s_formulahidden(){}
+ g_locked(){return!this.first().unl}s_locked(a,v){const l=tB(v);if(l){const sh=this.sh;this.eachUsed((r,c)=>{const cl=sh.cells[key(r,c)];if(cl)delete cl.unl});if(sh.allFmt)delete sh.allFmt.unl;for(const o of Object.values(sh.colFmt||{}))delete o.unl;xlDirty();return}this.fmtAll(cl=>{cl.unl=1})}g_formulahidden(){return false}s_formulahidden(){}
  g_style(){return new XSink('Style')}s_style(){}
  g_mergecells(){const[r,c]=this.A;return!!this.sh.mg.find(m=>r>=m[0]&&r<=m[2]&&c>=m[1]&&c<=m[3])}s_mergecells(a,v){tB(v)?this.g_merge():this.g_unmerge()}
  g_merge(a){const sh=this.sh;for(const[r1,c1,r2,c2]of this.areas){if(r1===r2&&c1===c2)continue;sh.mg=sh.mg.filter(m=>m[2]<r1||m[0]>r2||m[3]<c1||m[1]>c2);if(a&&a.length&&tB(a[0])){for(let r=r1;r<=r2;r++)sh.mg.push([r,c1,r,c2])}else sh.mg.push([r1,c1,r2,c2])}if(sh===S())mgIndex();xlDirty()}
@@ -2136,10 +2158,10 @@ class XSheet extends XOb{static TN='Worksheet';constructor(sh){super();this.sh=s
  g_columns(a){if(!a.length||isM(a[0]))return new XRowsCols(new XRange(this.sh,[[0,0,NR-1,NC-1]]),'c');const x=a[0];if(typeof x==='string'){const[p,q]=x.toUpperCase().split(':');return new XRange(this.sh,[[0,colN(p),NR-1,colN(q??p)]])}const c=Math.round(tN(x))-1;return new XRange(this.sh,[[0,c,NR-1,c]])}
  g_usedrange(){const u=usedArea(this.sh);return new XRange(this.sh,[u])}
  g_shapes(){return new XShapes(this.sh)}g_buttons(){return new XShapes(this.sh)}g_drawingobjects(){return new XShapes(this.sh)}
- g_activate(){const i=sIdx(this.sh);if(this.sh.hid)throw VBE_(1004,'Não é possível ativar uma folha oculta');XL.act=i;si=i;XL.tabs=true;xlDirty();return true}g_select(){return this.g_activate()}
+ async g_activate(){const i=sIdx(this.sh);if(this.sh.hid)throw VBE_(1004,'Não é possível ativar uma folha oculta');const prev=S0();XL.act=i;si=i;XL.tabs=true;xlDirty();if(prev!==this.sh&&XL.ev&&B.mac){const pm=sheetModule(prev);if(pm&&pm.procs['worksheet_deactivate'])await VBRT.callEvent(pm,'Worksheet_Deactivate',[],xSheet(prev));const m=sheetModule(this.sh);if(m&&m.procs['worksheet_activate'])await VBRT.callEvent(m,'Worksheet_Activate',[],this)}return true}g_select(){return this.g_activate()}
  g_protect(a,nm){this.sh.prot={pw:tS(nm.password??(isM(a[0])?'':a[0]))};xlDirty();return true}
  g_unprotect(a,nm){const p=this.sh.prot;if(p&&p.pw&&tS(nm.password??(isM(a[0])?'':a[0]))!==p.pw)throw VBE_(1004,'A palavra-passe fornecida não está correta');delete this.sh.prot;xlDirty();return true}
- g_protectcontents(){return!!this.sh.prot}g_protectdrawingobjects(){return!!this.sh.prot}g_protectscenarios(){return!!this.sh.prot}g_protectionmode(){return!!this.sh.prot}g_enableselection(){return 0}s_enableselection(){}g_protection(){return new XSink('Protection')}
+ g_protectcontents(){return!!this.sh.prot}g_enableselection(){return this.sh.esel||0}s_enableselection(a,v){this.sh.esel=tN(v)}g_protectdrawingobjects(){return!!this.sh.prot}g_protectscenarios(){return!!this.sh.prot}g_protectionmode(){return!!this.sh.prot}g_protection(){return new XSink('Protection')}
  g_move(a,nm){const bef=nm.before??a[0],aft=nm.after??a[1];const i=sIdx(this.sh);const[s]=B.sheets.splice(i,1);let j;if(bef instanceof XSheet)j=sIdx(bef.sh);else if(aft instanceof XSheet)j=sIdx(aft.sh)+1;else j=B.sheets.length;B.sheets.splice(j,0,s);XL.rebuild=true;XL.tabs=true;XL.act=B.sheets.indexOf(S0());return true}
  g_delete(){if(B.sheets.length<2)throw VBE_(1004,'Um livro tem de ter pelo menos uma folha');const cur=S0();const i=sIdx(this.sh);B.sheets.splice(i,1);XL.rebuild=true;XL.tabs=true;rebuildNow();let k=B.sheets.indexOf(cur);if(k<0)k=Math.max(0,B.sheets.findIndex(s=>!s.hid));si=k;XL.act=k;return true}
  g_copy(){throw VBE_(1005,'Copiar folhas a partir de macros ainda não é suportado')}
@@ -2180,8 +2202,8 @@ const XNM=new XNames();
 class XWorkbook extends XOb{static TN='Workbook';
  g_worksheets(a){return a.length?XWSS.g_item(a):XWSS}g_sheets(a){return this.g_worksheets(a)}g_names(a){return a.length?XNM.g_item(a,{}):XNM}
  g_name(){return(B.name||'Livro1')+'.'+(ORIG&&ORIG.ext||'xlsx')}g_fullname(){return this.g_name()}g_path(){return''}g_codename(){return'EstaPastaDeTrabalho'}
- async g_save(){XL.saveReq=true;return true}g_saved(){return!modified}s_saved(a,v){if(tB(v))modified=false}
- async g_saveas(){XL.saveReq=true;return true}g_savecopyas(){throw VBE_(1005,'SaveCopyAs ainda não é suportado na Célula')}
+ async g_save(){await vbSaveNow(false);return true}g_saved(){return!modified}s_saved(a,v){if(tB(v))modified=false}
+ async g_saveas(){await vbSaveNow(true);return true}g_savecopyas(){throw VBE_(1005,'SaveCopyAs ainda não é suportado na Célula')}
  g_close(){XL.closeReq=true;return true}g_activate(){return true}g_activesheet(){return xSheet(S0())}
  g_protect(a,nm){B.prot={pw:tS(nm.password??(isM(a[0])?'':a[0]))};return true}g_unprotect(a,nm){if(B.prot&&B.prot.pw&&tS(nm.password??(isM(a[0])?'':a[0]))!==B.prot.pw)throw VBE_(1004,'A palavra-passe fornecida não está correta');delete B.prot;return true}
  g_protectstructure(){return!!B.prot}g_protectwindows(){return false}g_readonly(){return false}g_fileformat(){return ORIG&&ORIG.ext==='xlsm'?52:51}
@@ -2194,7 +2216,7 @@ class XWindow extends XOb{static TN='Window';
  g_splitrow(){return(S0().fz||{}).r||0}s_splitrow(a,v){this.sr=tN(v)}g_splitcolumn(){return(S0().fz||{}).c||0}s_splitcolumn(a,v){this.sc=tN(v)}g_split(){return false}s_split(){}
  g_displaygridlines(){return!document.body.classList.contains('nogl')}s_displaygridlines(a,v){XL.view=XL.view||{};XL.view.gl=tB(v)}
  g_displayheadings(){return!document.body.classList.contains('noh')}s_displayheadings(a,v){XL.view=XL.view||{};XL.view.h=tB(v)}
- g_displayworkbooktabs(){return true}s_displayworkbooktabs(){}g_displayhorizontalscrollbar(){return true}s_displayhorizontalscrollbar(){}g_displayverticalscrollbar(){return true}s_displayverticalscrollbar(){}g_displayzeros(){return true}s_displayzeros(){}g_displayformulas(){return showF}s_displayformulas(){}
+ g_displayworkbooktabs(){return!B.notabs}s_displayworkbooktabs(a,v){B.notabs=tB(v)?0:1;document.body.classList.toggle('notabs',!!B.notabs)}g_displayhorizontalscrollbar(){return true}s_displayhorizontalscrollbar(){}g_displayverticalscrollbar(){return true}s_displayverticalscrollbar(){}g_displayzeros(){return true}s_displayzeros(){}g_displayformulas(){return showF}s_displayformulas(){}
  g_zoom(){return Math.round(Z*100)}s_zoom(a,v){XL.view=XL.view||{};XL.view.z=Math.max(10,Math.min(400,tN(v)))/100}
  g_scrollrow(){return rowAt(wrap.scrollTop)+1}s_scrollrow(a,v){XL.scroll=XL.scroll||{};XL.scroll.r=tN(v)-1}g_scrollcolumn(){return colAt(wrap.scrollLeft)+1}s_scrollcolumn(a,v){XL.scroll=XL.scroll||{};XL.scroll.c=tN(v)-1}
  g_activesheet(){return xSheet(S0())}g_activecell(){return XAPP.g_activecell()}g_selectedsheets(){return new XList([xSheet(S0())],'Sheets')}g_windowstate(){return-4137}s_windowstate(){}g_caption(){return B.name}s_caption(){}g_visible(){return true}s_visible(){}g_view(){return 1}s_view(){}g_activate(){}g_tabratio(){return.6}s_tabratio(){}g_smallscroll(){}g_largescroll(){}g_visiblerange(){return new XRange(S0(),[[rowAt(wrap.scrollTop),colAt(wrap.scrollLeft),rowAt(wrap.scrollTop+wrap.clientHeight),colAt(wrap.scrollLeft+wrap.clientWidth)]])}}
@@ -2238,7 +2260,7 @@ class XApp extends XOb{static TN='Application';
 const toDateV=v=>v instanceof VD?v.s:VBX.toDate(v).s;
 const XAPP=new XApp();
 class XDialogs extends XOb{static DEF='item';g_item(){return new XDialog()}}
-class XDialog extends XOb{static TN='Dialog';g_show(){XL.saveReq=true;return true}}
+class XDialog extends XOb{static TN='Dialog';async g_show(){return vbSaveNow(true)}}
 /* ---------- formas (Shapes) ---------- */
 const PT2EMU=12700;
 function ancFromPts(sh,l,t,w,h){const x1=l/.75,y1=t/.75,x2=(l+w)/.75,y2=(t+h)/.75;const a=colAtPx(sh,x1),b=rowAtPx(sh,y1),c=colAtPx(sh,x2),d=rowAtPx(sh,y2);const E=v=>Math.max(0,Math.round(v*EMU));
@@ -2343,19 +2365,174 @@ let VBRT=null;
 async function ensureRT(){if(!VBAP)await loadDrawings();if(!VBAP)throw new VErr(1004,'Este livro não tem macros (VBA).');if(VBAP.err)throw new VErr(1004,'Não foi possível ler as macros: '+VBAP.err);
  if(!VBRT||VBRT.src!==VBAP){const P=VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));VBRT=new VBX.Runtime(P,xlHost);VBRT.src=VBAP}return VBRT}
 async function vbaRun(s,caller){if(XL){toast('Já está a correr uma macro.');return}if(editing)commit(ed.value);
+ if(!B.mac){macBar(true);toast('As macros estão desativadas. Toque em «Ativar Conteúdo» na barra amarela.');return}
  let rt;try{rt=await ensureRT()}catch(e){return vbErrDlg(e)}
- snap();XL={su:true,ev:true,caller:caller??null,dirty:false};const md=$('#md');const mdOld=md.textContent;md.textContent='A executar macro…';document.body.classList.add('vbrun');let err=null;
+ snapOK=true;try{snap()}finally{snapOK=false}XL={su:true,ev:true,caller:caller??null,dirty:false};const md=$('#md');const mdOld=md.textContent;md.textContent='A executar macro…';document.body.classList.add('vbrun');let err=null;
  try{await rt.run(s.mod+'.'+s.name)}catch(e){err=e}
  const x=XL;try{xlFlush(true)}catch(e){console.warn(e)}XL=null;document.body.classList.remove('vbrun');md.textContent=mdOld==='A executar macro…'?'Pronto':mdOld;
  refresh();ks.focus({preventScroll:true});
  if(err)return vbErrDlg(err);
- if(x.saveReq){if(FH)await saveFile();else{save(true);toast('Livro guardado neste dispositivo. Para gravar no ficheiro use Ficheiro → Guardar.')}}
+ if(x.saveNote)toast('Livro guardado neste dispositivo. Para gravar no ficheiro use Ficheiro → Guardar.');
  if(x.closeReq)toast('A macro pediu para fechar o livro; feche-o em Ficheiro → Fechar.')}
 async function vbErrDlg(e){if(!(e instanceof VErr)){console.error(e);e=Object.assign(new VErr(1006,'Erro interno: '+(e&&e.message||e)),{js:e})}if(e.js)console.error(e.js);
  const where=e.proc?`\n\nEm ${e.mod}.${e.proc}${e.line?', linha '+e.line:''}`:'';const box=$('#mbx');
  return new Promise(ok=>{box.innerHTML=`<div class="mb" role="alertdialog" aria-modal="true"><div class="mbt">Célula — VBA</div><div class="mbb"><span class="mbi" style="background:#c42b1c">✖</span><div class="mbp">${e.num>=1002&&e.num<=1006&&!e.proc?'':`Erro de execução '${e.num}':<br><br>`}${esc(e.desc||e.message)}${esc(where).replace(/\n/g,'<br>')}</div></div><div class="mbf">${e.mod?'<button data-mb="d">Depurar</button>':''}<button data-mb="t" class="pr">Terminar</button></div></div>`;box.style.display='grid';
   box.querySelector('.mbf').onclick=ev=>{const b=ev.target.closest('[data-mb]');if(!b)return;box.style.display='none';box.innerHTML='';if(b.dataset.mb==='d'&&e.mod)vbeOpen(e.mod,e.line);ok()};setTimeout(()=>{const f=box.querySelector('.pr');f&&f.focus()},30)})}
 document.addEventListener('keydown',e=>{if(XL&&VBRT&&(e.key==='Escape'||(e.ctrlKey&&e.key==='Pause'))){VBRT.stop=true;toast('Macro interrompida.')}},true);
+
+/* ================= formulários (UserForms) ================= */
+const SYSC={0x0F:'#f0f0f0',0x12:'#000000',0x05:'#ffffff',0x08:'#000000',0x0D:'#0078d7',0x0E:'#ffffff',0x11:'#6d6d6d',0x10:'#a0a0a0',0x14:'#ffffff',0x15:'#696969',0x16:'#e3e3e3',0x18:'#ffffe1',0x17:'#000000',0x06:'#646464',0x00:'#c8c8c8',0x0A:'#f4f7fc'};
+function vbColor(n){n=Math.round(tN(n));if(n<0||n>0xFFFFFF){const i=n&0xFF;return SYSC[i]||'#f0f0f0'}return bgr2hex(n)}
+const PT=4/3;
+let FORMDEF=new Map();
+class XForm extends XOb{static TN='UserForm';
+ constructor(M,rt){super();this.M=M;this.rt=rt;this.ctls=[];this.p={caption:M.name,width:240,height:180,back:-2147483633,fore:-2147483630,visible:false,font:{name:'Tahoma',size:8,bold:false,italic:false}};this.vf=null;this.waiters=[];this.loaded=true}
+ get _tn(){return this.M.name}
+ async _init(){const fd=VBAP&&VBAP.frames&&VBAP.frames[this.M.name.toLowerCase()];if(fd){if(fd.caption!=null)this.p.caption=fd.caption;if(fd.cw)this.p.width=fd.cw/20+4;if(fd.ch)this.p.height=fd.ch/20+26}
+  this._st=await this.rt.instState(this.M,this);await this.ev('UserForm_Initialize')}
+ _lookup(n){const c=this.ctls.find(c=>c.p.name.toLowerCase()===n);return c||undefined}
+ async ev(name,slots){try{return await this.rt.callEvent(this.M,name,slots,this)}catch(e){throw e}}
+ async fire(ctl,evn,slots){/* evento de um controlo: Nome_Evento ou variável WithEvents */const names=new Set([ctl.p.name.toLowerCase()]);for(const[k,s]of this._st||[])if(s.v===ctl)names.add(k);
+  for(const n of names){if(this.M.procs[(n+'_'+evn).toLowerCase()]){await this.safe(()=>this.rt.callEvent(this.M,n+'_'+evn,slots,this));return true}}return false}
+ async safe(fn){if(XL){try{await fn()}catch(e){if(e instanceof VBX.Sig)return;this.hideNow();await vbErrDlg(e)}finally{xlFlush(true);this.draw()}return}
+  /* evento fora de macro (formulário sem modo) */XL={su:true,ev:true,dirty:false};try{await fn()}catch(e){if(!(e instanceof VBX.Sig))await vbErrDlg(e)}finally{xlFlush(true);XL=null;refresh();this.draw()}}
+ /* propriedades */
+ g_caption(){return this.p.caption}s_caption(a,v){this.p.caption=tS(v);this.draw()}
+ g_width(){return this.p.width}s_width(a,v){this.p.width=tN(v);this.draw()}g_height(){return this.p.height}s_height(a,v){this.p.height=tN(v);this.draw()}
+ g_insidewidth(){return Math.max(0,this.p.width-4)}g_insideheight(){return Math.max(0,this.p.height-26)}
+ g_left(){return this.p.left??0}s_left(a,v){this.p.left=tN(v)}g_top(){return this.p.top??0}s_top(a,v){this.p.top=tN(v)}g_startupposition(){return 1}s_startupposition(){}
+ g_backcolor(){return this.p.back}s_backcolor(a,v){this.p.back=tN(v);this.draw()}g_forecolor(){return this.p.fore}s_forecolor(a,v){this.p.fore=tN(v);this.draw()}
+ g_font(){return new XCFont(this)}g_controls(a){const c=new XControls(this);return a.length?c.g_item(a):c}g_visible(){return this.p.visible}g_name(){return this.M.name}g_activecontrol(){return this.ctls.find(c=>c.el&&c.el.contains(document.activeElement))||null}
+ g_scrollbars(){return 0}s_scrollbars(){}g_scrollheight(){return 0}s_scrollheight(){}g_scrolltop(){return 0}s_scrolltop(){}g_borderstyle(){return 0}s_borderstyle(){}g_picture(){return null}s_picture(){}g_zoom(){return 100}s_zoom(){}g_tag(){return this.p.tag||''}s_tag(a,v){this.p.tag=tS(v)}g_enabled(){return true}s_enabled(){}g_specialeffect(){return 0}s_specialeffect(){}
+ g_repaint(){this.draw()}g_setfocus(){}g_printform(){}
+ async g_show(a){const modal=a.length?tN(a[0])!==0:true;if(!this.loaded)await this.reload();if(this.p.visible)return;xlFlush(true);this.p.visible=true;this.draw(true);await this.ev('UserForm_Activate');
+  if(!modal)return;await new Promise(r=>this.waiters.push(r))}
+ g_hide(){this.hideNow()}
+ hideNow(){this.p.visible=false;this.draw();const w=this.waiters.splice(0);w.forEach(r=>r())}
+ async g_unload(){if(!this.loaded)return;this.hideNow();this.loaded=false;try{await this.ev('UserForm_Terminate')}catch(e){}this.ctls=[];if(this.win){this.win.remove();this.win=null}if(FORMDEF.get(this.M)===this)FORMDEF.delete(this.M)}
+ async reload(){this.loaded=true;this.ctls=[];await this._init()}
+ _dyn(n,a,named){const pr=this.M.procs[n]||this.M.procs[n+'#get'];if(pr)return this.rt.invoke(pr,null,null,{vals:a,me:this});const c=this._lookup(n);if(c)return c;if(this._st&&this._st.has(n)){const v=this._st.get(n).get();return a.length&&v instanceof VA?v.get(a):v}throw VBE_(438,`O formulário ${this.M.name} não tem «${n}»`)}
+ _dset(n,a,v){const pl=this.M.procs[n+'#let']||this.M.procs[n+'#set'];if(pl)return this.rt.invoke(pl,null,null,{vals:a,letv:v,me:this});if(this._st&&this._st.has(n))return this._st.get(n).set(v);const c=this._lookup(n);if(c)return c.s_value([],v);throw VBE_(438,`O formulário ${this.M.name} não tem «${n}»`)}
+ /* desenho */
+ draw(first){if(!this.p.visible){if(this.win)this.win.style.display='none';if(!$('#ufx').querySelector('.uf:not([style*="none"])'))$('#ufx').style.display='none';return}
+  const host=$('#ufx');host.style.display='grid';if(!this.win){const w=document.createElement('div');w.className='uf';w.innerHTML=`<div class="uft"><span></span><button class="ufx" aria-label="Fechar">✕</button></div><div class="ufb"></div>`;host.appendChild(w);this.win=w;
+   w.querySelector('.ufx').onclick=()=>this.queryClose();w.addEventListener('keydown',e=>this.key(e));}
+  const W=this.p.width*PT,H=this.p.height*PT,win=this.win;win.style.display='block';win.querySelector('.uft span').textContent=this.p.caption;
+  const body=win.querySelector('.ufb');body.style.width=Math.max(0,W-4)+'px';body.style.height=Math.max(0,H-30)+'px';body.style.background=vbColor(this.p.back);
+  const sc=Math.min(1,(innerWidth-16)/W,(innerHeight-16)/H);win.style.transform=sc<1?`scale(${sc})`:'';
+  for(const c of this.ctls)c.render(body);if(first)setTimeout(()=>{const f=this.ctls.filter(c=>c.focusable()).sort((a,b)=>a.p.tab-b.p.tab)[0];if(f)f.focus()},40)}
+ async queryClose(){const cancel=new VBX.Slot('integer',0),mode=new VBX.Slot('integer',0);await this.safe(()=>this.rt.callEvent(this.M,'UserForm_QueryClose',[cancel,mode],this));if(!tN(cancel.get())){await this.g_unload()}}
+ key(e){if(e.key==='Enter'&&!(e.target&&e.target.tagName==='TEXTAREA')){const d=this.ctls.find(c=>c.p.default&&c.p.visible&&c.p.enabled);if(d){e.preventDefault();d.click()}}
+  else if(e.key==='Escape'){const c=this.ctls.find(c=>c.p.cancel&&c.p.visible&&c.p.enabled);e.preventDefault();e.stopPropagation();if(c)c.click();else this.queryClose()}}}
+class XControls extends XOb{static TN='Controls';static DEF='item';constructor(f){super();this.f=f}
+ g_count(){return this.f.ctls.length}
+ g_item(a){const x=a[0];if(typeof x==='string'){const c=this.f._lookup(x.toLowerCase());if(!c)throw VBE_(-2147024809,`O controlo «${x}» não existe`);return c}const i=Math.round(tN(x));const c=this.f.ctls[i];if(!c)throw VBE_(-2147024809,'O índice está fora do intervalo');return c}
+ g_add(a,nm){const prog=tS(nm.bstrprogid??a[0]).toLowerCase();const kind=(prog.match(/forms\.(\w+)\./)||[,'label'])[1];const k={commandbutton:'btn',label:'lbl',textbox:'txt',checkbox:'chk',optionbutton:'opt',combobox:'cmb',listbox:'lst',frame:'frm',image:'img',togglebutton:'tgl',spinbutton:'spn',scrollbar:'scr',multipage:'frm',tabstrip:'frm'}[kind]||'lbl';
+  let name=isM(nm.name??a[1])?'':tS(nm.name??a[1]);if(!name){let i=1;const base={btn:'CommandButton',lbl:'Label',txt:'TextBox',chk:'CheckBox',opt:'OptionButton',cmb:'ComboBox',lst:'ListBox',frm:'Frame',img:'Image',tgl:'ToggleButton',spn:'SpinButton',scr:'ScrollBar'}[k];while(this.f._lookup((base+i).toLowerCase()))i++;name=base+i}
+  if(this.f._lookup(name.toLowerCase()))throw VBE_(-2147024809,`Já existe um controlo chamado «${name}»`);const c=new XCtl(this.f,k,name);this.f.ctls.push(c);this.f.draw();return c}
+ g_remove(a){const c=this.g_item(a);this.f.ctls.splice(this.f.ctls.indexOf(c),1);if(c.el)c.el.remove()}g_clear(){this.f.ctls.forEach(c=>c.el&&c.el.remove());this.f.ctls=[]}
+ _items(){return this.f.ctls.slice()}}
+class XCFont extends XOb{static TN='Font';constructor(o){super();this.o=o}get f(){return this.o.p.font}up(){this.o.draw?this.o.draw():this.o.upd()}
+ g_name(){return this.f.name}s_name(a,v){this.f.name=tS(v);this.up()}g_size(){return this.f.size}s_size(a,v){this.f.size=tN(v);this.up()}g_bold(){return this.f.bold}s_bold(a,v){this.f.bold=tB(v);this.up()}g_italic(){return this.f.italic}s_italic(a,v){this.f.italic=tB(v);this.up()}g_underline(){return!!this.f.u}s_underline(a,v){this.f.u=tB(v);this.up()}g_strikethrough(){return false}s_strikethrough(){}g_weight(){return this.f.bold?700:400}s_weight(a,v){this.f.bold=tN(v)>=600;this.up()}}
+class XCtl extends XOb{static TN='Control';static DEF='value';
+ constructor(f,k,name){super();this.f=f;this.k=k;const tab=f.ctls.length;this.p={name,left:0,top:0,width:k==='btn'?72:k==='lbl'?72:72,height:k==='btn'?24:18,caption:k==='lbl'||k==='btn'||k==='chk'||k==='opt'||k==='frm'||k==='tgl'?name:'',text:'',value:k==='chk'||k==='opt'||k==='tgl'?false:'',visible:true,enabled:true,locked:false,tab,
+  back:k==='txt'||k==='cmb'||k==='lst'?-2147483643:-2147483633,fore:-2147483630,backstyle:1,align:1,wrap:k==='lbl',pw:'',font:{name:'Tahoma',size:8,bold:false,italic:false},list:[],idx:-1,multi:false,maxlen:0,style:0,tag:'',group:'',default:false,cancel:false,tip:''}}
+ get _tn(){return{btn:'CommandButton',lbl:'Label',txt:'TextBox',chk:'CheckBox',opt:'OptionButton',cmb:'ComboBox',lst:'ListBox',frm:'Frame',img:'Image',tgl:'ToggleButton',spn:'SpinButton',scr:'ScrollBar'}[this.k]}
+ same(o){return o===this}
+ upd(){if(this.el)this.render(this.el.parentNode)}
+ setp(k,v){this.p[k]=v;this.upd()}
+ g_name(){return this.p.name}s_name(a,v){this.p.name=tS(v)}
+ g_left(){return this.p.left}s_left(a,v){this.setp('left',tN(v))}g_top(){return this.p.top}s_top(a,v){this.setp('top',tN(v))}g_width(){return this.p.width}s_width(a,v){this.setp('width',tN(v))}g_height(){return this.p.height}s_height(a,v){this.setp('height',tN(v))}
+ g_caption(){return this.p.caption}s_caption(a,v){this.setp('caption',tS(v))}
+ g_text(){if(this.k==='lst'||this.k==='cmb'){if(this.k==='cmb'&&this.el){const i=this.el.querySelector('input');if(i)return i.value}return this.p.idx>=0?tS(this.p.list[this.p.idx]?.[0]??''):(this.k==='cmb'?this.p.text:'')}if(this.k==='txt'&&this.el){const i=this.el.querySelector('input,textarea');if(i)this.p.text=i.value}return this.p.text}
+ async s_text(a,v){const t=tS(v);if(this.k==='cmb'||this.k==='lst'){const i=this.p.list.findIndex(r=>tS(r[0])===t);this.p.idx=i;this.p.text=t;this.upd();await this.f.fire(this,'Change');return}if(this.p.text===t)return;this.p.text=t;this.upd();await this.f.fire(this,'Change')}
+ g_value(){if(this.k==='txt')return this.g_text();if(this.k==='chk'||this.k==='opt'||this.k==='tgl')return this.p.value;if(this.k==='lst'||this.k==='cmb')return this.p.idx>=0?this.p.list[this.p.idx][this.p.bound||0]??VE:(this.k==='cmb'?this.p.text:VE);if(this.k==='lbl'||this.k==='btn')return this.p.caption;return this.p.value}
+ async s_value(a,v){if(this.k==='txt'||this.k==='cmb'||this.k==='lst')return this.s_text(a,v);if(this.k==='chk'||this.k==='opt'||this.k==='tgl'){const b=v===VE||v===VBX.VNULL?false:tB(v);if(this.p.value===b)return;this.p.value=b;if(b&&this.k==='opt')this.f.ctls.forEach(c=>{if(c!==this&&c.k==='opt'&&c.p.group===this.p.group&&c.el?.parentNode===this.el?.parentNode)c.p.value=false,c.upd()});this.upd();await this.f.fire(this,'Change');await this.f.fire(this,'Click');return}if(this.k==='lbl'||this.k==='btn')return this.s_caption(a,v);this.p.value=v}
+ g_visible(){return this.p.visible}s_visible(a,v){this.setp('visible',tB(v))}g_enabled(){return this.p.enabled}s_enabled(a,v){this.setp('enabled',tB(v))}g_locked(){return this.p.locked}s_locked(a,v){this.setp('locked',tB(v))}
+ g_backcolor(){return this.p.back}s_backcolor(a,v){this.setp('back',tN(v))}g_forecolor(){return this.p.fore}s_forecolor(a,v){this.setp('fore',tN(v))}g_backstyle(){return this.p.backstyle}s_backstyle(a,v){this.setp('backstyle',tN(v))}
+ g_textalign(){return this.p.align}s_textalign(a,v){this.setp('align',tN(v))}g_wordwrap(){return this.p.wrap}s_wordwrap(a,v){this.setp('wrap',tB(v))}g_passwordchar(){return this.p.pw}s_passwordchar(a,v){this.setp('pw',tS(v))}
+ g_font(){return new XCFont(this)}g_tabindex(){return this.p.tab}s_tabindex(a,v){this.setp('tab',tN(v))}g_tabstop(){return true}s_tabstop(){}g_default(){return this.p.default}s_default(a,v){this.setp('default',tB(v))}g_cancel(){return this.p.cancel}s_cancel(a,v){this.p.cancel=tB(v)}
+ g_multiline(){return this.p.multi}s_multiline(a,v){this.setp('multi',tB(v))}g_maxlength(){return this.p.maxlen}s_maxlength(a,v){this.setp('maxlen',tN(v))}g_tag(){return this.p.tag}s_tag(a,v){this.p.tag=tS(v)}g_controltiptext(){return this.p.tip}s_controltiptext(a,v){this.setp('tip',tS(v))}
+ g_groupname(){return this.p.group}s_groupname(a,v){this.p.group=tS(v)}g_style(){return this.p.style}s_style(a,v){this.setp('style',tN(v))}g_specialeffect(){return 0}s_specialeffect(){}g_borderstyle(){return 0}s_borderstyle(){}g_bordercolor(){return 0}s_bordercolor(){}g_autosize(){return false}s_autosize(){}g_selstart(){return 0}s_selstart(){}g_sellength(){return 0}s_sellength(){}g_picture(){return null}s_picture(){}g_accelerator(){return''}s_accelerator(){}g_mousepointer(){return 0}s_mousepointer(){}g_enterkeybehavior(){return false}s_enterkeybehavior(){}g_scrollbars(){return 0}s_scrollbars(){}g_parent(){return this.f}
+ g_setfocus(){this.focus()}
+ /* listas */
+ g_additem(a){const v=isM(a[0])?'':a[0];const r=[v];if(!isM(a[1])&&a[1]!==undefined)this.p.list.splice(Math.round(tN(a[1])),0,r);else this.p.list.push(r);this.upd()}
+ g_removeitem(a){this.p.list.splice(Math.round(tN(a[0])),1);if(this.p.idx>=this.p.list.length)this.p.idx=-1;this.upd()}
+ g_clear(){this.p.list=[];this.p.idx=-1;this.upd()}g_listcount(){return this.p.list.length}
+ g_listindex(){return this.p.idx}async s_listindex(a,v){const i=Math.round(tN(v));if(i===this.p.idx)return;this.p.idx=i;this.upd();await this.f.fire(this,'Change');await this.f.fire(this,'Click')}
+ g_list(a){if(a.length){const r=Math.round(tN(a[0])),c=a.length>1?Math.round(tN(a[1])):0;const row=this.p.list[r];if(!row)throw VBE_(381,'Não foi possível obter a propriedade List. Índice de matriz de propriedade inválido');return row[c]??VBX.VNULL}
+  const R=this.p.list.length,C=Math.max(1,...this.p.list.map(r=>r.length));const arr=new VA([[0,R-1],[0,C-1]],null);for(let r=0;r<R;r++)for(let c=0;c<C;c++)arr.d[r*C+c]=this.p.list[r][c]??VBX.VNULL;return arr}
+ s_list(a,v){if(a.length){const r=Math.round(tN(a[0])),c=a.length>1?Math.round(tN(a[1])):0;(this.p.list[r]=this.p.list[r]||[])[c]=v;this.upd();return}if(v instanceof VA){if(v.b.length===1)this.p.list=v.d.map(x=>[x]);else{const R=v.b[0][1]-v.b[0][0]+1,C=v.b[1][1]-v.b[1][0]+1;this.p.list=[];for(let r=0;r<R;r++)this.p.list.push(v.d.slice(r*C,r*C+C))}}this.p.idx=-1;this.upd()}
+ g_rowsource(){return this.p.rowsource||''}s_rowsource(a,v){this.p.rowsource=tS(v);if(!this.p.rowsource)return;try{const p=parseAddr(this.p.rowsource,S0());const[r1,c1,r2,c2]=p.areas[0];this.p.list=[];for(let r=r1;r<=r2;r++){const row=[];for(let c=c1;c<=c2;c++)row.push(cellVal(p.sh,r,c));this.p.list.push(row)}}catch(e){}this.upd()}
+ g_columncount(){return this.p.cols||1}s_columncount(a,v){this.p.cols=tN(v);this.upd()}g_boundcolumn(){return(this.p.bound||0)+1}s_boundcolumn(a,v){this.p.bound=Math.max(0,tN(v)-1)}g_columnwidths(){return''}s_columnwidths(){}g_columnheads(){return false}s_columnheads(){}g_matchentry(){return 1}s_matchentry(){}g_multiselect(){return 0}s_multiselect(){}g_selected(a){return Math.round(tN(a[0]))===this.p.idx}s_selected(a,v){if(tB(v))this.p.idx=Math.round(tN(a[0]));this.upd()}g_topindex(){return 0}s_topindex(){}g_dropdown(){}g_controlsource(){return''}s_controlsource(){}
+ g_min(){return this.p.min??0}s_min(a,v){this.p.min=tN(v)}g_max(){return this.p.max??100}s_max(a,v){this.p.max=tN(v)}g_smallchange(){return 1}s_smallchange(){}
+ g_controls(){return new XControls(this.f)}
+ focusable(){return this.p.visible&&this.p.enabled&&['btn','txt','chk','opt','cmb','lst','tgl'].includes(this.k)}
+ focus(){const e=this.el&&this.el.querySelector('input,textarea,select,button');if(e)e.focus();else if(this.el)this.el.focus()}
+ async click(){if(!this.p.enabled)return;await this.f.fire(this,'Click')}
+ render(body){const p=this.p;let el=this.el;if(!el){el=document.createElement('div');el.className='ufc';this.el=el;this.build();this.wire()}if(el.parentNode!==body)body.appendChild(el);
+  Object.assign(el.style,{left:p.left*PT+'px',top:p.top*PT+'px',width:p.width*PT+'px',height:p.height*PT+'px',display:p.visible?'':'none',font:`${p.font.italic?'italic ':''}${p.font.bold?'700 ':''}${p.font.size*PT}px '${p.font.name}',Tahoma,Arial,sans-serif`,color:vbColor(p.fore)});el.title=p.tip||'';
+  const bg=p.backstyle===0?'transparent':vbColor(p.back);const al=['left','left','center','right'][p.align]||'left';
+  if(this.k==='lbl'){el.style.background=bg;el.style.textAlign=al;el.style.whiteSpace=p.wrap?'pre-wrap':'pre';el.textContent=p.caption}
+  else if(this.k==='btn'||this.k==='tgl'){const b=el.firstChild;b.textContent=p.caption;b.disabled=!p.enabled;b.style.background=p.back===-2147483633?'':vbColor(p.back);b.style.color=vbColor(p.fore);b.style.font='inherit';b.classList.toggle('def',!!p.default);if(this.k==='tgl')b.classList.toggle('on',!!p.value);b.tabIndex=p.tab}
+  else if(this.k==='txt'){let i=el.firstChild;const want=p.multi?'TEXTAREA':'INPUT';if(i.tagName!==want){el.innerHTML='';this.build();this.wire();i=el.firstChild}if(i.value!==p.text)i.value=p.text;if(!p.multi)i.type=p.pw?'password':'text';i.disabled=!p.enabled;i.readOnly=p.locked;i.style.background=bg;i.style.color=vbColor(p.fore);i.style.textAlign=al;i.style.font='inherit';if(p.maxlen)i.maxLength=p.maxlen;else i.removeAttribute('maxlength');i.tabIndex=p.tab}
+  else if(this.k==='chk'||this.k==='opt'){const i=el.querySelector('input');i.checked=!!p.value;i.disabled=!p.enabled;el.querySelector('span').textContent=p.caption;el.style.background=bg;i.tabIndex=p.tab}
+  else if(this.k==='cmb'){const i=el.querySelector('input'),dl=el.querySelector('datalist');dl.innerHTML=p.list.map(r=>`<option value="${esc(tS(r[0]??''))}">`).join('');const t=p.idx>=0?tS(p.list[p.idx][0]??''):p.text;if(document.activeElement!==i)i.value=t;i.disabled=!p.enabled;i.readOnly=p.style===2;i.style.background=bg;i.tabIndex=p.tab}
+  else if(this.k==='lst'){const s=el.firstChild;s.innerHTML=p.list.map((r,j)=>`<option value="${j}"${j===p.idx?' selected':''}>${esc((r.slice(0,p.cols||1)).map(x=>tS(x??'')).join('   '))}</option>`).join('');s.disabled=!p.enabled;s.style.background=bg;s.tabIndex=p.tab}
+  else if(this.k==='frm'){el.querySelector('legend').textContent=p.caption;el.firstChild.style.background=bg}}
+ build(){const el=this.el,k=this.k;
+  if(k==='btn'||k==='tgl')el.innerHTML='<button type="button"></button>';
+  else if(k==='txt')el.innerHTML=this.p.multi?'<textarea></textarea>':'<input type="text" autocomplete="off">';
+  else if(k==='chk'||k==='opt')el.innerHTML=`<label><input type="${k==='chk'?'checkbox':'radio'}"><span></span></label>`;
+  else if(k==='cmb'){const id='dl'+Math.random().toString(36).slice(2);el.innerHTML=`<input type="text" list="${id}" autocomplete="off"><datalist id="${id}"></datalist>`}
+  else if(k==='lst')el.innerHTML='<select size="4"></select>';
+  else if(k==='frm')el.innerHTML='<fieldset><legend></legend></fieldset>'}
+ wire(){const el=this.el,k=this.k;
+  if(k==='btn')el.firstChild.onclick=()=>this.click();
+  if(k==='tgl')el.firstChild.onclick=async()=>{this.p.value=!this.p.value;this.upd();await this.f.fire(this,'Change');await this.f.fire(this,'Click')};
+  if(k==='txt'){const i=el.firstChild;i.oninput=async()=>{this.p.text=i.value;await this.f.fire(this,'Change')};
+   i.onkeydown=async e=>{if(e.key.length===1){const ka=new VBX.Slot('integer',e.key.charCodeAt(0));if(this.f.M.procs[(this.p.name+'_keypress').toLowerCase()]||[...(this.f._st||[])].some(([n,s])=>s.v===this&&this.f.M.procs[(n+'_keypress')])){e.preventDefault();await this.f.fire(this,'KeyPress',[ka]);const c=tN(ka.get());if(c){const s=i.selectionStart,t=i.value;i.value=t.slice(0,s)+String.fromCharCode(c)+t.slice(i.selectionEnd);i.selectionStart=i.selectionEnd=s+1;this.p.text=i.value;await this.f.fire(this,'Change')}}}
+    const kc=new VBX.Slot('integer',e.keyCode),sh=new VBX.Slot('integer',(e.shiftKey?1:0)|(e.ctrlKey?2:0)|(e.altKey?4:0));await this.f.fire(this,'KeyDown',[kc,sh])};
+   i.onblur=async()=>{await this.f.fire(this,'AfterUpdate');await this.f.fire(this,'Exit',[new VBX.Slot('boolean',false)])}}
+  if(k==='chk'||k==='opt'){const i=el.querySelector('input');i.onchange=async()=>{await this.s_value([],i.checked)}}
+  if(k==='cmb'){const i=el.querySelector('input');i.oninput=async()=>{this.p.text=i.value;this.p.idx=this.p.list.findIndex(r=>tS(r[0]??'')===i.value);await this.f.fire(this,'Change');if(this.p.idx>=0)await this.f.fire(this,'Click')}}
+  if(k==='lst'){const s=el.firstChild;s.onchange=async()=>{this.p.idx=+s.value;await this.f.fire(this,'Change');await this.f.fire(this,'Click')};s.ondblclick=async()=>{await this.f.fire(this,'DblClick',[new VBX.Slot('boolean',false)])}}
+  if(k==='lbl'||k==='img'||k==='frm')el.onclick=()=>this.f.fire(this,'Click')}}
+VBX.newForm=async(M)=>{const f=new XForm(M,VBRT);await f._init();return f};
+xlHost.formDefault=async(M,rt)=>{let f=FORMDEF.get(M);if(!f||!f.loaded){f=new XForm(M,rt);FORMDEF.set(M,f);await f._init()}return f};
+function closeForms(){for(const f of FORMDEF.values())try{f.hideNow();if(f.win)f.win.remove()}catch(e){}FORMDEF=new Map();$('#ufx').innerHTML='';$('#ufx').style.display='none'}
+
+/* ================= eventos do livro e das folhas, segurança das macros, proteção ================= */
+const TRUSTK='celula-trust';
+function trusted(){try{return JSON.parse(localStorage.getItem(TRUSTK))||[]}catch(e){return[]}}
+function macBar(show){const b=$('#macbar');if(!b)return;b.style.display=show?'flex':'none';document.body.classList.toggle('hasmac',!!show)}
+async function macrosOnOpen(fileName){/* chamado depois de abrir um ficheiro com macros */if(!VBAP||VBAP.err||!VBAP.mods.length){macBar(false);return}
+ B.macFile=fileName;if(trusted().includes(fileName)){B.mac=1;macBar(false);await runOpenEvents()}else{B.mac=0;macBar(true)}}
+async function enableMacros(){B.mac=1;macBar(false);try{const L=trusted().filter(n=>n!==B.macFile);L.unshift(B.macFile);localStorage.setItem(TRUSTK,JSON.stringify(L.slice(0,50)))}catch(e){}saveSoon();await runOpenEvents()}
+async function runOpenEvents(){const wbM=wbModule();if(wbM&&wbM.procs['workbook_open'])await vbaEvent(wbM,'Workbook_Open',[],XWB);const auto=VBRT&&VBRT.findProc('auto_open',null);if(auto)await vbaRun({mod:auto.mod,name:auto.name})}
+function wbModule(){if(!VBRT)return null;return VBRT.P.list.find(M=>M.kind==='doc'&&!CODEN[M.name])||null}
+function sheetModule(sh){if(!VBRT)return null;for(const k in CODEN)if(CODEN[k]===sh.on){const M=VBRT.P.mods[k.toLowerCase()];if(M)return M}return null}
+async function vbaEvent(M,name,slots,me){if(!B.mac||!M||!M.procs[name.toLowerCase()])return null;
+ if(XL){if(!XL.ev)return null;try{await VBRT.callEvent(M,name,slots,me)}catch(e){if(!(e instanceof VBX.Sig))throw e}return true}
+ snapOK=true;try{snap()}finally{snapOK=false}XL={su:true,ev:true,caller:null,dirty:false};document.body.classList.add('vbrun');let err=null;
+ try{await VBRT.callEvent(M,name,slots,me)}catch(e){err=e}const x=XL;try{xlFlush(true)}catch(e){}XL=null;document.body.classList.remove('vbrun');refresh();
+ if(err)await vbErrDlg(err);if(x.saveNote)toast('Livro guardado neste dispositivo. Para gravar no ficheiro use Ficheiro → Guardar.');return!err}
+async function sheetEvent(sh,name,args){if(!B.mac)return;await ensureRT().catch(()=>null);const M=sheetModule(sh);if(M&&M.procs[name.toLowerCase()]){const sl=(args||[]).map(v=>new VBX.Slot(null,v));await vbaEvent(M,name,sl,xSheet(sh))}
+ const W=wbModule();const wn='Workbook_Sheet'+name.replace(/^Worksheet_/,'');if(W&&W.procs[wn.toLowerCase()])await vbaEvent(W,wn,[new VBX.Slot(null,xSheet(sh)),...(args||[]).map(v=>new VBX.Slot(null,v))],XWB)}
+/* gravar a pedido de uma macro (ThisWorkbook.Save) */
+let SAVING=false;
+async function beforeSaveOK(asUI){if(SAVING||!B.mac)return true;await ensureRT().catch(()=>null);const W=wbModule();if(!W||!W.procs['workbook_beforesave'])return true;
+ const ui=new VBX.Slot('boolean',!!asUI),cancel=new VBX.Slot('boolean',false);SAVING=true;try{const r=await vbaEvent(W,'Workbook_BeforeSave',[ui,cancel],XWB);if(r===false)return false}finally{SAVING=false}return!tB(cancel.get())}
+async function vbSaveNow(asUI){if(XL&&XL.ev&&!SAVING){const W=wbModule();if(W&&W.procs['workbook_beforesave']){const ui=new VBX.Slot('boolean',!!asUI),cancel=new VBX.Slot('boolean',false);SAVING=true;try{await VBRT.callEvent(W,'Workbook_BeforeSave',[ui,cancel],XWB)}finally{SAVING=false}if(tB(cancel.get()))return false}}
+ xlFlush(true);SAVING=true;try{if(asUI&&FSA){await saveAsFile();return true}if(FH){await writeTo(FH);modified=false;save(true);toast(`Guardado em «${FH.name}».`);return true}save(true);if(XL)XL.saveNote=true;if(asUI){await saveXlsx();return true}modified=false;return true}finally{SAVING=false}}
+/* proteção das folhas */
+let snapOK=false;
+const isLocked=(sh,r,c)=>{const cl=sh.cells[key(r,c)];return!(cl&&cl.unl)};
+function protBlocked(n){const sh=S();if(!sh||!sh.prot)return false;n=n||nr();if((n.r2-n.r1+1)*(n.c2-n.c1+1)>5000)return true;for(let r=n.r1;r<=n.r2;r++)for(let c=n.c1;c<=n.c2;c++)if(isLocked(sh,r,c))return true;return false}
+function protMsg(){mbDialog('A célula ou o gráfico que está a tentar alterar está numa folha protegida. Para efetuar uma alteração, desproteja a folha. Poderá ter de introduzir uma palavra-passe.',48,'Célula')}
+function structBlocked(){if(B.prot){mbDialog('A estrutura do livro está protegida: não é possível inserir, eliminar, mudar o nome, ocultar ou mostrar folhas.',48,'Célula');return true}return false}
+window.addEventListener('error',e=>{if(e.message&&/CELULA_PROT/.test(e.message))e.preventDefault()});
+window.addEventListener('unhandledrejection',e=>{if(e.reason&&/CELULA_PROT/.test(String(e.reason.message||e.reason)))e.preventDefault()});
 
 /* ================= gravar no ficheiro original (app instalada) ================= */
 const FSA='showOpenFilePicker' in window&&window.top===window;
@@ -2369,10 +2546,10 @@ async function pickOpen(){try{const[h]=await showOpenFilePicker({types:XT,id:'ce
 async function openHandle(h){const f=await h.getFile();const ok=await openFile(f);if(ok){FH=/\.(xlsx|xlsm|csv)$/i.test(h.name)?h:null;FHname=h.name;modified=false;recentAdd(h)}}
 async function writeTo(h){const isCsv=/\.csv$/i.test(h.name);let data,r=null;if(isCsv)data=csvText();else{r=await bookBytes();if(r.ext==='xlsm'&&!/\.xlsm$/i.test(h.name)){r=null;data=new Blob([await buildXlsx()])}else data=new Blob([r.bytes])}
  const w=await h.createWritable();await w.write(data);await w.close();if(r&&r.O)afterPatched(r.O,r.bytes)}
-async function saveFile(){if(!FH)return false;try{if(!(await canWrite(FH))){toast('Sem autorização para gravar no ficheiro. Use «Guardar como».');return true}
+async function saveFile(){if(!FH)return false;if(!(await beforeSaveOK(false)))return true;try{if(!(await canWrite(FH))){toast('Sem autorização para gravar no ficheiro. Use «Guardar como».');return true}
  if(/\.csv$/i.test(FH.name)&&B.sheets.length>1)toast('Atenção: num CSV só fica guardada a folha atual.');
  await writeTo(FH);modified=false;save(true);toast(`Guardado em «${FH.name}».`)}catch(e){console.warn(e);toast('Não foi possível gravar: '+(e.message||e))}return true}
-async function saveAsFile(name){try{const O=await origGet();const ex=O?O.ext:'xlsx';const h=await showSaveFilePicker({suggestedName:fname(name||B.name,ex),types:[ex==='xlsm'?{description:'Livro do Excel com Macros',accept:{'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm']}}:{description:'Livro do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}],id:'celula'});await writeTo(h);FH=h;FHname=h.name;B.name=h.name.replace(/\.[^.]+$/,'');title();modified=false;save(true);recentAdd(h);$('#bs').classList.remove('on');toast(`Guardado em «${h.name}».`)}
+async function saveAsFile(name){if(!(await beforeSaveOK(true)))return;try{const O=await origGet();const ex=O?O.ext:'xlsx';const h=await showSaveFilePicker({suggestedName:fname(name||B.name,ex),types:[ex==='xlsm'?{description:'Livro do Excel com Macros',accept:{'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm']}}:{description:'Livro do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}],id:'celula'});await writeTo(h);FH=h;FHname=h.name;B.name=h.name.replace(/\.[^.]+$/,'');title();modified=false;save(true);recentAdd(h);$('#bs').classList.remove('on');toast(`Guardado em «${h.name}».`)}
  catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível gravar: '+(e.message||e))}}
 async function openRecent(i){const L=await recentGet();const x=L[i];if(!x)return;try{const o={mode:'readwrite'};let p=await x.h.queryPermission(o);if(p!=='granted')p=await x.h.requestPermission(o);if(p!=='granted'&&(await x.h.queryPermission({mode:'read'}))!=='granted')return toast('Sem autorização para abrir o ficheiro.');await openHandle(x.h)}catch(e){toast('O ficheiro já não está disponível (foi movido ou apagado).')}}
 async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.length)return '';const dt=t=>new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
@@ -2380,9 +2557,9 @@ async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.le
 addEventListener('beforeunload',e=>{if(FH&&modified){e.preventDefault();e.returnValue=''}});
 
 /* ================= fechar livro ================= */
-function blankBook(){DRW={};VBAP=null;$('#shp').innerHTML='';B={v:2,name:'',sheets:[{name:'Folha1',cw:{},rh:{},mg:[],cells:{}}]};si=0;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};FH=null;FHname='';modified=false;undoS=[];redoS=[];clip=null;
+function blankBook(){closeForms();macBar(false);document.body.classList.remove('notabs');DRW={};VBAP=null;VBRT=null;$('#shp').innerHTML='';B={v:2,name:'',sheets:[{name:'Folha1',cw:{},rh:{},mg:[],cells:{}}]};si=0;sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};FH=null;FHname='';modified=false;undoS=[];redoS=[];clip=null;
  rebuild();title();$('#bs').classList.remove('on');sheets();geo();refresh();wrap.scrollTo(0,0);toast('Livro fechado.')}
-function closeBook(){if(editing)commit(ed.value);if(!modified)return blankBook();const nm=FH?FH.name:(B.name||'Livro1');
+async function closeBook(){if(editing)commit(ed.value);if(B.mac){await ensureRT().catch(()=>null);const W=wbModule();if(W&&W.procs['workbook_beforeclose']){const c=new VBX.Slot('boolean',false);await vbaEvent(W,'Workbook_BeforeClose',[c],XWB);if(tB(c.get()))return}}if(!modified)return blankBook();const nm=FH?FH.name:(B.name||'Livro1');
  dlg.innerHTML=`<h3>Célula<button data-x aria-label="Cancelar">✕</button></h3><p style="margin:4px 0 8px">Pretende guardar as alterações a «${esc(nm)}»?</p><div class="bt"><button data-x>Cancelar</button><button id="cnos">Não Guardar</button><button class="pr" id="cyes">Guardar</button></div>`;
  dlg.style.display='block';$('#cyes').focus();
  $('#cnos').onclick=()=>{dlg.style.display='none';blankBook()};
@@ -2397,7 +2574,8 @@ rebuild();tabs();sheets();title();vload();geo();mgIndex();$('#load').remove();
 render(true);go(3,1);ks.focus({preventScroll:true});
 new ResizeObserver(()=>render(true)).observe(wrap);
 bookGet().then(o=>{if(!o)return;const lt=+(localStorage.getItem('celula-t')||0);if(o.t<lt&&localStorage.getItem('celula-v1'))return;if(o.t===lt&&localStorage.getItem('celula-v1'))return;try{const nb=norm(JSON.parse(o.s));if(!nb)return;B=nb;si=Math.max(0,B.sheets.findIndex(s=>!s.hid));rebuild();title();sheets();geo();dirty=true;mgIndex();render(true);go(sel.r,sel.c)}catch(e){}});
-if(B.oid)setTimeout(()=>{ensureES().catch(()=>{});loadDrawings().catch(()=>{})},800);
+if(B.oid)setTimeout(()=>{ensureES().catch(()=>{});loadDrawings().then(()=>{if(VBAP&&VBAP.mods&&VBAP.mods.length)macBar(!B.mac)}).catch(()=>{})},800);document.body.classList.toggle('notabs',!!B.notabs);
+$('#macon').onclick=()=>enableMacros();$('#macx').onclick=()=>macBar(false);
 window.__cel=location.protocol==='file:'&&{rt:()=>VBRT,vbaRun,runMacro,drw:()=>S().drw,bookBytes,afterPatched,B:()=>B,setCell,refresh,selS,structOp,snap:()=>snap(),hv,go:(r,c)=>{sel={r1:r,c1:c,r2:r,c2:c,r,c};drawSel()},S:()=>S()};
 }
 
