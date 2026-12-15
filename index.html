@@ -188,11 +188,15 @@ body.notabs #sh{display:none}
 #ufx .ufc fieldset{position:absolute;inset:0;margin:0;border:1px solid #c8c8c8;padding:0}#ufx .ufc legend{font-size:inherit;padding:0 3px;margin-left:6px}
 #prt{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .ppg{position:relative;overflow:hidden;break-after:page;page-break-after:always;color:#000;background:#fff}#prt .ppg:last-child{break-after:auto;page-break-after:auto}
 #prt .pin{position:relative;transform-origin:0 0}#prt .pk{position:absolute;display:flex;box-sizing:border-box;overflow:hidden;padding:0 2px;white-space:pre;color:#000;line-height:1.15}
+#vbeCode{position:relative;padding:0!important;overflow:hidden!important}
+#vbeHl,#vbeTa{position:absolute;inset:0;margin:0;padding:6px 10px;font:13.5px/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
+#vbeHl{pointer-events:none;overflow:hidden;color:#000;background:#fff}#vbeTa{background:transparent;color:transparent;caret-color:#000;resize:none;outline:none;-webkit-text-fill-color:transparent}
+#vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .cm{color:#008000;font-style:normal}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
-<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><span style="align-self:center;color:#666;font-size:12px;margin-left:6px">Só leitura — a edição chega numa fase seguinte</span></div>
-<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vbeCode" tabindex="0"></div></div></div><div id="vbeSt"></div></section>
+<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="newmod">＋ Inserir Módulo</button></div>
+<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vbeCode"><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div></div></div><div id="vbeSt"></div></section>
 <div id="mbx"></div><div id="ufx"></div>
 <main id="wrap">
   <div id="sz">
@@ -293,7 +297,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 19:28</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 19:37</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1007,6 +1011,7 @@ function fmtToXl(cl){const z=n=>n?'.'+'0'.repeat(n):'';switch(cl.f){case 'eur':r
  case 'date':return 'dd/mm/yyyy';case 'datel':return 'dddd, d" de "mmmm" de "yyyy';case 'time':return 'hh:mm:ss';case 'dt':return 'dd/mm/yyyy hh:mm';case 'txt':return '@';default:return cl.d!=null?(cl.th?'#,##0':'0')+z(cl.d):cl.th?'#,##0':undefined}}
 const BS={thin:1,hair:1,dotted:1,dashed:1,medium:2,mediumDashed:2,thick:2,double:3};
 /* ================= leitura fiel do ficheiro (partes que o ExcelJS não dá) ================= */
+function needCFB(){if(window.CFB)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='cfb.min.js';s.onload=ok;s.onerror=()=>ko(new Error('Não foi possível carregar o gravador de macros. Feche e volte a abrir a app.'));document.head.appendChild(s)})}
 function needZ(){if(window.JSZip)return Promise.resolve();return new Promise((ok,ko)=>{const s=document.createElement('script');s.src='jszip.min.js';s.onload=ok;s.onerror=()=>ko(new Error('Não foi possível carregar o leitor de ficheiros. Feche e volte a abrir a app.'));document.head.appendChild(s)})}
 const xmlUn=s=>String(s).replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,'&');
 const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -1271,12 +1276,13 @@ async function buildPatched(O){await needZ();const zip=await JSZip.loadAsync(O.b
  wx=wx.replace(/<definedNames>\s*<\/definedNames>/,'');
  if(/<calcPr\b/.test(wx))wx=wx.replace(/<calcPr\b([^>]*?)\s*(\/?)>/,(m,a,sl)=>`<calcPr${a.replace(/\s*\bfullCalcOnLoad="[^"]*"/,'')} fullCalcOnLoad="1"${sl?'/':''}>`);else wx=wx.replace(/(<\/definedNames>|<\/sheets>)(?![\s\S]*<\/definedNames>)/,'$1<calcPr fullCalcOnLoad="1"/>');
  if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');rx=rx.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/,'');ct=ct.replace(/<Override\b[^>]*calcChain[^>]*\/>/,'')}
+ if((B.vbaEdit&&Object.keys(B.vbaEdit).length)||(B.vbaAdd&&B.vbaAdd.length)){const vf=zip.file('xl/vbaProject.bin');if(O.ext==='xlsm'&&vf&&VBAP&&!VBAP.err){await needCFB();zip.file('xl/vbaProject.bin',await buildVbaBin(await vf.async('uint8array'),VBAP,B.vbaEdit||{},B.vbaAdd||[]));O._vba=1}else toast('As alterações às macros só se guardam num livro .xlsm.')}
  zip.file('xl/workbook.xml',wx);zip.file('xl/_rels/workbook.xml.rels',rx);zip.file('[Content_Types].xml',ct);if(st.dirty)zip.file('xl/styles.xml',st.xml());
  for(const p of Object.keys(zip.files))if(zip.files[p].dir)delete zip.files[p];
  const mime=O.ext==='xlsm'?'application/vnd.ms-excel.sheet.macroEnabled.12':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
  const bytes=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6},mimeType:mime});
  return bytes}
-function afterPatched(O,bytes){ES={};B.namesDirty=0;B.sheets.forEach(sh=>{for(const k in CODEN)if(CODEN[k]===sh.on)CODEN[k]=sh.name;if(sh.drwDirty&&sh.drw){sh.drw.forEach(s=>{if(s._nx){s.xml=s._nx;delete s._nx}delete s.dz});if(sh._ndp)sh.dpath=sh._ndp}delete sh._ndp;sh.drwDirty=0;sh.dvDirty=0;sh.psDirty=0});setTimeout(()=>ensureES(),500);O.bytes=bytes;O.map=B.sheets.map(s=>({name:s.name,path:s._path}));const snap={};
+function afterPatched(O,bytes){ES={};if(O._vba){delete O._vba;B.vbaEdit={};B.vbaAdd=[];setTimeout(()=>loadDrawings().catch(()=>{}),300)}B.namesDirty=0;B.sheets.forEach(sh=>{for(const k in CODEN)if(CODEN[k]===sh.on)CODEN[k]=sh.name;if(sh.drwDirty&&sh.drw){sh.drw.forEach(s=>{if(s._nx){s.xml=s._nx;delete s._nx}delete s.dz});if(sh._ndp)sh.dpath=sh._ndp}delete sh._ndp;sh.drwDirty=0;sh.dvDirty=0;sh.psDirty=0});setTimeout(()=>ensureES(),500);O.bytes=bytes;O.map=B.sheets.map(s=>({name:s.name,path:s._path}));const snap={};
  B.sheets.forEach(sh=>{sh.on=sh.name;sh.op=sh._path;delete sh._path;delete sh.ops;const c={};for(const k in sh.cells)c[k]=csig(sh.cells[k]);snap[sh.name]={cells:c,cw:JSON.stringify(sh.cw),rh:JSON.stringify(sh.rh),mg:JSON.stringify(sh.mg),fz:JSON.stringify(sh.fz||null),hid:sh.hid||0,dv:JSON.stringify(sh.dv||[]),cf:JSON.stringify(sh.cf||[])}});
  O.snap=snap;origPut(O);saveSoon()}
 async function bookBytes(){const O=await origGet();if(O){const b=await buildPatched(O);return{bytes:b,ext:O.ext,O}}return{bytes:new Uint8Array(await buildXlsx()),ext:'xlsx',O:null}}
@@ -1296,8 +1302,8 @@ function cfbRead(u8){const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength
  const mfat=[];if(nMf&&mf0<0xFFFFFFFA){const b=big(mf0),v=new DataView(b.buffer);for(let i=0;i<b.length/4;i++)mfat.push(v.getUint32(i*4,true))}
  const root=E[0],ms=root?big(root.s,root.size):new Uint8Array(0);
  const read=e=>{if(e.size<cutoff){const c=chain(e.s,mfat),out=new Uint8Array(c.length*mss);c.forEach((x,i)=>out.set(ms.subarray(x*mss,x*mss+mss),i*mss));return out.subarray(0,e.size)}return big(e.s,e.size)};
- const files={};const walk=(i,path,d)=>{if(i>=E.length||i===0xFFFFFFFF||d>64)return;const e=E[i];walk(e.l,path,d+1);walk(e.r,path,d+1);const p=path?path+'/'+e.name:e.name;if(e.type===2)files[p.toUpperCase()]=()=>read(e);else if(e.type===1)walk(e.c,p,d+1)};
- if(root)walk(root.c,'',0);return files}
+ const files={};const seen=new Set();const st=root?[[root.c,'']]:[];while(st.length){const[i,path]=st.pop();if(i>=E.length||i===0xFFFFFFFF||seen.has(i))continue;seen.add(i);const e=E[i];st.push([e.l,path],[e.r,path]);const p=path?path+'/'+e.name:e.name;if(e.type===2)files[p.toUpperCase()]=()=>read(e);else if(e.type===1)st.push([e.c,p])}
+ return files}
 function ovbaDecompress(b,start=0){if(b[start]!==1)throw new Error('Compressão VBA inválida.');const out=[];let p=start+1;
  while(p+2<=b.length){const h=b[p]|b[p+1]<<8;p+=2;const size=(h&0x0FFF)+3,end=Math.min(b.length,p-2+size),comp=h>>15&1,cs=out.length;
   if(!comp){for(let i=0;i<4096&&p<b.length;i++)out.push(b[p++]);continue}
@@ -1320,9 +1326,46 @@ function vbaParse(binU8){const F=cfbRead(binU8);const g=n=>{for(const k in F)if(
  const dec=new TextDecoder(cp===65001?'utf-8':'windows-1252');
  mods.forEach(m=>{m.kind=kinds[m.name.toUpperCase()]||(m.type==='cls'?'cls':'std');try{const s=g('VBA/'+(m.stream||m.name).toUpperCase());m.code=s?dec.decode(ovbaDecompress(s,m.off||0)):''}catch(e){m.code="' (não foi possível ler este módulo)"}
   m.code=m.code.replace(/\r\n?/g,'\n');m.shown=m.code.split('\n').filter(l=>!/^Attribute VB_/i.test(l)).join('\n').replace(/^\n+/,'').replace(/\s+$/,'')});
- const subs=[];mods.forEach(m=>{const re=/^[ \t]*((?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*\(([^)]*)\)/gim;let x;while((x=re.exec(m.shown))){subs.push({mod:m.name,kind:m.kind,name:x[3],type:x[2],priv:/private/i.test(x[1]||''),args:x[4].trim(),line:m.shown.slice(0,x.index).split('\n').length})}});
+ const subs=[];
  const frames={};mods.filter(m=>m.kind==='frm').forEach(m=>{const s=g(m.name.toUpperCase()+'/\u0003VBFRAME');if(!s)return;const tx=new TextDecoder('windows-1252').decode(s);const fr={};const c=tx.match(/^\s*Caption\s*=\s*"((?:[^"]|"")*)"/m);if(c)fr.caption=c[1].replace(/""/g,'"');const h=tx.match(/^\s*ClientHeight\s*=\s*(\d+)/m),w=tx.match(/^\s*ClientWidth\s*=\s*(\d+)/m);if(h)fr.ch=+h[1];if(w)fr.cw=+w[1];frames[m.name.toLowerCase()]=fr});
  return{name:proj||'VBAProject',mods,subs,cp,frames}}
+
+/* ================= gravar o projeto VBA (vbaProject.bin) ================= */
+function ovbaCompress(src){const out=[1];for(let cs=0;cs<src.length||cs===0;cs+=4096){const end=Math.min(src.length,cs+4096);const chunk=[];let p=cs;
+  while(p<end){const flagPos=chunk.length;chunk.push(0);let flag=0;for(let bit=0;bit<8&&p<end;bit++){const dpos=p-cs;let bc=4;while((1<<bc)<dpos)bc++;const lm=0xFFFF>>bc,maxLen=lm+3,maxOff=1<<bc;
+    let bestL=0,bestO=0;if(dpos>0){const lim=Math.min(maxLen,end-p);for(let o=1;o<=Math.min(dpos,maxOff);o++){let l=0;while(l<lim&&src[p+l]===src[p-o+l])l++;if(l>bestL){bestL=l;bestO=o;if(l===lim)break}}}
+    if(bestL>=3){const tk=((bestO-1)<<(16-bc))|(bestL-3);chunk.push(tk&255,tk>>8);flag|=1<<bit;p+=bestL}else chunk.push(src[p++])}chunk[flagPos]=flag}
+  if(chunk.length>4096&&end-cs===4096){const h=0x3000|4095;out.push(h&255,h>>8);for(let k=cs;k<end;k++)out.push(src[k])}else{const h=0xB000|(chunk.length+2-3);out.push(h&255,h>>8);for(const b of chunk)out.push(b)}if(src.length===0)break}
+ return Uint8Array.from(out)}
+const enc1252=s=>{const out=[];for(const ch of s){const c=ch.charCodeAt(0);if(c<128||(c>=160&&c<256))out.push(c);else{const m={0x20ac:0x80,0x201a:0x82,0x192:0x83,0x201e:0x84,0x2026:0x85,0x2020:0x86,0x2021:0x87,0x2c6:0x88,0x2030:0x89,0x160:0x8a,0x2039:0x8b,0x152:0x8c,0x17d:0x8e,0x2018:0x91,0x2019:0x92,0x201c:0x93,0x201d:0x94,0x2022:0x95,0x2013:0x96,0x2014:0x97,0x2dc:0x98,0x2122:0x99,0x161:0x9a,0x203a:0x9b,0x153:0x9c,0x17e:0x9e,0x178:0x9f}[c];out.push(m??63)}}return Uint8Array.from(out)};
+const u16le=s=>{const a=[];for(const ch of s){const c=ch.charCodeAt(0);a.push(c&255,c>>8)}return Uint8Array.from(a)};
+/* junta o código editado aos atributos originais */
+function withAttributes(m,shown){const orig=(m.code||'').replace(/\r\n?/g,'\n').split('\n');let hdr=[];let i=0;while(i<orig.length&&/^Attribute VB_/i.test(orig[i]))hdr.push(orig[i++]);
+ if(!hdr.length)hdr=[`Attribute VB_Name = "${m.name}"`];else hdr=hdr.map(l=>/^Attribute VB_Name\b/i.test(l)?`Attribute VB_Name = "${m.name}"`:l);
+ const memberAttr={};for(let k=i;k<orig.length;k++){const a=orig[k].match(/^Attribute\s+([A-Za-z_][\w]*)\.VB_/i);if(a)(memberAttr[a[1].toLowerCase()]=memberAttr[a[1].toLowerCase()]||[]).push(orig[k])}
+ const out=[...hdr];for(const line of shown.replace(/\r\n?/g,'\n').split('\n')){out.push(line);const d=line.match(/^\s*(?:Private|Public|Dim)\s+WithEvents\s+([A-Za-z_]\w*)/i)||line.match(/^\s*(?:Private|Public|Dim)\s+([A-Za-z_]\w*)\b/i);if(d&&memberAttr[d[1].toLowerCase()]){out.push(...memberAttr[d[1].toLowerCase()]);delete memberAttr[d[1].toLowerCase()]}}
+ return out.join('\r\n').replace(/(\r\n)*$/,'\r\n')}
+function dirRecords(d){const v=new DataView(d.buffer,d.byteOffset,d.byteLength);const L=[];let p=0;while(p+6<=d.length){const id=v.getUint16(p,true);let sz=v.getUint32(p+2,true);if(id===9)sz=6;L.push({id,size:v.getUint32(p+2,true),data:d.slice(p+6,p+6+sz)});p+=6+sz}return L}
+function dirBytes(L){let n=0;for(const r of L)n+=6+r.data.length;const out=new Uint8Array(n);const v=new DataView(out.buffer);let p=0;for(const r of L){v.setUint16(p,r.id,true);v.setUint32(p+2,r.id===9?4:r.data.length,true);out.set(r.data,p+6);p+=6+r.data.length}return out}
+const rec=(id,data)=>({id,data:data instanceof Uint8Array?data:Uint8Array.from(data)});
+const le32=n=>[n&255,(n>>8)&255,(n>>16)&255,(n>>>24)&255],le16=n=>[n&255,(n>>8)&255];
+async function buildVbaBin(origBin,P,edits,added){const cfb=CFB.read(origBin,{type:'array'});
+ for(const p of cfb.FullPaths.slice())if(/\/VBA\/__SRP_[0-9a-f]+$/i.test(p))CFB.utils.cfb_del(cfb,p);CFB.utils.cfb_gc(cfb);
+ const root=cfb.FullPaths[0];const vrel=cfb.FullPaths.find(p=>/\/VBA\/$/i.test(p)).slice(root.length).replace(/\/$/,'');const V='/'+vrel;
+ const put=(path,bytes)=>{const e=CFB.find(cfb,path);if(e){e.content=bytes;e.size=bytes.length}else CFB.utils.cfb_add(cfb,path,bytes)};
+ const dirE=CFB.find(cfb,V+'/dir');if(!dirE)throw new Error('Diretório VBA em falta');const recs=dirRecords(ovbaDecompress(Uint8Array.from(dirE.content)));
+ let nmods=0;for(const r of recs){if(r.id===0x19)nmods++;if(r.id===0x31)r.data=Uint8Array.from(le32(0))}
+ for(const m of P.mods){if(added.includes(m.name))continue;const code=edits[m.name]!=null?withAttributes(m,edits[m.name]):(m.code||'').replace(/\r?\n/g,'\r\n');put(V+'/'+(m.stream||m.name),ovbaCompress(enc1252(code)))}
+ for(const name of added){const code=withAttributes({name,code:''},edits[name]||'');put(V+'/'+name,ovbaCompress(enc1252(code)));
+  const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x21,[]),rec(0x2B,le32(0))];
+  const ti=recs.findIndex(r=>r.id===0x10);recs.splice(ti<0?recs.length:ti,0,...add)}
+ const cnt=recs.find(r=>r.id===0x0F);if(cnt)cnt.data=Uint8Array.from(le16(nmods+added.length));
+ put(V+'/dir',ovbaCompress(dirBytes(recs)));
+ put(V+'/_VBA_PROJECT',Uint8Array.from([0xCC,0x61,0xFF,0xFF,0x00,0x00,0x00]));
+ if(added.length){const pe=CFB.find(cfb,'/PROJECT');if(pe){const lines=new TextDecoder('windows-1252').decode(Uint8Array.from(pe.content)).split('\r\n');let li=-1;lines.forEach((l,k)=>{if(/^(Document|Module|Class|BaseClass|Package)=/i.test(l))li=k});
+   lines.splice(li+1,0,...added.map(n=>'Module='+n));const ws=lines.findIndex(l=>/^\[Workspace\]/i.test(l));if(ws>=0)lines.splice(ws+1,0,...added.map(n=>`${n}=0, 0, 0, 0, C`));put('/PROJECT',enc1252(lines.join('\r\n')))}
+  const wm=CFB.find(cfb,'/PROJECTwm');if(wm){let b=Array.from(wm.content);if(b.length>=2&&b[b.length-1]===0&&b[b.length-2]===0)b=b.slice(0,-2);for(const n of added)b.push(...enc1252(n),0,...u16le(n),0,0);b.push(0,0);put('/PROJECTwm',Uint8Array.from(b))}}
+ return Uint8Array.from(CFB.write(cfb,{type:'array',fileType:'cfb'}))}
 
 /* ================= formas, botões e imagens da folha (desenhos do Excel) ================= */
 let DRW={},CODEN={},VBAP=null,drwBusy=null;const DURL=[];let IMGURL={};
@@ -1365,15 +1408,16 @@ function parseDrawing(x,imgs){const out=[];const re=/<xdr:(twoCellAnchor|oneCell
   grab(body,0);const real=kids.filter(k=>!k.group);
   if(real.length===1)out.push({...real[0],anc,xml:m[0]});else if(real.length){const g={kind:'grp',anc,items:real,xml:m[0]};g.macro=real.find(k=>k.macro)?.macro||'';g.name=real[0].name;g.id=real[0].id;out.push(g)}}
  return out}
-async function loadDrawings(){if(drwBusy)return drwBusy;drwBusy=(async()=>{const O=await origGet();DURL.splice(0).forEach(u=>URL.revokeObjectURL(u));IMGURL={};CODEN={};VBAP=null;VBRT=null;if(!O)return;await needZ();const zip=await JSZip.loadAsync(O.bytes);
+async function loadDrawings(){if(drwBusy){const b0=B;await drwBusy.catch(()=>{});if(B===b0&&VBAP!==undefined&&B.sheets.every(s=>s.drw!==undefined))return}drwBusy=(async()=>{const b0=B;const O=await origGet();DURL.splice(0).forEach(u=>URL.revokeObjectURL(u));IMGURL={};CODEN={};VBAP=null;VBRT=null;if(!O)return;await needZ();const zip=await JSZip.loadAsync(O.bytes);
  const bin=zip.file('xl/vbaProject.bin');if(bin){try{VBAP=vbaParse(await bin.async('uint8array'))}catch(e){console.warn('vba',e);VBAP={err:e.message||String(e),mods:[],subs:[]}}}
- for(const sh of B.sheets){if(!sh.op)continue;const f=zip.file(sh.op);if(!f)continue;const sx=await f.async('string');const cn=attr((sx.match(/<sheetPr\b[^>]*>/)||[''])[0],'codeName');if(cn)CODEN[cn]=sh.on;
+ for(const sh of B.sheets){if(B!==b0)return;if(!sh.op)continue;const f=zip.file(sh.op);if(!f)continue;const sx=await f.async('string');const cn=attr((sx.match(/<sheetPr\b[^>]*>/)||[''])[0],'codeName');if(cn)CODEN[cn]=sh.on;
   const rf=zip.file(sh.op.replace(/worksheets\//,'worksheets/_rels/')+'.rels');if(!rf)continue;const rr=await rf.async('string');
   for(const r of rr.match(/<Relationship\b[^>]*>/g)||[]){if(!/\/drawing$/.test(attr(r,'Type')||''))continue;const dp=relPath(sh.op,attr(r,'Target'));const df=zip.file(dp);if(!df)continue;
    const imgs={};const drf=zip.file(dp.replace(/drawings\//,'drawings/_rels/')+'.rels');if(drf){for(const ir of (await drf.async('string')).match(/<Relationship\b[^>]*>/g)||[]){if(!/\/image$/.test(attr(ir,'Type')||''))continue;const ip=relPath(dp,attr(ir,'Target'));const imf=zip.file(ip);if(!imf)continue;
      const ext=(ip.match(/\.(\w+)$/)||[,'png'])[1].toLowerCase();const u=URL.createObjectURL(new Blob([await imf.async('uint8array')],{type:ext==='svg'?'image/svg+xml':ext==='jpg'||ext==='jpeg'?'image/jpeg':'image/'+ext}));DURL.push(u);IMGURL[dp+'|'+attr(ir,'Id')]=u}}
    sh.dpath=dp;if(sh.drw===undefined)sh.drw=parseDrawing(await df.async('string'),dp)}}
- for(const sh of B.sheets)if(sh.drw===undefined)sh.drw=null;
+ if(B!==b0)return;for(const sh of B.sheets)if(sh.drw===undefined)sh.drw=null;
+ vbaApplyEdits();
  })().finally(()=>{drwBusy=null;dirty=true;render(true)});return drwBusy}
 const EMU=9525;
 function shiftAnc(p,op){let{c,r}=p;if(op.k==='r'){if(op.ins){if(r>=op.a)r+=op.n}else if(r>=op.a+op.n)r-=op.n;else if(r>=op.a)r=op.a}else{if(op.ins){if(c>=op.a)c+=op.n}else if(c>=op.a+op.n)c-=op.n;else if(c>=op.a)c=op.a}p.c=c;p.r=r}
@@ -1402,7 +1446,7 @@ async function runMacro(n,caller){if(!VBAP)await loadDrawings();const s=macroFin
 $('#shp').addEventListener('pointerdown',e=>{if(e.target.closest('.shp'))e.stopPropagation()});
 $('#shp').addEventListener('mousedown',e=>{if(e.target.closest('.shp')){e.stopPropagation();e.preventDefault()}});
 $('#shp').addEventListener('click',e=>{const d=e.target.closest('.shp');if(!d)return;e.stopPropagation();const s=shapeAt(+d.dataset.shp);if(!s)return;
- if(shpLong){shpLong=false;return}if(s.macro)runMacro(s.macro,s.name)});
+ if(shpLong){shpLong=false;return}if(s.macro){if(editing)commit(ed.value);runMacro(s.macro,s.name)}});
 let shpLong=false,shpT=null;
 $('#shp').addEventListener('touchstart',e=>{const d=e.target.closest('.shp');if(!d)return;shpLong=false;const t=e.touches[0];shpT=setTimeout(()=>{shpLong=true;shapeMenu(+d.dataset.shp,t.clientX,t.clientY)},550)},{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(ev=>$('#shp').addEventListener(ev,()=>clearTimeout(shpT),{passive:true}));
@@ -1421,20 +1465,34 @@ function vbeTree(){const P=VBAP;const g={doc:[],frm:[],std:[],cls:[]};P.mods.for
  const lbl=m=>m.kind==='doc'&&CODEN[m.name]?`${m.name} (${CODEN[m.name]})`:m.name;
  const grp=(t,a)=>a.length?`<details open><summary>📁 ${t}</summary>${a.sort((x,y)=>x.kind==='doc'&&/^EstaPasta|^ThisWorkbook/i.test(x.name)?1:y.kind==='doc'&&/^EstaPasta|^ThisWorkbook/i.test(y.name)?-1:x.name.localeCompare(y.name)).map(m=>`<button data-mod="${esc(m.name)}" class="${vbeCur===m.name?'on':''}">${m.kind==='frm'?'🗔':m.kind==='doc'?'▦':m.kind==='cls'?'◈':'▤'} ${esc(lbl(m))}</button>`).join('')}</details>`:'';
  return `<details open><summary>🗂 ${esc(P.name)} (${esc(B.name||'Livro')})</summary>${grp('Objetos do Excel',g.doc)}${grp('Formulários',g.frm)}${grp('Módulos',g.std)}${grp('Módulos de Classe',g.cls)}</details>`}
+function vbaSubs(P){const subs=[];P.mods.forEach(m=>{const re=/^[ \t]*((?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*\(([^)]*)\)/gim;let x;while((x=re.exec(m.shown))){subs.push({mod:m.name,kind:m.kind,name:x[3],type:x[2],priv:/private/i.test(x[1]||''),args:x[4].trim(),line:m.shown.slice(0,x.index).split('\n').length})}});P.subs=subs}
+function vbaApplyEdits(){if(!VBAP||VBAP.err)return;for(const n of B.vbaAdd||[])if(!VBAP.mods.find(m=>m.name===n))VBAP.mods.push({name:n,kind:'std',type:'std',code:'',shown:'',stream:n,added:1});
+ for(const n in B.vbaEdit||{}){const m=VBAP.mods.find(m=>m.name===n);if(m)m.shown=B.vbaEdit[n]}vbaSubs(VBAP)}
 function vbeShow(name,line){const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];if(!m)return;vbeCur=m.name;
- $('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=m.name;
- const procs=P.subs.filter(s=>s.mod===m.name);$('#vbeProc').innerHTML=`<option value="0">(Geral)</option>`+procs.map(s=>`<option value="${s.line}">${esc(s.name)}</option>`).join('');
- const L=m.shown.split('\n');$('#vbeCode').innerHTML=L.map((l,i)=>`<div data-ln="${i+1}">${vbHi(l)||'&nbsp;'}</div>`).join('');
- $('#vbeTitle').textContent=`${m.name} (Código)`;$('#vbeSt').textContent=`${L.length} linhas · ${procs.length} procedimento(s)`;
- const cd=$('#vbeCode');if(line){const el=cd.querySelector(`[data-ln="${line}"]`);if(el){cd.scrollTop=el.offsetTop-cd.clientHeight/3;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),1800);const p=procs.filter(s=>s.line<=line).pop();if(p)$('#vbeProc').value=p.line}}else cd.scrollTop=0;
+ $('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=m.name;vbeProcs(m);
+ const ta=$('#vbeTa');ta.value=m.shown;vbeHl();$('#vbeTitle').textContent=`${m.name} (Código)`;vbeStat(m);
+ if(line){const L=m.shown.split('\n');let pos=0;for(let i=0;i<line-1&&i<L.length;i++)pos+=L[i].length+1;const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;ta.scrollTop=Math.max(0,(line-1)*lh-ta.clientHeight/3);ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos+(L[line-1]||'').length);vbeSync()}else{ta.scrollTop=0;vbeSync()}
  if(innerWidth<760)$('#vbe').classList.remove('tree')}
+function vbeProcs(m){const procs=VBAP.subs.filter(s=>s.mod===m.name);$('#vbeProc').innerHTML=`<option value="0">(Geral)</option>`+procs.map(s=>`<option value="${s.line}">${esc(s.name)}</option>`).join('')}
+function vbeStat(m){const n=m.shown.split('\n').length;const d=(B.vbaEdit&&B.vbaEdit[m.name]!=null)||m.added;$('#vbeSt').textContent=`${n} linhas · ${VBAP.subs.filter(s=>s.mod===m.name).length} procedimento(s)${d?' · alterado (por guardar no ficheiro)':''}`}
+function vbeHl(){const ta=$('#vbeTa');$('#vbeHl').innerHTML=ta.value.split('\n').map(l=>vbHi(l)||' ').join('\n')+'\n'}
+function vbeSync(){const ta=$('#vbeTa'),h=$('#vbeHl');h.scrollTop=ta.scrollTop;h.scrollLeft=ta.scrollLeft}
+let vbeT=null;
+function vbeInput(){const ta=$('#vbeTa');const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m)return;m.shown=ta.value;(B.vbaEdit=B.vbaEdit||{})[m.name]=ta.value;VBAP.dirty=1;VBRT=null;modified=true;vbeHl();vbeSync();clearTimeout(vbeT);vbeT=setTimeout(()=>{vbaSubs(VBAP);vbeProcs(m);vbeStat(m);saveSoon()},500)}
+function vbeCompile(quiet){try{VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));if(!quiet)toast('Compilado sem erros de sintaxe.');return true}catch(e){const mm=String(e.desc||e.message).match(/em (\S+), linha (\d+)/);mbDialog('Erro de compilação:\n\n'+(e.desc||e.message),48,'Célula — VBA').then(()=>{if(mm)vbeShow(mm[1],+mm[2])});return false}}
+function vbeNewModule(){let i=1;while(VBAP.mods.some(m=>m.name.toLowerCase()==='modulo'+i))i++;const n='Modulo'+i;(B.vbaAdd=B.vbaAdd||[]).push(n);(B.vbaEdit=B.vbaEdit||{})[n]='Option Explicit\n\n';VBAP.dirty=1;VBRT=null;modified=true;vbaApplyEdits();$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(n);saveSoon();
+ if(!ORIG||ORIG.ext!=='xlsm')toast('Atenção: só um livro .xlsm guarda macros.')}
 async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}if(!VBAP)return toast('Este livro não tem macros (VBA). Abra um ficheiro .xlsm para ver o código.');if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
-function vbeClose(){$('#vbe').style.display='none';ks.focus({preventScroll:true})}
+function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
 $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)return vbeShow(b.dataset.mod);const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
- if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){const ln=+$('#vbeProc').value;const s=VBAP.subs.find(s=>s.mod===vbeCur&&s.line===ln);if(!s)return toast('Escolha um procedimento na lista da direita.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');runMacro(s.mod+'.'+s.name)}
+ if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){vbaSubs(VBAP);const ta=$('#vbeTa');const ln=ta.value.slice(0,ta.selectionStart).split('\n').length;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop()||VBAP.subs.find(s=>s.mod===vbeCur&&s.line===+$('#vbeProc').value);if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;vbeClose();runMacro(s.mod+'.'+s.name)}
+ else if(k==='comp')vbeCompile();else if(k==='newmod')vbeNewModule();
  else if(k==='find'){const q=prompt('Localizar no projeto:');if(!q)return;const ql=q.toLowerCase();let start=VBAP.mods.findIndex(m=>m.name===vbeCur);for(let n=0;n<VBAP.mods.length;n++){const m=VBAP.mods[(start+n)%VBAP.mods.length];const L=m.shown.split('\n');const i=L.findIndex(l=>l.toLowerCase().includes(ql));if(i>=0){vbeShow(m.name,i+1);return}}toast('Não encontrado.')}});
-$('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeCode').scrollTop=0)};
+$('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeTa').scrollTop=0,vbeSync())};
+$('#vbeTa').addEventListener('input',vbeInput);$('#vbeTa').addEventListener('scroll',vbeSync);
+$('#vbeTa').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const ta=e.target,s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');vbeInput()}else if(e.key==='Enter'){const ta=e.target,s=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',s-1)+1;const ind=(ta.value.slice(ls,s).match(/^\s*/)||[''])[0];if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');vbeInput()}}
+ else if(e.key==='F5'){e.preventDefault();$('#vbe [data-vb=run]').click()}});
 $('#vbe').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||(e.altKey&&e.key==='F11'))vbeClose()});
 /* ---- caixa Macros (Alt+F8) ---- */
 async function macrosDlg(){if(!VBAP)await loadDrawings();if(!VBAP)return toast('Este livro não tem macros (VBA).');

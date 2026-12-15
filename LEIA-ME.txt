@@ -2,4 +2,5 @@ Célula — folha de cálculo para uso pessoal.
 Motor de cálculo: HyperFormula (GPLv3) — LICENSE-hyperformula.txt
 Leitura e escrita de .xlsx: ExcelJS (MIT) — LICENSE-exceljs.txt
 Gravação fiel (.xlsx/.xlsm): JSZip (MIT) — LICENSE-jszip.txt
+Gravação das macros: CFB da SheetJS (Apache 2.0) — LICENSE-cfb.txt
 Ícones do friso: Fluent UI System Icons, © Microsoft (MIT).
