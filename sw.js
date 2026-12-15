@@ -1,4 +1,4 @@
-const V='celula-dbbe12eeeb';
+const V='celula-24a8953c0f';
 const F=["./", "index.html", "manifest.webmanifest", "hyperformula.full.min.js", "ptPT.js", "exceljs.min.js", "jszip.min.js", "cfb.min.js", "icon-192.png", "icon-512.png", "maskable-192.png", "maskable-512.png", "apple-180.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
