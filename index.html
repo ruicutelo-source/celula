@@ -196,6 +196,12 @@ body.notabs #sh{display:none}
 .flb{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #ufx .ufc .mpt{display:flex;gap:2px;height:20px}#ufx .ufc .mpt button{border:1px solid #adadad;border-bottom:0;background:#e1e1e1;padding:0 8px;font:inherit;cursor:pointer}#ufx .ufc .mpt button.on{background:#fff}#ufx .ufc .mpb{position:absolute;top:20px;left:0;right:0;bottom:0;border:1px solid #adadad;background:#fff}
 #ufx .ufc .su,#ufx .ufc .sd{display:block;width:100%;height:50%;border:1px solid #adadad;background:#e1e1e1;font-size:9px;padding:0;cursor:pointer}#ufx .ufc>input[type=range]{width:100%;height:100%;border:0;padding:0}
+#ufx .ufc .lst{width:100%;height:100%;box-sizing:border-box;border:1px solid #7a7a7a;background:#fff;display:flex;flex-direction:column;outline:none;overflow:hidden}#ufx .ufc .lst.dis{opacity:.6}
+#ufx .ufc .lst .lb{flex:1;overflow:auto}#ufx .ufc .lst .lr,#ufx .ufc .lst .lh{display:flex;white-space:nowrap;line-height:1.35;cursor:default;user-select:none}#ufx .ufc .lst .lh{border-bottom:1px solid #adadad;background:#f3f3f3;flex:none}
+#ufx .ufc .lst span{flex:none;overflow:hidden;text-overflow:clip;padding:0 2px;box-sizing:border-box}#ufx .ufc .lst .lr.on{background:#0078d7;color:#fff}
+#ufx .ufc .cmb{display:flex;width:100%;height:100%;box-sizing:border-box;border:1px solid #7a7a7a;background:#fff}#ufx .ufc .cmb input{flex:1;min-width:0;border:0;height:100%;padding:0 2px;font:inherit;outline:none;background:transparent}
+#ufx .ufc .cmb .cdd{flex:none;width:17px;border:0;border-left:1px solid #d0d0d0;background:#f0f0f0;padding:0;font-size:11px;cursor:pointer}
+#ufx .cpop{position:absolute;z-index:50;background:#fff;border:1px solid #7a7a7a;max-height:180px;overflow:auto;box-shadow:0 2px 6px rgba(0,0,0,.25);font:inherit}#ufx .cpop>div{display:flex;padding:2px 4px;white-space:nowrap;cursor:default}#ufx .cpop>div.on,#ufx .cpop>div:hover{background:#0078d7;color:#fff}#ufx .cpop span{flex:none;overflow:hidden;padding-right:4px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -301,7 +307,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 21:15</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 22:02</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -367,7 +373,7 @@ let NAMES={};
  IndirectPlugin.implementedFunctions={INDIRECT:{method:'indirect',parameters:[{argumentType:HF.FunctionArgumentType.STRING},{argumentType:HF.FunctionArgumentType.BOOLEAN,defaultValue:true}],isVolatile:true}};
  try{HF.registerFunctionPlugin(IndirectPlugin,{enGB:{INDIRECT:'INDIRECT'},ptPT2:{INDIRECT:'INDIRETO'}})}catch(e){console.warn(e)}
  LANG.functions.INDIRECT='INDIRETO'}
-const CFG={licenseKey:'gpl-v3',language:'ptPT2',decimalSeparator:',',thousandSeparator:' ',functionArgSeparator:';',dateFormats:['DD/MM/YYYY','DD/MM/YY','DD-MM-YYYY'],timeFormats:['hh:mm','hh:mm:ss'],localeLang:'pt-PT',maxRows:NR,maxColumns:NC,smartRounding:true,useArrayArithmetic:true};
+const CFG={licenseKey:'gpl-v3',language:'ptPT2',decimalSeparator:',',thousandSeparator:' ',functionArgSeparator:';',dateFormats:['DD/MM/YYYY','DD/MM/YY','DD-MM-YYYY'],timeFormats:['hh:mm','hh:mm:ss'],localeLang:'pt-PT',maxRows:NR,maxColumns:NC,smartRounding:true,useArrayArithmetic:true,undoLimit:0};
 const FNAMES=Object.values(LANG.functions).sort((a,b)=>a.localeCompare(b,'pt'));
 let hf;
 const num=s=>{if(typeof s==='number')return s;if(s==null)return NaN;let t=String(s).trim().replace(/[€\s\u00a0]/g,'');
@@ -1856,7 +1862,7 @@ class VbRuntime{
  async mset(o,name,a,v,named){const n=name.toLowerCase();
   if(o instanceof VRec){if(a.length){const arr=o.f.get(n);arr.set(a,v)}else o.f.set(n,v);return}
   if(o instanceof VModObj)return o.set(n,v);
-  if(o instanceof XO){const fn=o['s_'+n];if(!fn){if(o._dset)return o._dset(n,a,v,named);if(o.constructor.SINK)return;throw new VErr(438,`Não é possível alterar «${name}» em ${o._tn}`)}const r=fn.call(o,a,v,named||{});if(r instanceof Promise)await r;return}
+  if(o instanceof XO){const fn=o['s_'+n];if(!fn){if(o._dset)return o._dset(n,a,v,named);if(o.constructor.SINK)return;const g=o['g_'+n];if(g){let r=g.call(o,a,named||{});if(r instanceof Promise)r=await r;if(r instanceof XO){const d=r.constructor.DEF;if(d&&r['s_'+d])return this.mset(r,d,[],v,{})}}throw new VErr(438,`Não é possível alterar «${name}» em ${o._tn}`)}const r=fn.call(o,a,v,named||{});if(r instanceof Promise)await r;return}
   if(o===null||o===undefined)throw new VErr(91,'Variável de objeto ou de bloco With não definida');throw new VErr(424,'É necessário um objeto')}
  async bin(e,fr){const op=e.op;
   if(op==='is'){const a=await this.ev(e.a,fr),b=await this.ev(e.b,fr);return a===b||(a instanceof XO&&b instanceof XO&&a.same&&a.same(b))}
@@ -1889,6 +1895,8 @@ class VbRuntime{
    if(p.byref){const sl=await this.refOf(a.e,fr);if(sl){nf.locals.set(pn,sl);continue}}
    let v=await this.ev(a.e,fr);if(p.ty&&PRIM[p.ty]&&p.ty!=='variant')v=coerce(p.ty,v);nf.locals.set(pn,new Slot(PRIM[p.ty]?p.ty:null,v))}
   let rs=null;if(pr.kind==='function'||pr.kind==='get'){const iv=initVal(pr.ret,this);rs=new Slot(PRIM[pr.ret]?pr.ret:null,typeof iv==='function'?iv():iv);nf.locals.set(pr.name.toLowerCase(),rs)}
+  {/* Dim em qualquer ponto do procedimento vale para todo o procedimento (como no VBA) */if(!pr._dims){const L=[];const walk=o=>{if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}if(o.k==='dim'&&o.vars){for(const v of o.vars)if(!v.b)L.push(v)}for(const k in o){if(k==='e'||k==='c')continue;const x=o[k];if(x&&typeof x==='object')walk(x)}};walk(pr.body);pr._dims=L}
+   for(const v of pr._dims){const n=v.n.toLowerCase();if(!nf.locals.has(n)){const sl=await this.mkVar(v,nf);sl._hd=1;nf.locals.set(n,sl)}}}
   if(pre&&pre.letv!==undefined){/* Property Let/Set: último parâmetro */const lp=pr.params[pr.params.length-1];nf.locals.set(lp.n.toLowerCase(),new Slot(PRIM[lp.ty]?lp.ty:null,pre.letv))}
   if(this.depth>400)throw new VErr(28,'Sem espaço na pilha (demasiadas chamadas encadeadas)');this.depth=(this.depth||0)+1;
   try{await this.runBody(pr.body,nf)}catch(x){if(!(x instanceof Sig&&x.k==='exit'&&(x.v==='sub'||x.v==='function'||x.v==='property')))throw x}finally{this.depth--}
@@ -1924,7 +1932,7 @@ class VbRuntime{
  /* ---------- instruções ---------- */
  async exec(s,fr){switch(s.k){
   case 'label':return;
-  case 'dim':for(const v of s.vars)fr.locals.set(v.n.toLowerCase(),await this.mkVar(v,fr));return;
+  case 'dim':for(const v of s.vars){const n=v.n.toLowerCase();const o=fr.locals.get(n);if(o&&o._hd&&!v.b)continue;fr.locals.set(n,await this.mkVar(v,fr))}return;
   case 'const':for(const c of s.list)fr.locals.set(c.n.toLowerCase(),Object.assign(new Slot(null,await this.ev(c.e,fr)),{cst:1}));return;
   case 'let':return this.assign(s.tg,await this.ev(s.e,fr),fr,false);
   case 'set':return this.assign(s.tg,await this.ev(s.e,fr),fr,true);
@@ -2046,7 +2054,7 @@ const BI={
  debug:function(){return this.dbg||(this.dbg=new VDebug(this))},
 };
 class VDebug extends XO{static TN='Debug';constructor(rt){super();this.rt=rt}g_print(a){console.log('[VBA]',a.map(toStr).join(' '))}g_assert(a){if(!toBool(a[0]))throw new Sig('end')}}
-const VBCONST={vbcr:'\r',vblf:'\n',vbcrlf:'\r\n',vbnewline:'\r\n',vbtab:'\t',vbnullstring:'',vbnullchar:'\0',vbverticaltab:'\v',vbback:'\b',vbformfeed:'\f',
+const VBCONST={xlfiltercopy:2,xlfilterinplace:1,xlpastevaluesandnumberformats:12,xlpasteformulasandnumberformats:11,xlpasteallexceptborders:7,xlpastecolumnwidths:8,xlpastecomments:-4144,xlpastevalidation:6,xlpasteallusingsourcetheme:13,xlpasteallmergingconditionalformats:14,xland:1,xlor:2,xlfiltervalues:7,xltop10items:3,xlbottom10items:4,xlcopy:1,xlcut:2,vbcr:'\r',vblf:'\n',vbcrlf:'\r\n',vbnewline:'\r\n',vbtab:'\t',vbnullstring:'',vbnullchar:'\0',vbverticaltab:'\v',vbback:'\b',vbformfeed:'\f',
  vbok:1,vbcancel:2,vbabort:3,vbretry:4,vbignore:5,vbyes:6,vbno:7,vbokonly:0,vbokcancel:1,vbabortretryignore:2,vbyesnocancel:3,vbyesno:4,vbretrycancel:5,vbcritical:16,vbquestion:32,vbexclamation:48,vbinformation:64,vbdefaultbutton1:0,vbdefaultbutton2:256,vbdefaultbutton3:512,vbapplicationmodal:0,vbsystemmodal:4096,vbmsgboxsetforeground:65536,vbmsgboxright:524288,
  vbbinarycompare:0,vbtextcompare:1,vbdatabasecompare:2,vbblack:0,vbwhite:16777215,vbred:255,vbgreen:65280,vbblue:16711680,vbyellow:65535,vbmagenta:16711935,vbcyan:16776960,
  vbempty:0,vbnull:1,vbinteger:2,vblong:3,vbsingle:4,vbdouble:5,vbcurrency:6,vbdate:7,vbstring:8,vbobject:9,vberror:10,vbboolean:11,vbvariant:12,vbbyte:17,vbarray:8192,
@@ -2140,7 +2148,7 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  g_offset(a,nm){const dr=Math.round(tN(nm.rowoffset??(isM(a[0])?0:a[0]))),dc=Math.round(tN(nm.columnoffset??(isM(a[1])?0:a[1]??0)));const[r1,c1,r2,c2]=this.A;if(r1+dr<0||c1+dc<0)throw VBE_(1004,'Erro definido pela aplicação ou pelo objeto');return new XRange(this.sh,[[r1+dr,c1+dc,r2+dr,c2+dc]])}
  g_resize(a,nm){const[r1,c1,r2,c2]=this.A;const R=nm.rowsize??a[0],C=nm.columnsize??a[1];return new XRange(this.sh,[[r1,c1,r1+(isM(R)?r2-r1+1:Math.round(tN(R)))-1,c1+(isM(C)?c2-c1+1:Math.round(tN(C)))-1]])}
  g_end(a){const d=Math.round(tN(a[0]));let[r,c]=this.A;const sh=this.sh;const step={[-4162]:[-1,0],[-4121]:[1,0],[-4159]:[0,-1],[-4161]:[0,1]}[d];if(!step)throw VBE_(5,'Direção inválida');const[dr,dc]=step;
-  const ok=(r,c)=>r>=0&&c>=0&&r<NR&&c<NC;const filled=(r,c)=>cellHas(sh,r,c);
+  const ok=(r,c)=>r>=0&&c>=0&&r<NR&&c<NC;const filled=(r,c)=>cellHas(sh,r,c);if(r>=NR){if(dr<0)r=NR;else r=NR-1}if(c>=NC){if(dc<0)c=NC;else c=NC-1}if(r>=NR&&dr===0)r=NR-1;if(c>=NC&&dc===0)c=NC-1;
   if(filled(r,c)&&ok(r+dr,c+dc)&&filled(r+dr,c+dc)){while(ok(r+dr,c+dc)&&filled(r+dr,c+dc)){r+=dr;c+=dc}}else{r+=dr;c+=dc;while(ok(r,c)&&!filled(r,c)){r+=dr;c+=dc}if(!ok(r,c)){r-=dr;c-=dc}}
   r=Math.max(0,Math.min(NR-1,r));c=Math.max(0,Math.min(NC-1,c));return new XRange(sh,[[r,c,r,c]])}
  g_address(a,nm){const ra=tB(isM(nm.rowabsolute??a[0])?true:nm.rowabsolute??a[0]),ca=tB(isM(nm.columnabsolute??a[1])?true:nm.columnabsolute??a[1]);const ext=tB(isM(nm.external??a[3])?false:nm.external??a[3]);const s=this.areas.map(x=>addrOf(x,ra,ca)).join(',');return ext?`[${B.name||'Livro1'}]${this.sh.name}!${s}`:s}
@@ -2190,7 +2198,7 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  g_insert(a,nm){const sh=this.sh;const[r1,c1,r2,c2]=this.A;if(this.isRows())return xlStruct(sh,'r',r1,r2-r1+1,true);if(this.isCols())return xlStruct(sh,'c',c1,c2-c1+1,true);throw VBE_(1005,'Inserir células com deslocamento ainda não é suportado; insira linhas ou colunas inteiras')}
  async g_copy(a,nm){const dest=nm.destination??a[0];if(isM(dest)){XL.clip=this;return true}if(!(dest instanceof XRange))throw VBE_(424,'É necessário um intervalo de destino');copyRange(this,dest,'all');return true}
  g_cut(a,nm){const dest=nm.destination??a[0];if(isM(dest)){XL.clip=this;XL.cut=true;return true}copyRange(this,dest,'all');this.g_clear();return true}
- g_pastespecial(a,nm){if(!XL.clip)throw VBE_(1004,'Não há nada copiado');const t=tN(nm.paste??(isM(a[0])?-4104:a[0]));copyRange(XL.clip,this,t===-4163?'values':t===-4122?'formats':t===-4123?'formulas':'all');return true}
+ g_pastespecial(a,nm){if(!XL.clip)throw VBE_(1004,'Não há nada copiado');const t=tN(nm.paste??(isM(a[0])?-4104:a[0]));copyRange(XL.clip,this,t===-4163?'values':t===12?'valnum':t===-4122?'formats':t===-4123||t===11?'formulas':t===8?'none':'all');return true}
  g_select(){selectRange(this);return true}g_activate(){selectRange(this,true);return true}
  g_calculate(){}g_name(){const hit=(B.names||[]).find(n=>{try{const r=parseAddr(n.ref,this.sh);return r.sh===this.sh&&JSON.stringify(r.areas)===JSON.stringify(this.areas)}catch(e){return false}});if(!hit)throw VBE_(1004,'O intervalo não tem nome');return new XName(hit)}
  s_name(a,v){namesAdd(tS(v),'='+qSheet(this.sh.name)+'!'+this.areas.map(x=>addrOf(x)).join(','))}
@@ -2201,7 +2209,23 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  g_currentregion(){const sh=this.sh;let[r1,c1,r2,c2]=this.A;let ch=true;const has=(r,c)=>r>=0&&c>=0&&cellHas(sh,r,c);
   while(ch){ch=false;for(let c=c1-1;c<=c2+1;c++){if(has(r1-1,c)){r1--;ch=true;break}if(has(r2+1,c)){r2++;ch=true;break}}for(let r=r1-1;r<=r2+1;r++){if(has(r,c1-1)){c1--;ch=true;break}if(has(r,c2+1)){c2++;ch=true;break}}}return new XRange(sh,[[Math.max(0,r1),Math.max(0,c1),r2,c2]])}
  g_specialcells(a){const t=tN(a[0]);if(t===11){const u=usedArea(this.sh);return new XRange(this.sh,[[u[2],u[3],u[2],u[3]]])}const L=[];this.eachUsed((r,c)=>{const cl=this.sh.cells[key(r,c)];if(!cl)return;const f=String(cl.v)[0]==='=';if(t===-4123&&f||t===2&&!f&&cl.v!==''||t===4&&cl.v==='')L.push([r,c,r,c])});if(!L.length)throw VBE_(1004,'Não foram encontradas células');return new XRange(this.sh,L)}
- g_sort(){throw VBE_(1005,'Range.Sort ainda não é suportado na Célula')}g_autofilter(){throw VBE_(1005,'AutoFilter ainda não é suportado na Célula')}
+ g_sort(){throw VBE_(1005,'Range.Sort ainda não é suportado na Célula')}g_autofilter(a,nm){const sh=this.sh;let[r1,c1,r2,c2]=this.A;const u=usedArea(sh);r2=Math.min(r2,u[2]);c2=Math.min(c2,u[3]);
+  const fld=nm.field??a[0];if(isM(fld)||fld==null){if(sh.afHid)afClear(sh);else sh.af=[r1,c1,r2,c2];xlDirty(true);return true}
+  const col=c1+tN(fld)-1;const cr=nm.criteria1??a[1];sh.af=[r1,c1,r2,c2];sh.afHid=sh.afHid||{};const rg=new XRange(sh,[[0,0,0,0]]);
+  for(let r=r1+1;r<=r2;r++){if(isM(cr)||cr==null)continue;if(!critMatch(cellVal(sh,r,col),cr)){if(!sh.afHid[r]){sh.afHid[r]=1;rg.areas=[[r,0,r,0]];rg.s_hidden([],true)}}}return true}
+ g_filldown(){const sh=this.sh;const[r1,c1,r2,c2]=this.A;const u=usedArea(sh);const R2=Math.min(r2,NR-1),C2=Math.min(c2,Math.max(c1,u[3]));const i=sIdx(sh);
+  this.batch(()=>{for(let c=c1;c<=C2;c++){const src=sh.cells[key(r1,c)];for(let r=r1+1;r<=R2;r++){const k=key(r,c);if(!src){if(sh.cells[k]){delete sh.cells[k];hset(r,c,null,i)}continue}const n={...JSON.parse(JSON.stringify(src))};delete n._s;delete n._f;if(String(n.v)[0]==='=')n.v=shiftF(n.v,r-r1,0);sh.cells[k]=n;hset(r,c,n,i)}}});xlDirty();return true}
+ g_fillright(){const sh=this.sh;const[r1,c1,r2,c2]=this.A;const u=usedArea(sh);const R2=Math.min(r2,Math.max(r1,u[2])),C2=Math.min(c2,NC-1);const i=sIdx(sh);
+  this.batch(()=>{for(let r=r1;r<=R2;r++){const src=sh.cells[key(r,c1)];for(let c=c1+1;c<=C2;c++){const k=key(r,c);if(!src){if(sh.cells[k]){delete sh.cells[k];hset(r,c,null,i)}continue}const n={...JSON.parse(JSON.stringify(src))};delete n._s;delete n._f;if(String(n.v)[0]==='=')n.v=shiftF(n.v,0,c-c1);sh.cells[k]=n;hset(r,c,n,i)}}});xlDirty();return true}
+ g_advancedfilter(a,nm){const act=tN(nm.action??a[0]);const crit=nm.criteriarange??a[1];const dest=nm.copytorange??a[2];const uniq=tB(nm.unique??(isM(a[3])?false:a[3]));
+  const sh=this.sh;let[r1,c1,r2,c2]=this.A;const u=usedArea(sh);r2=Math.min(r2,u[2]);c2=Math.min(c2,u[3]);
+  const hdr={};for(let c=c1;c<=c2;c++)hdr[tS(cellVal(sh,r1,c)).trim().toLowerCase()]=c;
+  const ors=[];if(crit instanceof XRange){const[q1,k1,q2,k2]=crit.A;const cs=crit.sh;for(let r=q1+1;r<=q2;r++){const and=[];for(let c=k1;c<=k2;c++){const v=cellVal(cs,r,c);if(v===VE||v==='')continue;const h=tS(cellVal(cs,q1,c)).trim().toLowerCase();if(!(h in hdr))throw VBE_(1004,'O cabeçalho do critério não existe na lista');and.push([hdr[h],v])}ors.push(and)}}
+  const ok=r=>!ors.length||ors.some(and=>and.every(([c,v])=>critMatch(cellVal(sh,r,c),typeof v==='string'&&!/^[<>=]/.test(v)&&!/[*?]/.test(v)?v+'*':v)));
+  const rows=[];const seen=new Set();for(let r=r1+1;r<=r2;r++){if(!ok(r))continue;if(uniq){const s=[];for(let c=c1;c<=c2;c++)s.push(tS(cellVal(sh,r,c)));const k=s.join('\u0001');if(seen.has(k))continue;seen.add(k)}rows.push(r)}
+  if(act===2){if(!(dest instanceof XRange))throw VBE_(1004,'Indique CopyToRange');const D=dest.sh;const[dr,dc]=dest.A;const all=[r1,...rows];
+   dest.batch(()=>all.forEach((r,n)=>{for(let c=c1;c<=c2;c++)writeCell(D,dr+n,dc+c-c1,cellVal(sh,r,c))}));xlDirty();return true}
+  sh.afHid=sh.afHid||{};const keep=new Set(rows);const rg=new XRange(sh,[[0,0,0,0]]);for(let r=r1+1;r<=r2;r++)if(!keep.has(r)){sh.afHid[r]=1;rg.areas=[[r,0,r,0]];rg.s_hidden([],true)}sh.af=[r1,c1,r2,c2];return true}
  g_printout(a,nm){const ps={...psOf(this.sh),area:this.areas.map(x=>addrOf(x)).join(',')};const job=printPages(this.sh,ps);const n=Math.max(1,Math.round(tN(nm.copies??(isM(a[2])?1:a[2]))));for(let k=0;k<n;k++)(XL.prints=XL.prints||[]).push(job);return true}g_printpreview(a,nm){return this.g_printout([],{})}
  g_comment(){return null}g_hyperlinks(){return new XList([],'Hyperlinks')}g_characters(){return new XSink('Characters')}g_phonetic(){return new XSink('Phonetic')}
  g_dependents(){throw VBE_(1004,'Não foram encontradas células')}g_precedents(){throw VBE_(1004,'Não foram encontradas células')}
@@ -2209,10 +2233,17 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
 }
 function bset(sh,r,c,p,v){if(r<0||c<0||r>=NR||c>=NC)return;const cl=getCl(sh,r,c);if(v)cl[p]=v;else delete cl[p]}
 function usedArea(sh){let r1=Infinity,c1=Infinity,r2=-1,c2=-1;for(const k in sh.cells){const cl=sh.cells[k];if(!cl||(cl.v===''||cl.v==null)&&Object.keys(cl).length<2)continue;const[r,c]=pk(k);r1=Math.min(r1,r);c1=Math.min(c1,c);r2=Math.max(r2,r);c2=Math.max(c2,c)}if(r2<0)return[0,0,0,0];return[r1,c1,r2,c2]}
-function copyRange(src,dst,what){const[sr1,sc1,sr2,sc2]=src.A;const[dr,dc]=dst.A;const S0=src.sh,D=dst.sh,i=sIdx(D);const buf=[];
- for(let r=sr1;r<=sr2;r++)for(let c=sc1;c<=sc2;c++){const cl=S0.cells[key(r,c)];buf.push([r-sr1,c-sc1,cl?JSON.parse(JSON.stringify(cl)):null,cellVal(S0,r,c)])}
+function afClear(sh){if(sh.afHid){const rg=new XRange(sh,[[0,0,0,0]]);for(const r in sh.afHid){rg.areas=[[+r,0,+r,0]];rg.s_hidden([],false)}}delete sh.afHid;delete sh.af}
+function critMatch(v,cr){let s=tS(cr);let op='=';const m=/^(<>|>=|<=|=|<|>)(.*)$/.exec(s);if(m&&typeof cr==='string'){op=m[1];s=m[2]}
+ const vs=v===VE?'':tS(v);const vn=typeof v==='number'?v:NaN;const sn=s.trim()!==''&&!isNaN(+s.replace(',','.'))?+s.replace(',','.'):NaN;
+ if(op==='='||op==='<>'){let eq;if(/[*?]/.test(s)){const re=new RegExp('^'+s.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/~\*/g,'\u0001').replace(/\*/g,'.*').replace(/\?/g,'.').replace(/\u0001/g,'\\*')+'$','i');eq=re.test(vs)}else if(!isNaN(sn)&&!isNaN(vn))eq=vn===sn;else eq=vs.toLowerCase()===s.toLowerCase();return op==='='?eq:!eq}
+ if(!isNaN(sn)&&!isNaN(vn))return op==='>'?vn>sn:op==='<'?vn<sn:op==='>='?vn>=sn:vn<=sn;const a=vs.toLowerCase(),b=s.toLowerCase();return op==='>'?a>b:op==='<'?a<b:op==='>='?a>=b:a<=b}
+function copyRange(src,dst,what){let[sr1,sc1,sr2,sc2]=src.A;const[dr,dc]=dst.A;const S0=src.sh,D=dst.sh,i=sIdx(D);const buf=[];
+ {const u=usedArea(S0);sr2=Math.min(sr2,Math.max(sr1,u[2]));sc2=Math.min(sc2,Math.max(sc1,u[3]))}
+ const flt=S0.afHid||null;let ro=0;
+ for(let r=sr1;r<=sr2;r++){if(flt&&flt[r]){ro++;continue}for(let c=sc1;c<=sc2;c++){const cl=S0.cells[key(r,c)];buf.push([r-sr1-ro,c-sc1,cl?JSON.parse(JSON.stringify(cl)):null,cellVal(S0,r,c)])}}
  dst.batch(()=>{for(const[rr,cc,cl,val]of buf){const r=dr+rr,c=dc+cc;if(r>=NR||c>=NC)continue;const k=key(r,c);
-  if(what==='values'){writeCell(D,r,c,val);continue}
+  if(what==='none')continue;if(what==='values'){writeCell(D,r,c,val);continue}if(what==='valnum'){const n=cl?{...JSON.parse(JSON.stringify(cl)),v:''}:null;if(n){delete n._s;delete n._f;D.cells[k]=n}else delete D.cells[k];writeCell(D,r,c,val);continue}
   if(what==='formats'){const cur=D.cells[k];const v=cur?cur.v:'';const n=cl?{...cl,v}:{v};delete n._s;delete n._f;if(n.v===''&&Object.keys(n).length===1)delete D.cells[k];else D.cells[k]=n;continue}
   if(!cl){if(D.cells[k]){delete D.cells[k];hset(r,c,null,i)}continue}const n={...cl};delete n._s;delete n._f;if(String(n.v)[0]==='=')n.v=shiftF(n.v,dr-sr1,dc-sc1);D.cells[k]=n;hset(r,c,n,i)}});xlDirty()}
 function selectRange(rg,act){const i=sIdx(rg.sh);if(i!==si){XL.act=i;si=i}const[r1,c1,r2,c2]=rg.A;if(act){const[r,c]=[r1,c1];sel={r1:sel.r1,c1:sel.c1,r2:sel.r2,c2:sel.c2,r,c};if(!(r>=Math.min(sel.r1,sel.r2)&&r<=Math.max(sel.r1,sel.r2)&&c>=Math.min(sel.c1,sel.c2)&&c<=Math.max(sel.c1,sel.c2)))sel={r1:r,c1:c,r2:r,c2:c,r,c}}else sel={r1,c1,r2:Math.min(r2,NR-1),c2:Math.min(c2,NC-1),r:r1,c:c1};XL.sel=true;xlDirty()}
@@ -2295,7 +2326,7 @@ class XSheet extends XOb{static TN='Worksheet';constructor(sh){super();this.sh=s
  g_next(){const i=sIdx(this.sh);return B.sheets[i+1]?xSheet(B.sheets[i+1]):null}g_previous(){const i=sIdx(this.sh);return i>0?xSheet(B.sheets[i-1]):null}
  g_type(){return-4167}g_names(){return XWB.g_names()}g_hyperlinks(){return new XList([],'Hyperlinks')}g_comments(){return new XList([],'Comments')}g_listobjects(){return new XList([],'ListObjects')}g_chartobjects(){return new XList([],'ChartObjects')}g_oleobjects(){return new XList([],'OLEObjects')}
  g_paste(){throw VBE_(1005,'Worksheet.Paste não é suportado; use Range.Copy Destination:=')}g_evaluate(a){return evalXL(tS(a[0]),this.sh)}
- g_autofiltermode(){return false}s_autofiltermode(){}g_showalldata(){}}
+ g_autofiltermode(){return!!this.sh.af}s_autofiltermode(a,v){if(!tB(v)){afClear(this.sh);xlDirty(true)}}g_showalldata(){if(this.sh.afHid){const af=this.sh.af;afClear(this.sh);this.sh.af=af;xlDirty(true)}}g_filtermode(){return!!this.sh.afHid}}
 class XTab extends XOb{static TN='Tab';constructor(sh){super();this.sh=sh}g_color(){return this.sh.tc?hex2bgr(this.sh.tc):-4142}s_color(a,v){const n=tN(v);if(n===-4142||n===0&&false)delete this.sh.tc;else this.sh.tc=bgr2hex(n);XL.tabs=true}g_colorindex(){return-4142}s_colorindex(a,v){const h=CIDX[tN(v)];if(h)this.sh.tc=h;else delete this.sh.tc;XL.tabs=true}g_themecolor(){return 0}s_themecolor(){}g_tintandshade(){return 0}s_tintandshade(){}}
 const S0=()=>B.sheets[si];
 function rebuildNow(){rebuild();XL.rebuild=false}
@@ -2511,7 +2542,7 @@ function buildDesigned(f,list,ox,oy,mp,page){for(const c of list){let k=CLSK[c.c
   if(c.back!=null)p.back=c.back|0;if(c.fore!=null)p.fore=c.fore|0;if(c.font&&c.font.name)p.font={name:c.font.name,size:c.font.size||8,bold:!!c.font.b,italic:!!c.font.i,u:!!c.font.u};if(c.font&&c.font.al)p.align=c.font.al===3?2:c.font.al===2?3:1;
   if(c.caption!=null)p.caption=c.caption;else if(['lbl','btn','chk','opt','tgl','frm'].includes(k))p.caption='';
   if(k==='txt'||k==='cmb')p.text=c.value||'';if(k==='chk'||k==='opt'||k==='tgl')p.value=c.value==='1'||c.value==='-1';if(k==='lst'){p.text=c.value||''}if(k==='scr'||k==='spn'){p.min=c.min;p.max=c.max;p.value=c.pos;p.small=c.small}
-  if(c.pw)p.pw=String.fromCharCode(c.pw);if(c.maxlen)p.maxlen=c.maxlen;if(c.group)p.group=c.group;if(c.cols)p.cols=c.cols;if(c.bound)p.bound=Math.max(0,c.bound-1);if(k==='cmb'&&c.lstyle===0&&c.ds===7)p.style=2;if(c.pic)p.pic=c.pic;if(c.psm!=null)p.psm=c.psm;if(c.border)p.border=c.border;
+  if(c.pw)p.pw=String.fromCharCode(c.pw);if(c.maxlen)p.maxlen=c.maxlen;if(c.group)p.group=c.group;if(c.cols)p.cols=c.cols;if(k==='lst'&&c.multi)p.msel=c.multi;if(c.bound)p.bound=Math.max(0,c.bound-1);if(k==='cmb'&&c.lstyle===0&&c.ds===7)p.style=2;if(c.pic)p.pic=c.pic;if(c.psm!=null)p.psm=c.psm;if(c.border)p.border=c.border;
   if(mp){p.mp=mp;p.page=page}f.ctls.push(x);if(c.rowsrc)try{x.s_rowsource([],c.rowsrc)}catch(e){}
   if(k==='frm'&&c.kids)buildDesigned(f,c.kids,p.left,p.top+6,mp,page);
   if(k==='mp'){p.pages=(c.pages||[]).map(pg=>({name:pg.name,caption:pg.caption||pg.name}));p.value=0;(c.pages||[]).forEach((pg,i)=>buildDesigned(f,pg.kids||[],p.left+2,p.top+20,x,i))}}}
@@ -2522,7 +2553,7 @@ let FORMDEF=new Map();
 class XForm extends XOb{static TN='UserForm';
  constructor(M,rt){super();this.M=M;this.rt=rt;this.ctls=[];this.p={caption:M.name,width:240,height:180,back:-2147483633,fore:-2147483630,visible:false,font:{name:'Tahoma',size:8,bold:false,italic:false}};this.vf=null;this.waiters=[];this.loaded=true}
  get _tn(){return this.M.name}
- async _init(){const fd=VBAP&&VBAP.frames&&VBAP.frames[this.M.name.toLowerCase()];if(fd){if(fd.caption!=null)this.p.caption=fd.caption;if(fd.cw)this.p.width=fd.cw/20+4;if(fd.ch)this.p.height=fd.ch/20+26;const ds=fd.design;if(ds){if(ds.back!=null)this.p.back=ds.back|0;if(ds.fore!=null)this.p.fore=ds.fore|0;if(ds.font&&ds.font.name)this.p.font={name:ds.font.name,size:ds.font.size||8,bold:!!ds.font.b,italic:!!ds.font.i};if(ds.pic)this.p.pic=ds.pic;buildDesigned(this,ds.ctls,0,0,null)}}
+ async _init(){const fd=VBAP&&VBAP.frames&&VBAP.frames[this.M.name.toLowerCase()];if(fd){if(fd.caption!=null)this.p.caption=fd.caption;if(fd.cw)this.p.width=fd.cw/20+4;if(fd.ch)this.p.height=fd.ch/20+26;const ds=fd.design;if(ds){if(ds.caption!=null)this.p.caption=ds.caption;if(ds.back!=null)this.p.back=ds.back|0;if(ds.fore!=null)this.p.fore=ds.fore|0;if(ds.font&&ds.font.name)this.p.font={name:ds.font.name,size:ds.font.size||8,bold:!!ds.font.b,italic:!!ds.font.i};if(ds.pic)this.p.pic=ds.pic;buildDesigned(this,ds.ctls,0,0,null)}}
   this._st=await this.rt.instState(this.M,this);await this.ev('UserForm_Initialize')}
  _lookup(n){const c=this.ctls.find(c=>c.p.name.toLowerCase()===n);return c||undefined}
  async ev(name,slots){try{return await this.rt.callEvent(this.M,name,slots,this)}catch(e){throw e}}
@@ -2573,7 +2604,7 @@ class XCtl extends XOb{static TN='Control';static DEF='value';
   back:k==='txt'||k==='cmb'||k==='lst'?-2147483643:-2147483633,fore:-2147483630,backstyle:1,align:1,wrap:k==='lbl',pw:'',font:{name:'Tahoma',size:8,bold:false,italic:false},list:[],idx:-1,multi:false,maxlen:0,style:0,tag:'',group:'',default:false,cancel:false,tip:''}}
  get _tn(){return{btn:'CommandButton',lbl:'Label',txt:'TextBox',chk:'CheckBox',opt:'OptionButton',cmb:'ComboBox',lst:'ListBox',frm:'Frame',img:'Image',tgl:'ToggleButton',spn:'SpinButton',scr:'ScrollBar'}[this.k]}
  same(o){return o===this}
- upd(){if(this.el)this.render(this.el.parentNode)}
+ upd(){if(!this.el)return;if(this.k==='lst'||this.k==='cmb'){if(this._uq)return;this._uq=1;const go=()=>{if(!this._uq)return;this._uq=0;if(this.el&&this.el.parentNode)this.render(this.el.parentNode)};requestAnimationFrame(go);setTimeout(go,120);return}this.render(this.el.parentNode)}
  setp(k,v){this.p[k]=v;this.upd()}
  g_name(){return this.p.name}s_name(a,v){this.p.name=tS(v)}
  g_left(){return this.p.left}s_left(a,v){this.setp('left',tN(v))}g_top(){return this.p.top}s_top(a,v){this.setp('top',tN(v))}g_width(){return this.p.width}s_width(a,v){this.setp('width',tN(v))}g_height(){return this.p.height}s_height(a,v){this.setp('height',tN(v))}
@@ -2597,22 +2628,28 @@ class XCtl extends XOb{static TN='Control';static DEF='value';
  g_list(a){if(a.length){const r=Math.round(tN(a[0])),c=a.length>1?Math.round(tN(a[1])):0;const row=this.p.list[r];if(!row)throw VBE_(381,'Não foi possível obter a propriedade List. Índice de matriz de propriedade inválido');return row[c]??VBX.VNULL}
   const R=this.p.list.length,C=Math.max(1,...this.p.list.map(r=>r.length));const arr=new VA([[0,R-1],[0,C-1]],null);for(let r=0;r<R;r++)for(let c=0;c<C;c++)arr.d[r*C+c]=this.p.list[r][c]??VBX.VNULL;return arr}
  s_list(a,v){if(a.length){const r=Math.round(tN(a[0])),c=a.length>1?Math.round(tN(a[1])):0;(this.p.list[r]=this.p.list[r]||[])[c]=v;this.upd();return}if(v instanceof VA){if(v.b.length===1)this.p.list=v.d.map(x=>[x]);else{const R=v.b[0][1]-v.b[0][0]+1,C=v.b[1][1]-v.b[1][0]+1;this.p.list=[];for(let r=0;r<R;r++)this.p.list.push(v.d.slice(r*C,r*C+C))}}this.p.idx=-1;this.upd()}
- g_rowsource(){return this.p.rowsource||''}s_rowsource(a,v){this.p.rowsource=tS(v);if(!this.p.rowsource)return;try{const p=parseAddr(this.p.rowsource,S0());const[r1,c1,r2,c2]=p.areas[0];this.p.list=[];for(let r=r1;r<=r2;r++){const row=[];for(let c=c1;c<=c2;c++)row.push(cellVal(p.sh,r,c));this.p.list.push(row)}}catch(e){}this.upd()}
- g_columncount(){return this.p.cols||1}s_columncount(a,v){this.p.cols=tN(v);this.upd()}g_boundcolumn(){return(this.p.bound||0)+1}s_boundcolumn(a,v){this.p.bound=Math.max(0,tN(v)-1)}g_columnwidths(){return''}s_columnwidths(){}g_columnheads(){return false}s_columnheads(){}g_matchentry(){return 1}s_matchentry(){}g_multiselect(){return 0}s_multiselect(){}g_selected(a){return Math.round(tN(a[0]))===this.p.idx}s_selected(a,v){if(tB(v))this.p.idx=Math.round(tN(a[0]));this.upd()}g_topindex(){return 0}s_topindex(){}g_dropdown(){}g_controlsource(){return''}s_controlsource(){}
+ g_rowsource(){return this.p.rowsource||''}s_rowsource(a,v){this.p.rowsource=tS(v);this.p.heads=null;if(!this.p.rowsource){this.p.list=[];this.p.idx=-1;this.p.sel=null;this.upd();return}try{const p=parseAddr(this.p.rowsource,S0());const[r1,c1,r2,c2]=p.areas[0];const i=sIdx(p.sh);const tx=(r,c)=>{const v=cellVal(p.sh,r,c);return v===VE?'':String(disp(r,c,i))};this.p.list=[];for(let r=r1;r<=Math.min(r2,NR-1);r++){const row=[];for(let c=c1;c<=c2;c++)row.push(tx(r,c));this.p.list.push(row)}if(r1>0){this.p.heads=[];for(let c=c1;c<=c2;c++)this.p.heads.push(tx(r1-1,c))}}catch(e){}this.p.idx=-1;this.p.sel=null;this.upd()}
+ g_columncount(){return this.p.cols||1}s_columncount(a,v){this.p.cols=tN(v);this.upd()}g_boundcolumn(){return(this.p.bound||0)+1}s_boundcolumn(a,v){this.p.bound=Math.max(0,tN(v)-1)}g_columnwidths(){return this.p.cw||''}s_columnwidths(a,v){this.p.cw=tS(v);this.upd()}g_columnheads(){return!!this.p.chead}s_columnheads(a,v){this.p.chead=tB(v);this.upd()}g_matchentry(){return 1}s_matchentry(){}g_multiselect(){return this.p.msel||0}s_multiselect(a,v){this.p.msel=tN(v);this.upd()}
+ g_selected(a){const i=Math.round(tN(a[0]));if(i<0||i>=this.p.list.length)throw VBE_(381,'Índice de matriz de propriedades inválido');return this.p.msel?!!(this.p.sel&&this.p.sel[i]):i===this.p.idx}
+ s_selected(a,v){const i=Math.round(tN(a[0]));if(i<0||i>=this.p.list.length)throw VBE_(381,'Índice de matriz de propriedades inválido');if(this.p.msel){this.p.sel=this.p.sel||{};if(tB(v))this.p.sel[i]=1;else delete this.p.sel[i];this.p.idx=i}else if(tB(v))this.p.idx=i;else if(this.p.idx===i)this.p.idx=-1;this.upd()}
+ colW(){const n=this.p.cols||1;const ws=String(this.p.cw||'').split(';').map(s=>s.trim());const out=[];for(let j=0;j<n;j++){const s=ws[j];if(s==null||s===''){out.push(null);continue}const m=/^([\d.,]+)\s*(cm|mm|in|pt)?$/i.exec(s);if(!m){out.push(null);continue}let x=parseFloat(m[1].replace(',','.'));const u=(m[2]||'pt').toLowerCase();x*=u==='cm'?72/2.54:u==='mm'?72/25.4:u==='in'?72:1;out.push(x)}return out}
+ lstHtml(){const p=this.p;const n=p.cols||1;const W=this.colW();const set=W.filter(x=>x!=null).reduce((a,b)=>a+b,0);const free=W.filter(x=>x==null).length;const rest=free?Math.max(72,((p.width||100)-set-4)/free):0;
+  const cw=W.map(x=>x==null?rest:x);const row=(r,cls,j)=>`<div class="${cls}"${j!=null?` data-i="${j}"`:''}>`+cw.map((w,k)=>w<=0?'':`<span style="width:${w*4/3}px">${esc(tS(r?.[k]??''))}</span>`).join('')+'</div>';
+  let h='';if(p.chead)h+=row(p.heads||[],'lh');h+='<div class="lb">'+p.list.map((r,j)=>row(r,'lr'+((p.msel?p.sel&&p.sel[j]:j===p.idx)?' on':''),j)).join('')+'</div>';return h}g_topindex(){return 0}s_topindex(){}g_dropdown(){}g_controlsource(){return''}s_controlsource(){}
  g_min(){return this.p.min??0}s_min(a,v){this.p.min=tN(v)}g_max(){return this.p.max??100}s_max(a,v){this.p.max=tN(v)}g_smallchange(){return 1}s_smallchange(){}
  g_controls(){return new XControls(this.f)}
  focusable(){return this.p.visible&&this.p.enabled&&['btn','txt','chk','opt','cmb','lst','tgl'].includes(this.k)}
  focus(){const e=this.el&&this.el.querySelector('input,textarea,select,button');if(e)e.focus();else if(this.el)this.el.focus()}
  async click(){if(!this.p.enabled)return;await this.f.fire(this,'Click')}
- render(body){const p=this.p;let el=this.el;if(!el){el=document.createElement('div');el.className='ufc';this.el=el;this.build();this.wire()}if(el.parentNode!==body)body.appendChild(el);
+ render(body){const p=this.p;let el=this.el;if(!el){el=document.createElement('div');el.className='ufc';el.dataset.n=this.p.name||'';this.el=el;this.build();this.wire()}if(el.parentNode!==body)body.appendChild(el);
   Object.assign(el.style,{left:p.left*PT+'px',top:p.top*PT+'px',width:p.width*PT+'px',height:p.height*PT+'px',display:p.visible&&(!p.mp||(+p.mp.p.value||0)===p.page)?'':'none',font:`${p.font.italic?'italic ':''}${p.font.bold?'700 ':''}${p.font.size*PT}px '${p.font.name}',Tahoma,Arial,sans-serif`,color:vbColor(p.fore)});el.title=p.tip||'';
   const bg=p.backstyle===0?'transparent':vbColor(p.back);const al=['left','left','center','right'][p.align]||'left';
   if(this.k==='lbl'){el.style.background=bg;el.style.textAlign=al;el.style.whiteSpace=p.wrap?'pre-wrap':'pre';el.textContent=p.caption}
   else if(this.k==='btn'||this.k==='tgl'){const b=el.firstChild;b.textContent=p.caption;b.disabled=!p.enabled;b.style.background=p.back===-2147483633?'':vbColor(p.back);b.style.color=vbColor(p.fore);b.style.font='inherit';b.classList.toggle('def',!!p.default);if(this.k==='tgl')b.classList.toggle('on',!!p.value);b.tabIndex=p.tab}
   else if(this.k==='txt'){let i=el.firstChild;const want=p.multi?'TEXTAREA':'INPUT';if(i.tagName!==want){el.innerHTML='';this.build();this.wire();i=el.firstChild}if(i.value!==p.text)i.value=p.text;if(!p.multi)i.type=p.pw?'password':'text';i.disabled=!p.enabled;i.readOnly=p.locked;i.style.background=bg;i.style.color=vbColor(p.fore);i.style.textAlign=al;i.style.font='inherit';if(p.maxlen)i.maxLength=p.maxlen;else i.removeAttribute('maxlength');i.tabIndex=p.tab}
   else if(this.k==='chk'||this.k==='opt'){const i=el.querySelector('input');i.checked=!!p.value;i.disabled=!p.enabled;el.querySelector('span').textContent=p.caption;el.style.background=bg;i.tabIndex=p.tab}
-  else if(this.k==='cmb'){const i=el.querySelector('input'),dl=el.querySelector('datalist');dl.innerHTML=p.list.map(r=>`<option value="${esc(tS(r[0]??''))}">`).join('');const t=p.idx>=0?tS(p.list[p.idx][0]??''):p.text;if(document.activeElement!==i)i.value=t;i.disabled=!p.enabled;i.readOnly=p.style===2;i.style.background=bg;i.tabIndex=p.tab}
-  else if(this.k==='lst'){const s=el.firstChild;s.innerHTML=p.list.map((r,j)=>`<option value="${j}"${j===p.idx?' selected':''}>${esc((r.slice(0,p.cols||1)).map(x=>tS(x??'')).join('   '))}</option>`).join('');s.disabled=!p.enabled;s.style.background=bg;s.tabIndex=p.tab}
+  else if(this.k==='cmb'){const i=el.querySelector('input');el.querySelector('.cdd').disabled=!p.enabled;const t=p.idx>=0?tS(p.list[p.idx][0]??''):p.text;if(document.activeElement!==i)i.value=t;i.disabled=!p.enabled;i.readOnly=p.style===2;i.style.background=bg;i.tabIndex=p.tab}
+  else if(this.k==='lst'){const s=el.firstChild;const sc=s.querySelector('.lb')?.scrollTop||0;s.innerHTML=this.lstHtml();const lb=s.querySelector('.lb');if(lb)lb.scrollTop=sc;s.classList.toggle('dis',!p.enabled);s.style.background=bg;s.tabIndex=p.tab}
   else if(this.k==='img'){const im=el.querySelector('img');if(p.pic){im.src=p.pic;im.style.display=''}else im.style.display='none';im.style.objectFit=p.psm===1?'fill':p.psm===3?'contain':'none';el.style.background=p.backstyle===0?'transparent':vbColor(p.back);el.style.border=p.border?'1px solid #000':''}
   else if(this.k==='spn'){el.querySelectorAll('button').forEach(b=>b.disabled=!p.enabled)}
   else if(this.k==='scr'){const i=el.firstChild;i.min=p.min??0;i.max=p.max??100;i.value=p.value===''?(p.min??0):p.value;i.disabled=!p.enabled;if(p.height>p.width){i.style.writingMode='vertical-lr';i.style.direction='rtl'}}
@@ -2623,8 +2660,8 @@ class XCtl extends XOb{static TN='Control';static DEF='value';
   if(k==='btn'||k==='tgl')el.innerHTML='<button type="button"></button>';
   else if(k==='txt')el.innerHTML=this.p.multi?'<textarea></textarea>':'<input type="text" autocomplete="off">';
   else if(k==='chk'||k==='opt')el.innerHTML=`<label><input type="${k==='chk'?'checkbox':'radio'}"><span></span></label>`;
-  else if(k==='cmb'){const id='dl'+Math.random().toString(36).slice(2);el.innerHTML=`<input type="text" list="${id}" autocomplete="off"><datalist id="${id}"></datalist>`}
-  else if(k==='lst')el.innerHTML='<select size="4"></select>';
+  else if(k==='cmb'){el.innerHTML='<div class="cmb"><input type="text" autocomplete="off"><button class="cdd" tabindex="-1">▾</button></div>'}
+  else if(k==='lst')el.innerHTML='<div class="lst"></div>';
   else if(k==='frm')el.innerHTML='<fieldset><legend></legend></fieldset>'}
  wire(){const el=this.el,k=this.k;
   if(k==='btn')el.firstChild.onclick=()=>this.click();
@@ -2634,8 +2671,20 @@ class XCtl extends XOb{static TN='Control';static DEF='value';
     const kc=new VBX.Slot('integer',e.keyCode),sh=new VBX.Slot('integer',(e.shiftKey?1:0)|(e.ctrlKey?2:0)|(e.altKey?4:0));await this.f.fire(this,'KeyDown',[kc,sh])};
    i.onblur=async()=>{await this.f.fire(this,'AfterUpdate');await this.f.fire(this,'Exit',[new VBX.Slot('boolean',false)])}}
   if(k==='chk'||k==='opt'){const i=el.querySelector('input');i.onchange=async()=>{await this.s_value([],i.checked)}}
-  if(k==='cmb'){const i=el.querySelector('input');i.oninput=async()=>{this.p.text=i.value;this.p.idx=this.p.list.findIndex(r=>tS(r[0]??'')===i.value);await this.f.fire(this,'Change');if(this.p.idx>=0)await this.f.fire(this,'Click')}}
-  if(k==='lst'){const s=el.firstChild;s.onchange=async()=>{this.p.idx=+s.value;await this.f.fire(this,'Change');await this.f.fire(this,'Click')};s.ondblclick=async()=>{await this.f.fire(this,'DblClick',[new VBX.Slot('boolean',false)])}}
+  if(k==='cmb'){const i=el.querySelector('input');const bt=el.querySelector('.cdd');
+   const close=()=>{document.querySelectorAll('#ufx .cpop').forEach(x=>x.remove())};
+   const pick=async j=>{close();if(j===this.p.idx&&i.value===tS(this.p.list[j]?.[0]??''))return;this.p.idx=j;this.p.text=tS(this.p.list[j]?.[0]??'');i.value=this.p.text;await this.f.fire(this,'Change');await this.f.fire(this,'Click')};
+   const open=()=>{const had=el.querySelector('.cpop');close();if(had||!this.p.enabled||!this.p.list.length)return;const pop=document.createElement('div');pop.className='cpop';const n=this.p.cols||1;const W=this.colW?this.colW():[];
+    pop.innerHTML=this.p.list.map((r,j)=>`<div data-i="${j}" class="${j===this.p.idx?'on':''}">`+Array.from({length:n},(_,k)=>W[k]===0?'':`<span${W[k]?` style="width:${W[k]*4/3}px"`:''}>${esc(tS(r[k]??''))}</span>`).join('')+'</div>').join('');
+    const fr=el.closest('.uf')||document.body;const rb=el.getBoundingClientRect(),rf=fr.getBoundingClientRect();pop.style.left=(rb.left-rf.left)+'px';pop.style.top=(rb.bottom-rf.top)+'px';pop.style.minWidth=rb.width+'px';fr.appendChild(pop);
+    pop.onpointerdown=e=>e.stopPropagation();pop.onclick=e=>{const d=e.target.closest('[data-i]');if(d)pick(+d.dataset.i)};pop.querySelector('.on')?.scrollIntoView({block:'nearest'});
+    setTimeout(()=>document.addEventListener('pointerdown',close,{once:true}),0)};
+   bt.onclick=e=>{e.preventDefault();open()};i.onclick=()=>{if(this.p.style===2)open()};
+   i.onkeydown=e=>{if(e.key==='F4'||(e.altKey&&e.key==='ArrowDown')){e.preventDefault();open();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=this.p.list.length;if(!n)return;pick(Math.max(0,Math.min(n-1,this.p.idx+(e.key==='ArrowDown'?1:-1))))}};i.oninput=async()=>{this.p.text=i.value;this.p.idx=this.p.list.findIndex(r=>tS(r[0]??'')===i.value);await this.f.fire(this,'Change');if(this.p.idx>=0)await this.f.fire(this,'Click')}}
+  if(k==='lst'){const s=el.firstChild;const at=e=>{const r=e.target.closest('.lr');return r?+r.dataset.i:-1};
+   s.onclick=async e=>{const j=at(e);if(j<0||!this.p.enabled)return;if(this.p.msel){this.p.sel=this.p.sel||{};if(this.p.sel[j])delete this.p.sel[j];else this.p.sel[j]=1;this.p.idx=j;this.upd();await this.f.fire(this,'Change');return}if(j===this.p.idx)return;this.p.idx=j;this.upd();await this.f.fire(this,'Change');await this.f.fire(this,'Click')};
+   s.ondblclick=async e=>{const j=at(e);if(j<0||!this.p.enabled)return;if(j!==this.p.idx){this.p.idx=j;this.upd()}await this.f.fire(this,'DblClick',[new VBX.Slot('boolean',false)])};
+   s.onkeydown=async e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;e.preventDefault();const n=this.p.list.length;if(!n)return;const j=Math.max(0,Math.min(n-1,this.p.idx+(e.key==='ArrowDown'?1:-1)));if(j===this.p.idx)return;this.p.idx=j;this.upd();s.querySelector('.lr.on')?.scrollIntoView({block:'nearest'});await this.f.fire(this,'Change');await this.f.fire(this,'Click')}}
   if(k==='lbl'||k==='img'||k==='frm')el.onclick=()=>this.f.fire(this,'Click');
   if(k==='spn'){const step=async d=>{const p=this.p;const v=Math.max(p.min??0,Math.min(p.max??100,(+p.value||0)+d*(p.small||1)));p.value=v;await this.f.fire(this,d>0?'SpinUp':'SpinDown');await this.f.fire(this,'Change')};el.querySelector('.su').onclick=()=>step(1);el.querySelector('.sd').onclick=()=>step(-1)}
   if(k==='scr'){const i=el.firstChild;i.oninput=async()=>{this.p.value=+i.value;await this.f.fire(this,'Change')}}
