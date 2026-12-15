@@ -336,7 +336,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:05</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:27</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -354,7 +354,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ================= constantes e estado ================= */
-const NR=10000,NC=104,DCW=76,DRH=21;
+const NR=100000,NC=16384,DCW=76,DRH=21;
 const CN=c=>{let s='';c++;while(c>0){const m=(c-1)%26;s=String.fromCharCode(65+m)+s;c=Math.floor((c-1)/26)}return s};
 const COLS=[...Array(NC)].map((_,i)=>CN(i));
 const ci=s=>s.toUpperCase().split('').reduce((n,ch)=>n*26+ch.charCodeAt(0)-64,0)-1;
@@ -497,7 +497,7 @@ function genCells(R0,R1,C0,C1){const sh=S(),gl=!document.body.classList.contains
   const m=mAt(r,c);let R2=r,CC2=c;
   if(m){if(seen.has(m))continue;seen.add(m);R2=m[2];CC2=m[3]}
   const ar=m?m[0]:r,ac=m?m[1]:c,cl0=sh.cells[key(ar,ac)];
-  const cfs=hf&&!showF?cfStyle(ar,ac):null;const cl=cfs?Object.assign({},cl0||{v:''},cfs):cl0;
+  const cfs=hf&&!showF?cfStyle(ar,ac):null;const tst=sh.tbl&&sh.tbl.length?tblStyleAt(sh,ar,ac):null;const cl=cfs||tst?Object.assign({},tst||{},cl0||{v:''},cfs||{}):cl0;
   let x=HW+cx[ac],y=HH+ry[ar],w=cx[CC2+1]-cx[ac],hh=ry[R2+1]-ry[ar];
   if(w<=0.5||hh<=0.5){if(m)c=CC2;continue}
   let st=`left:${x}px;top:${y}px;`,cls='k',txt='';
@@ -588,7 +588,7 @@ function go(r,c,ext){r=Math.max(0,Math.min(NR-1,r));c=Math.max(0,Math.min(NC-1,c
 
 /* ================= edição ================= */
 function snap(){if(!XL&&!snapOK&&protBlocked()){protMsg();throw new Error('CELULA_PROT')}modified=true;undoS.push(JSON.stringify(B));if(undoS.length>80)undoS.shift();redoS=[]}
-function setCell(r,c,v,i=si){const sh=B.sheets[i],k=key(r,c);const cl=sh.cells[k]||(sh.cells[k]=newCell(i,k));cl.v=v;autoFmt(cl);
+function setCell(r,c,v,i=si){const sh=B.sheets[i],k=key(r,c);const cl=sh.cells[k]||(sh.cells[k]=newCell(i,k));cl.v=v;autoFmt(cl);if(v!==''&&v!=null&&sh.tbl&&sh.tbl.length)tblGrow(sh,r,c);
  if(v===''&&Object.keys(cl).length===1){delete sh.cells[k];hset(r,c,null,i)}else hset(r,c,cl,i)}
 function edRect(){const m=mAt(sel.r,sel.c);return rect(m?{r1:m[0],c1:m[1],r2:m[2],c2:m[3]}:{r1:sel.r,c1:sel.c,r2:sel.r,c2:sel.c})}
 function edSize(){const q=edRect(),cl=S().cells[key(editing.r,editing.c)]||{};cvs.font=fontOf(cl);const need=cvs.measureText(ed.value).width+14;
@@ -719,7 +719,8 @@ async function bookGet(){try{const db=await bdb();return await new Promise(ok=>{
 function save(q){const s=JSON.stringify(B),t=Date.now();let ok=false;try{localStorage.setItem('celula-v1',s);localStorage.setItem('celula-t',t);ok=true}catch(e){try{localStorage.removeItem('celula-v1');localStorage.setItem('celula-t',t)}catch(e2){}}
  bookPut(s,t).then(()=>{if(!q)toast('Livro guardado neste dispositivo.')}).catch(()=>{if(!q&&!ok)toast('Não foi possível guardar neste navegador.');else if(!q)toast('Livro guardado neste dispositivo.')})}
 function restore(st){B=norm(JSON.parse(st));si=Math.min(si,B.sheets.length-1);rebuild();geo();sheets();title();refresh()}
-function eachSel(fn){const n=nr();const sh=S();for(let r=n.r1;r<=Math.min(n.r2,n.r1+NR);r++)for(let c=n.c1;c<=n.c2;c++){const m=mAt(r,c);if(m&&(m[0]!==r||m[1]!==c))continue;const k=key(r,c);fn(sh.cells[k]||(sh.cells[k]={v:''}),r,c)}
+function clipN(n,sh){const u=usedArea(sh);return{r1:n.r1,c1:n.c1,r2:Math.min(n.r2,Math.max(n.r1,u[2])),c2:Math.min(n.c2,Math.max(n.c1,u[3]))}}
+function eachSel(fn){const n=nr();const sh=S();let R2=n.r2,C2=n.c2;if(n.r2-n.r1>=2000||n.c2-n.c1>=200){const u=usedArea(sh);if(n.r2-n.r1>=2000)R2=Math.min(n.r2,Math.max(u[2]+50,n.r1+999,win?win.r1:0));if(n.c2-n.c1>=200)C2=Math.min(n.c2,Math.max(u[3]+10,n.c1+51,win?win.c1:0))}for(let r=n.r1;r<=R2;r++)for(let c=n.c1;c<=C2;c++){const m=mAt(r,c);if(m&&(m[0]!==r||m[1]!==c))continue;const k=key(r,c);fn(sh.cells[k]||(sh.cells[k]={v:''}),r,c)}
  for(const k in sh.cells){const c=sh.cells[k];if(c.v===''&&Object.keys(c).length===1)delete sh.cells[k]}}
 function bigSel(){const n=nr();return (n.r2-n.r1+1)*(n.c2-n.c1+1)>50000}
 function eachFmt(fn){if(bigSel()){const n=nr(),sh=S();for(const k in sh.cells){const[r,c]=pk(k);if(r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2)fn(sh.cells[k],r,c)}return}eachSel(fn)}
@@ -734,7 +735,7 @@ function structOp(kind,ins){const n=nr(),sh=S(),id=sid(si);const rows=kind==='r'
  if(!ins&&cnt>=(rows?NR:NC))return toast('Não é possível eliminar tudo.');
  snap();try{if(rows)(ins?hf.addRows(id,[a,cnt]):hf.removeRows(id,[a,cnt]));else(ins?hf.addColumns(id,[a,cnt]):hf.removeColumns(id,[a,cnt]))}catch(e){toast('Não foi possível: '+(e.message||e));undoS.pop();return}
  const nc={};for(const k in sh.cells){let[r,c]=pk(k);let p=rows?r:c;if(!ins&&p>=a&&p<a+cnt)continue;if(p>=a)p+=ins?cnt:-cnt;if(p<0||p>=(rows?NR:NC))continue;nc[rows?key(p,c):key(r,p)]=sh.cells[k]}sh.cells=nc;
- const mp=o=>{const x={};for(const k in o){let p=+k;if(!ins&&p>=a&&p<a+cnt)continue;if(p>=a)p+=ins?cnt:-cnt;x[p]=o[k]}return x};if(rows)sh.rh=mp(sh.rh);else sh.cw=mp(sh.cw);
+ const mp=o=>{const x={};for(const k in o){let p=+k;if(!ins&&p>=a&&p<a+cnt)continue;if(p>=a)p+=ins?cnt:-cnt;x[p]=o[k]}return x};if(rows)sh.rh=mp(sh.rh);else sh.cw=mp(sh.cw);tblShift(sh,rows,a,cnt,ins);
  sh.mg=sh.mg.map(m=>{m=[...m];const i0=rows?0:1,i1=rows?2:3;if(ins){if(m[i0]>=a){m[i0]+=cnt;m[i1]+=cnt}else if(m[i1]>=a)m[i1]+=cnt}else{const e=a+cnt-1;if(m[i0]>e){m[i0]-=cnt;m[i1]-=cnt}else if(m[i1]>=a){if(m[i0]>=a&&m[i1]<=e)return null;m[i1]=Math.max(m[i0],m[i1]-Math.min(cnt,m[i1]-Math.max(a,m[i0])+1))}}return m}).filter(Boolean);
  B.sheets.forEach((s,i)=>{const id2=sid(i);for(const k in s.cells){const cl=s.cells[k];if(String(cl.v)[0]==='='){const[r,c]=pk(k);try{const f=hf.getCellFormula({sheet:id2,row:r,col:c});if(f)cl.v=f.replace(/\b(VERDADEIRO|FALSO)\(\)/g,'$1')}catch(e){}}}});
  if(sh.on)(sh.ops=sh.ops||[]).push({k:kind,a,n:cnt,ins});
@@ -768,7 +769,7 @@ function merge(kind){const n=nr();if(kind==='un'){snap();S().mg=S().mg.filter(m=
  if(lost)toast('Ao unir, só fica o valor da célula do canto superior esquerdo.');sel.r=n.r1;sel.c=n.c1;refresh()}
 function border(k){snap();const n=nr(),sh=S();const g=(r,c)=>sh.cells[key(r,c)]||(sh.cells[key(r,c)]=newCell(si,key(r,c)));
  const big=bigSel();if(big&&k!=='none')return toast('Selecione uma área mais pequena.');
- for(let r=n.r1;r<=n.r2;r++)for(let c=n.c1;c<=n.c2;c++){if(k==='none'){const cl=sh.cells[key(r,c)];if(cl){delete cl.bt;delete cl.bb;delete cl.bl;delete cl.br}continue}
+ const nn=clipN(n,sh);for(let r=n.r1;r<=(k==='none'?nn.r2:n.r2);r++)for(let c=n.c1;c<=(k==='none'?nn.c2:n.c2);c++){if(k==='none'){const cl=sh.cells[key(r,c)];if(cl){delete cl.bt;delete cl.bb;delete cl.bl;delete cl.br}continue}
   const cl=g(r,c);
   if(k==='all'||k==='thickbox'&&false){cl.bt=cl.bb=cl.bl=cl.br=1}
   if((k==='out'||k==='thick')&&r===n.r1)cl.bt=k==='thick'?2:1;if((k==='out'||k==='thick')&&r===n.r2)cl.bb=k==='thick'?2:1;if((k==='out'||k==='thick')&&c===n.c1)cl.bl=k==='thick'?2:1;if((k==='out'||k==='thick')&&c===n.c2)cl.br=k==='thick'?2:1;
@@ -872,7 +873,7 @@ function act(a,el){switch(a){
  case 'brush':{const cl=S().cells[key(sel.r,sel.c)]||{};const{v,...p}=cl;painter=p;toast('Toque na célula que deve receber a formatação.');ribState();break}
  case 'sum':autosum();break;
  case 'fillD':{const n=nr();if(n.r1===n.r2)break;fillSeries({...n,r2:n.r1},{...n})||0;break}
- case 'fillR':{const n=nr();if(n.c1===n.c2)break;snap();const sh=S();for(let r=n.r1;r<=n.r2;r++){const s=sh.cells[key(r,n.c1)];for(let c=n.c1+1;c<=n.c2;c++){if(s)sh.cells[key(r,c)]={...s,v:shiftF(s.v,0,c-n.c1)};else delete sh.cells[key(r,c)]}}rebuild();refresh();break}
+ case 'fillR':{const n=nr();if(n.c1===n.c2)break;snap();const sh=S();const R2=clipN(n,sh).r2;for(let r=n.r1;r<=R2;r++){const s=sh.cells[key(r,n.c1)];for(let c=n.c1+1;c<=n.c2;c++){if(s)sh.cells[key(r,c)]={...s,v:shiftF(s.v,0,c-n.c1)};else delete sh.cells[key(r,c)]}}rebuild();refresh();break}
  case 'fillM':menu(el,[['Preencher Para Baixo','fillD'],['Preencher Para a Direita','fillR']]);break;
  case 'clearM':menu(el,[['Limpar Tudo','clearA'],['Limpar Formatos','clearF'],['Limpar Conteúdo','clearC']]);break;
  case 'clearC':snap();if(bigSel()){const n=nr(),sh=S();for(const k in sh.cells){const[r,c]=pk(k);if(r>=n.r1&&r<=n.r2&&c>=n.c1&&c<=n.c2){sh.cells[k].v='';}}for(const k in sh.cells){const c=sh.cells[k];if(c.v===''&&Object.keys(c).length===1)delete sh.cells[k]}rebuild()}else hf.batch(()=>eachSel((cl,r,c)=>{cl.v='';hset(r,c,null)}));refresh();break;
@@ -1057,6 +1058,38 @@ const xmlEsc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/
 const attr=(s,n)=>{const m=s.match(new RegExp('\\b'+n+'="([^"]*)"'));return m?xmlUn(m[1]):undefined};
 const fsig=cl=>{const o={};Object.keys(cl).sort().forEach(k=>{if(k!=='v'&&k[0]!=='_')o[k]=cl[k]});return JSON.stringify(o)};
 const csig=cl=>{const o={};Object.keys(cl).sort().forEach(k=>{if(k[0]!=='_')o[k]=cl[k]});return JSON.stringify(o)};
+/* ================= tabelas do Excel (ListObjects) ================= */
+function tblTint(h,f){const n=parseInt(h,16);const c=[n>>16&255,n>>8&255,n&255].map(x=>Math.round(f>=0?x+(255-x)*f:x*(1+f)));return'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
+function tblStyleAt(sh,r,c){for(const t of sh.tbl){const[r1,c1,r2,c2]=t.ref;if(r<r1||r>r2||c<c1||c>c2)continue;const m=/^TableStyle(Light|Medium|Dark)(\d+)$/.exec(t.style||'');if(!m)return null;const kind=m[1],n=+m[2];
+  const idx=(n-1)%7,grp=Math.floor((n-1)/7);const acc=idx===0?(kind==='Dark'?'404040':'000000'):SCHEME['accent'+idx]||'4472C4';
+  const isH=t.hdr&&r===r1,isT=t.tot&&r===r2;const dr=r-r1-(t.hdr?1:0);const band=t.band&&dr%2===0;const o={};
+  if(kind==='Medium'){if(isH){o.fill='#'+acc;o.color='#ffffff';o.b=1}else if(isT){o.b=1;o.bt=1}else{if(grp===1)o.fill=tblTint(acc,band?0.6:0.8);else if(band)o.fill=tblTint(acc,0.8)}}
+  else if(kind==='Light'){if(isH){if(grp===1){o.fill='#'+acc;o.color='#ffffff'}o.b=1;o.bb=1}else if(isT){o.b=1}else if(band)o.fill=tblTint(acc,0.8)}
+  else{if(isH){o.fill=grp>0?'#'+tblTint(acc,-0.5).slice(1):'#000000';o.color='#ffffff';o.b=1}else{o.fill=tblTint(acc,band?-0.25:0);o.color='#ffffff'}}
+  if((t.first&&c===c1)||(t.last&&c===c2))o.b=1;return o}return null}
+function tblRef(s){const[a,b]=String(s||'').split(':');const p=parseRef1(a),q=b?parseRef1(b):p;if(!p||!q||p.r==null||p.c==null)return null;return[p.r,p.c,q.r,q.c]}
+const tblA1=x=>`${COLS[x[1]]}${x[0]+1}:${COLS[x[3]]}${x[2]+1}`;
+function tblParse(x,path){const h=(x.match(/<table\b[^>]*>/)||[''])[0];const ref=tblRef(attr(h,'ref'));if(!ref)return null;const cols=(x.match(/<tableColumn\b[^>]*>/g)||[]).map(c=>attr(c,'name')||'');const st=(x.match(/<tableStyleInfo\b[^>]*>/)||[''])[0];
+ return{path,name:attr(h,'displayName')||attr(h,'name'),ref,ref0:ref.slice(),hdr:attr(h,'headerRowCount')!=='0',tot:+(attr(h,'totalsRowCount')||0),cols,cols0:cols.slice(),style:attr(st,'name')||'',band:attr(st,'showRowStripes')!=='0',first:attr(st,'showFirstColumn')==='1',last:attr(st,'showLastColumn')==='1'}}
+function tblGrow(sh,r,c){if(!sh||!sh.tbl||!sh.tbl.length)return;for(const t of sh.tbl){const[r1,c1,r2,c2]=t.ref;if(t.tot)continue;
+  if(r===r2+1&&c>=c1&&c<=c2){t.ref[2]=r;tblBand=null;if(r-1>r1||!t.hdr){for(let cc=c1;cc<=c2;cc++){const s0=sh.cells[key(r-1,cc)];if(!s0)continue;const k=key(r,cc);const d=sh.cells[k]||{v:''};const st=Object.keys(d).filter(x=>x!=='v'&&x[0]!=='_');if(st.length)continue;const n={...JSON.parse(JSON.stringify(s0)),v:d.v};delete n._s;delete n._f;if(String(s0.v)[0]==='='&&d.v===''){n.v=shiftF(s0.v,1,0)}else if(String(s0.v)[0]==='='&&d.v!=='')n.v=d.v;sh.cells[k]=n;if(n.v!==d.v)hset(r,cc,n,sIdx(sh))}}continue}
+  if(c===c2+1&&r>=r1&&r<=r2&&!sh.tbl.some(o=>o!==t&&c>=o.ref[1]&&c<=o.ref[3]&&r>=o.ref[0]&&r<=o.ref[2])){t.ref[3]=c;let nm=t.hdr?String(disp(r1,c,sIdx(sh))||''):'';const used=new Set(t.cols.map(x=>x.toLowerCase()));if(!nm||used.has(nm.toLowerCase())){let i=t.cols.length+1;while(used.has(('Coluna'+i).toLowerCase()))i++;nm='Coluna'+i}t.cols.push(nm);tblBand=null}}}
+function tblShift(sh,rows,a,cnt,ins){if(!sh.tbl)return;sh.tbl=sh.tbl.filter(t=>{const i0=rows?0:1,i1=rows?2:3;const m=t.ref;
+  if(ins){if(m[i0]>=a){m[i0]+=cnt;m[i1]+=cnt}else if(m[i1]>=a){m[i1]+=cnt;if(!rows){const at=a-m[1];t.cols.splice(at,0,...Array.from({length:cnt},(_,k)=>'Coluna'+(t.cols.length+k+1)))}}return true}
+  const e=a+cnt-1;if(m[i0]>e){m[i0]-=cnt;m[i1]-=cnt;return true}if(m[i1]<a)return true;
+  const lo=Math.max(a,m[i0]),hi=Math.min(e,m[i1]);const gone=hi-lo+1;if(!rows){if(lo<=m[1]&&hi>=m[3])return false;t.cols.splice(lo-m[1],gone)}else if(t.hdr&&lo<=m[0]&&hi>=m[0])return false;
+  if(m[i0]>=a&&m[i0]<=e)m[i0]=a;m[i1]-=gone;if(rows&&m[2]<m[0]+(t.hdr?1:0))m[2]=m[0]+(t.hdr?1:0);return true});tblBand=null}
+let tblBand=null;
+async function tblSave(zip){for(const sh of B.sheets){for(const t of sh.tbl||[]){const f=zip.file(t.path);if(!f)continue;const i=B.sheets.indexOf(sh);
+  /* nomes das colunas iguais ao cabeçalho, como o Excel exige */
+  if(t.hdr){const used=new Set();t.cols=t.cols.map((n,k)=>{let v=String(disp(t.ref[0],t.ref[1]+k,i)??'').trim()||n||'Coluna'+(k+1);let base=v,j=2;while(used.has(v.toLowerCase()))v=base+(j++);used.add(v.toLowerCase());return v})}
+  if(JSON.stringify(t.ref)===JSON.stringify(t.ref0)&&JSON.stringify(t.cols)===JSON.stringify(t.cols0))continue;
+  let x=await f.async('string');const A=tblA1(t.ref);
+  x=x.replace(/(<table\b[^>]*?\bref=")[^"]*"/,(m0,p)=>p+A+'"');x=x.replace(/(<autoFilter\b[^>]*?\bref=")[^"]*"/,(m0,p)=>p+(t.tot?tblA1([t.ref[0],t.ref[1],t.ref[2]-t.tot,t.ref[3]]):A)+'"');
+  const old=(x.match(/<tableColumn\b[^>]*?(?:\/>|>[\s\S]*?<\/tableColumn>)/g)||[]);const byName=new Map(old.map(c=>[(attr(c,'name')||'').toLowerCase(),c]));let maxId=0;old.forEach(c=>{maxId=Math.max(maxId,+attr(c,'id')||0)});
+  const cols=t.cols.map((n,k)=>{const o=byName.get(String(t.cols0[k]??'').toLowerCase())||old[k];if(o&&t.cols0[k]!=null)return o.replace(/\bname="[^"]*"/,()=>`name="${xmlEsc(n)}"`);return`<tableColumn id="${++maxId}" name="${xmlEsc(n)}"/>`});
+  x=x.replace(/<tableColumns\b[^>]*>[\s\S]*?<\/tableColumns>/,()=>`<tableColumns count="${cols.length}">${cols.join('')}</tableColumns>`);zip.file(t.path,x);t._saved=1}}}
+function tblAfterSave(){for(const sh of B.sheets)for(const t of sh.tbl||[]){t.ref0=t.ref.slice();t.cols0=t.cols.slice()}}
 const relPath=(base,t)=>{if(t[0]==='/')return t.slice(1);const p=base.split('/');p.pop();t.split('/').forEach(x=>{if(x==='..')p.pop();else if(x!=='.')p.push(x)});return p.join('/')};
 async function wbInfo(zip){const wx=await zip.file('xl/workbook.xml').async('string');const rx=await zip.file('xl/_rels/workbook.xml.rels').async('string');
  const rels={};(rx.match(/<Relationship\b[^>]*>/g)||[]).forEach(r=>rels[attr(r,'Id')]={t:attr(r,'Target'),ty:attr(r,'Type')});
@@ -1281,7 +1314,7 @@ function drawingXmlOut(sh,orig){const list=sh.drw||[];const body=list.map(s=>{co
  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${body}</xdr:wsDr>`}
 function dvXmlOut(d){const T={list:'list',whole:'whole',decimal:'decimal',date:'date',time:'time',textLength:'textLength',custom:'custom'}[d.t];
  return `<dataValidation${T?` type="${T}"`:''}${d.et&&d.et!=='stop'?` errorStyle="${d.et}"`:''}${d.op&&d.op!=='between'&&T&&T!=='list'?` operator="${d.op}"`:''} allowBlank="1"${d.prompt?' showInputMessage="1"':''} showErrorMessage="1"${d.err?` error="${xmlEsc(d.err)}"`:''}${d.pt?` promptTitle="${xmlEsc(d.pt)}"`:''}${d.prompt?` prompt="${xmlEsc(d.prompt)}"`:''} sqref="${d.sq}">${d.f1!=null?`<formula1>${xmlEsc(d.f1)}</formula1>`:''}${d.f2!=null?`<formula2>${xmlEsc(d.f2)}</formula2>`:''}</dataValidation>`}
-async function buildPatched(O){await needZ();const zip=await JSZip.loadAsync(O.bytes,{createFolders:false});const W=await wbInfo(zip);
+async function buildPatched(O){await needZ();const zip=await JSZip.loadAsync(O.bytes,{createFolders:false});const W=await wbInfo(zip);await tblSave(zip);
  const stf=zip.file('xl/styles.xml');const st=new StyleBook(stf?await stf.async('string'):'<styleSheet/>');
  let wx=W.wx,rx=W.rx,ct=await zip.file('[Content_Types].xml').async('string');
  const used=new Set(W.sheets.map(s=>s.path));let maxN=0;zip.forEach(p=>{const m=p.match(/^xl\/worksheets\/sheet(\d+)\.xml$/);if(m)maxN=Math.max(maxN,+m[1])});
@@ -1315,13 +1348,13 @@ async function buildPatched(O){await needZ();const zip=await JSZip.loadAsync(O.b
  wx=wx.replace(/<definedNames>\s*<\/definedNames>/,'');
  if(/<calcPr\b/.test(wx))wx=wx.replace(/<calcPr\b([^>]*?)\s*(\/?)>/,(m,a,sl)=>`<calcPr${a.replace(/\s*\bfullCalcOnLoad="[^"]*"/,'')} fullCalcOnLoad="1"${sl?'/':''}>`);else wx=wx.replace(/(<\/definedNames>|<\/sheets>)(?![\s\S]*<\/definedNames>)/,'$1<calcPr fullCalcOnLoad="1"/>');
  if(zip.file('xl/calcChain.xml')){zip.remove('xl/calcChain.xml');rx=rx.replace(/<Relationship\b[^>]*calcChain[^>]*\/>/,'');ct=ct.replace(/<Override\b[^>]*calcChain[^>]*\/>/,'')}
- if((B.vbaEdit&&Object.keys(B.vbaEdit).length)||(B.vbaAdd&&B.vbaAdd.length)||(B.frmEdit&&Object.keys(B.frmEdit).length)||(B.frmAdd&&B.frmAdd.length)){const vf=zip.file('xl/vbaProject.bin');if(O.ext==='xlsm'&&vf&&VBAP&&!VBAP.err){await needCFB();zip.file('xl/vbaProject.bin',await buildVbaBin(await vf.async('uint8array'),VBAP,B.vbaEdit||{},B.vbaAdd||[],{edit:B.frmEdit||{},add:B.frmAdd||[]}));O._vba=1}else toast('As alterações às macros só se guardam num livro .xlsm.')}
+ if((B.vbaEdit&&Object.keys(B.vbaEdit).length)||(B.vbaAdd&&B.vbaAdd.length)||(B.frmEdit&&Object.keys(B.frmEdit).length)||(B.frmAdd&&B.frmAdd.length)){const vf=zip.file('xl/vbaProject.bin');if(O.ext==='xlsm'&&vf&&VBAP&&!VBAP.err){await needCFB();zip.file('xl/vbaProject.bin',await buildVbaBin(await vf.async('uint8array'),VBAP,B.vbaEdit||{},B.vbaAdd||[],{edit:B.frmEdit||{},add:B.frmAdd||[]}));O._vba=1}else if(O.ext==='xlsm'&&!vf&&VBAP&&!VBAP.err&&await vbaInject(zip)){O._vba=1}else toast('As alterações às macros só se guardam num livro .xlsm.')}
  zip.file('xl/workbook.xml',wx);zip.file('xl/_rels/workbook.xml.rels',rx);zip.file('[Content_Types].xml',ct);if(st.dirty)zip.file('xl/styles.xml',st.xml());
  for(const p of Object.keys(zip.files))if(zip.files[p].dir)delete zip.files[p];
  const mime=O.ext==='xlsm'?'application/vnd.ms-excel.sheet.macroEnabled.12':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
  const bytes=await zip.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6},mimeType:mime});
  return bytes}
-function afterPatched(O,bytes){ES={};if(O._vba){delete O._vba;B.vbaEdit={};B.vbaAdd=[];B.frmEdit={};B.frmAdd=[];setTimeout(()=>loadDrawings().catch(()=>{}),300)}B.namesDirty=0;B.sheets.forEach(sh=>{for(const k in CODEN)if(CODEN[k]===sh.on)CODEN[k]=sh.name;if(sh.drwDirty&&sh.drw){sh.drw.forEach(s=>{if(s._nx){s.xml=s._nx;delete s._nx}delete s.dz});if(sh._ndp)sh.dpath=sh._ndp}delete sh._ndp;sh.drwDirty=0;sh.dvDirty=0;sh.psDirty=0});setTimeout(()=>ensureES(),500);O.bytes=bytes;O.map=B.sheets.map(s=>({name:s.name,path:s._path}));const snap={};
+function afterPatched(O,bytes){ES={};tblAfterSave();if(O._vba){delete O._vba;B.vbaEdit={};B.vbaAdd=[];B.frmEdit={};B.frmAdd=[];setTimeout(()=>loadDrawings().catch(()=>{}),300)}B.namesDirty=0;B.sheets.forEach(sh=>{for(const k in CODEN)if(CODEN[k]===sh.on)CODEN[k]=sh.name;if(sh.drwDirty&&sh.drw){sh.drw.forEach(s=>{if(s._nx){s.xml=s._nx;delete s._nx}delete s.dz});if(sh._ndp)sh.dpath=sh._ndp}delete sh._ndp;sh.drwDirty=0;sh.dvDirty=0;sh.psDirty=0});setTimeout(()=>ensureES(),500);O.bytes=bytes;O.map=B.sheets.map(s=>({name:s.name,path:s._path}));const snap={};
  B.sheets.forEach(sh=>{sh.on=sh.name;sh.op=sh._path;delete sh._path;delete sh.ops;const c={};for(const k in sh.cells)c[k]=csig(sh.cells[k]);snap[sh.name]={cells:c,cw:JSON.stringify(sh.cw),rh:JSON.stringify(sh.rh),mg:JSON.stringify(sh.mg),fz:JSON.stringify(sh.fz||null),hid:sh.hid||0,dv:JSON.stringify(sh.dv||[]),cf:JSON.stringify(sh.cf||[])}});
  O.snap=snap;origPut(O);saveSoon()}
 async function bookBytes(){const O=await origGet();if(O){const b=await buildPatched(O);return{bytes:b,ext:O.ext,O}}return{bytes:new Uint8Array(await buildXlsx()),ext:'xlsx',O:null}}
@@ -1405,7 +1438,7 @@ function ofControl(cls,u8){const r=new OFR(u8);const o={};r.skip(2);const cb=r.u
   const d=ofData(r,m,[[0,'vpb',4],[1,'back',4],[2,'fore',4],[3,'maxlen',4],[4,'border',1],[5,'sb',1],[6,'ds',1],[7,'mp',1],[9,'pw',2],[10,'lw',4],[11,'bound',2],[12,'tcol',2],[13,'cols',2],[14,'rows',2],[15,'cinfo',2],[16,'match',1],[17,'lstyle',1],[18,'sdb',1],[20,'dbs',1],[21,'multi',1],[22,'val',4],[23,'cap',4],[24,'ppos',4],[25,'bcol',4],[26,'fx',4],[27,'micon',2],[28,'pic',2],[29,'acc',2],[32,'grp',4]],bit64);
   if(bit64(m,8))ofSize(r,o);if(d.val!=null)o.value=ofStr(r,d.val);if(d.cap!=null)o.caption=ofStr(r,d.cap);if(d.grp!=null)o.group=ofStr(r,d.grp);
   Object.assign(o,{vpb:d.vpb??0x2C80081B,back:d.back,fore:d.fore,maxlen:d.maxlen,ds:d.ds,pw:d.pw,cols:d.cols,bound:d.bound,border:d.border,fx:d.fx,lstyle:d.lstyle,multi:d.multi});r.p=st+cb;
-  if(bit64(m,27))ofGuidPicture(r);if(bit64(m,28))o.pic=picUrl(ofGuidPicture(r));o.font=ofTextProps(r);return o}
+  if(bit64(m,27))ofGuidPicture(r);if(bit64(m,28))o.pic=picUrl(ofGuidPicture(r));o.font=ofTextProps(r);if(d.cinfo){const W=[];for(let i=0;i<d.cinfo&&r.p+4<=r.b.length;i++){r.skip(2);const cb=r.u16();const e=r.p+cb;const pm=r.u32();W.push(pm&1?String(Math.round(r.i32()*72/2540*100)/100)+' pt':'');r.p=e}if(W.some(x=>x))o.cw=W.reverse().join(';')}return o}
  const m=r.u32();
  if(cls===21){const d=ofData(r,m,[[0,'fore',4],[1,'back',4],[2,'vpb',4],[3,'cap',4],[4,'ppos',4],[6,'mp',1],[7,'bcol',4],[8,'border',2],[9,'fx',2],[10,'pic',2],[11,'acc',2],[12,'micon',2]],bit32);
   if(d.cap!=null)o.caption=ofStr(r,d.cap);if(bit32(m,5))ofSize(r,o);Object.assign(o,{fore:d.fore,back:d.back,vpb:d.vpb??0x0080001B,border:d.border,fx:d.fx,bcol:d.bcol});r.p=st+cb;if(bit32(m,10))o.pic=picUrl(ofGuidPicture(r));if(bit32(m,12))ofGuidPicture(r);o.font=ofTextProps(r);return o}
@@ -1451,10 +1484,10 @@ function ofControlBytes(c){const k=c.cls;const sz=[ptHim(c.w),ptHim(c.h)];const 
    const m=ofPutData(db,fields);let mask=m.lo|(1<<5);if(!isL&&c.takeFocus===false)mask|=1<<9;if(c.caption)ofPutStr(db,c.caption);db.i32(sz[0]);db.i32(sz[1]);
    const body=new OFW();body.u32(mask);body.raw(db.a);head(2,body.a);w.raw(ofTextPropsBytes(c.font));return w.bytes()}
  if([15,23,24,25,26,27,28].includes(k)){const ds=k===25&&(c.style===2||c.ds===7)?7:({23:1,24:2,25:3,26:4,27:5,28:6}[k]??c.ds);const defBack=0x80000005;const kk={23:'txt',24:'lst',25:'cmb',26:'chk',27:'opt',28:'tgl'}[k]||'txt';if(c.back==null&&(kk==='chk'||kk==='opt'||kk==='tgl'))c={...c,back:0x8000000F};if(c.fore==null&&(kk==='chk'||kk==='opt'||kk==='tgl'))c={...c,fore:0x80000012};
-   const db=new OFW();const vpb=c.vpb!=null?c.vpb>>>0:DEFV.morph;const val=c.value!=null&&c.value!==''?String(c.value):null;
-   const m=ofPutData(db,[[0,4,vpb!==DEFV.morph?vpb:undefined],[1,4,c.back!=null&&(c.back>>>0)!==defBack?c.back>>>0:undefined],[2,4,c.fore!=null&&(c.fore>>>0)!==0x80000008?c.fore>>>0:undefined],[3,4,c.maxlen||undefined],[4,1,c.border||undefined],[5,1,undefined],[6,1,ds!==1?ds:undefined],[7,1,undefined],[9,2,c.pw||undefined],[10,4,undefined],[11,2,c.bound?c.bound:undefined],[12,2,undefined],[13,2,c.cols&&c.cols!==1?c.cols:undefined],[14,2,undefined],[15,2,undefined],[16,1,undefined],[17,1,c.lstyle||undefined],[18,1,undefined],[20,1,undefined],[21,1,c.multi||undefined],[22,4,val!=null?ofLen(val):undefined],[23,4,c.caption?ofLen(c.caption):undefined],[24,4,undefined],[25,4,undefined],[26,4,c.fx!=null&&c.fx!==2?c.fx:undefined],[27,2,undefined],[28,2,undefined],[29,2,undefined],[32,4,c.group?ofLen(c.group):undefined]]);
-   const lo=m.lo|(1<<8),hi=m.hi;db.i32(sz[0]);db.i32(sz[1]);if(val!=null)ofPutStr(db,val);if(c.caption)ofPutStr(db,c.caption);if(c.group)ofPutStr(db,c.group);
-   const body=new OFW();body.u32(lo);body.u32(hi);body.raw(db.a);head(2,body.a);w.raw(ofTextPropsBytes(c.font));return w.bytes()}
+   const cwL=(k===24||k===25||k===15)&&c.cw?String(c.cw).split(';').map(s=>{const m=/^\s*([\d.,]+)\s*(cm|mm|in|pt)?\s*$/i.exec(s);if(!m)return null;let x=parseFloat(m[1].replace(',','.'));const u=(m[2]||'pt').toLowerCase();x*=u==='cm'?72/2.54:u==='mm'?72/25.4:u==='in'?72:1;return Math.round(x*2540/72)}):[];const db=new OFW();const vpb=c.vpb!=null?c.vpb>>>0:DEFV.morph;const val=c.value!=null&&c.value!==''?String(c.value):null;
+   const m=ofPutData(db,[[0,4,vpb!==DEFV.morph?vpb:undefined],[1,4,c.back!=null&&(c.back>>>0)!==defBack?c.back>>>0:undefined],[2,4,c.fore!=null&&(c.fore>>>0)!==0x80000008?c.fore>>>0:undefined],[3,4,c.maxlen||undefined],[4,1,c.border||undefined],[5,1,undefined],[6,1,ds!==1?ds:undefined],[7,1,undefined],[9,2,c.pw||undefined],[10,4,undefined],[11,2,c.bound?c.bound:undefined],[12,2,undefined],[13,2,c.cols&&c.cols!==1?c.cols:undefined],[14,2,undefined],[15,2,cwL.length?cwL.length:undefined],[16,1,undefined],[17,1,c.lstyle||undefined],[18,1,undefined],[20,1,undefined],[21,1,c.multi||undefined],[22,4,val!=null?ofLen(val):undefined],[23,4,c.caption?ofLen(c.caption):undefined],[24,4,undefined],[25,4,undefined],[26,4,c.fx!=null&&c.fx!==2?c.fx:undefined],[27,2,undefined],[28,2,undefined],[29,2,undefined],[32,4,c.group?ofLen(c.group):undefined]]);
+   const lo=(m.lo|(1<<8)|0x80000000)>>>0,hi=m.hi;db.i32(sz[0]);db.i32(sz[1]);if(val!=null)ofPutStr(db,val);if(c.caption)ofPutStr(db,c.caption);if(c.group)ofPutStr(db,c.group);
+   const body=new OFW();body.u32(lo);body.u32(hi);body.raw(db.a);head(2,body.a);w.raw(ofTextPropsBytes(c.font));for(const x of cwL.slice().reverse()){w.u8(0);w.u8(2);if(x==null){w.u16(4);w.u32(0)}else{w.u16(8);w.u32(1);w.i32(x)}}return w.bytes()}
  if(k===12){const pic=ofPicBytes(c.pic);const db=new OFW();const m=ofPutData(db,[[4,4,c.back!=null&&(c.back>>>0)!==0x8000000F?c.back>>>0:undefined],[5,1,c.border!=null&&c.border!==1?c.border:undefined],[7,1,c.psm||undefined],[10,2,pic?0xFFFF:undefined]]);db.i32(sz[0]);db.i32(sz[1]);const body=new OFW();body.u32(m.lo|(1<<9));body.raw(db.a);head(2,body.a);if(pic)w.raw(pic);return w.bytes()}
  if(k===16){const db=new OFW();const m=ofPutData(db,[[5,4,c.min??undefined],[6,4,c.max??undefined],[7,4,c.pos||undefined],[10,4,c.small&&c.small!==1?c.small:undefined]]);db.i32(sz[0]);db.i32(sz[1]);const body=new OFW();body.u32(m.lo|(1<<3));body.raw(db.a);head(2,body.a);return w.bytes()}
  if(k===47){const db=new OFW();const m=ofPutData(db,[[5,4,c.min??undefined],[6,4,c.max??undefined],[7,4,c.pos||undefined],[11,4,c.small&&c.small!==1?c.small:undefined]]);db.i32(sz[0]);db.i32(sz[1]);const body=new OFW();body.u32(m.lo|(1<<3));body.raw(db.a);head(2,body.a);return w.bytes()}
@@ -1555,6 +1588,19 @@ async function buildVbaBin(origBin,P,edits,added,forms){forms=forms||{edit:{},ad
   const wm=CFB.find(cfb,'/PROJECTwm');if(wm){let b=Array.from(wm.content);if(b.length>=2&&b[b.length-1]===0&&b[b.length-2]===0)b=b.slice(0,-2);for(const n of added)b.push(...enc1252(n),0,...u16le(n),0,0);b.push(0,0);put('/PROJECTwm',Uint8Array.from(b))}}
  return Uint8Array.from(CFB.write(cfb,{type:'array',fileType:'cfb'}))}
 
+/* projeto VBA novo (para livros que nunca tiveram macros) */
+const VBA_DIR_HEAD='010004000000030000004a0004000000050000000200040000000904000014000400000009040000030002000000e40404000a00000056424150726f6a6563740500000000004000000000000600000000003d000000000007000400000000000000080004000000000000000900040000005875f36a07000c00000000003c00000000001600060000007374646f6c653e000c0000007300740064006f006c0065000d00680000005e0000002a5c477b30303032303433302d303030302d303030302d433030302d3030303030303030303034367d23322e30233023433a5c57696e646f77735c53797374656d33325c7374646f6c65322e746c62234f4c45204175746f6d6174696f6e0000000000001600060000004f66666963653e000c0000004f00660066006900630065000d009e000000940000002a5c477b32444638443034432d354246412d313031422d424445352d3030414130303434444535327d23322e30233023433a5c50726f6772616d2046696c65735c436f6d6d6f6e2046696c65735c4d6963726f736f6674205368617265645c4f464649434531365c4d534f2e444c4c234d6963726f736f6674204f66666963652031362e30204f626a656374204c696272617279000000000000';
+function docHeader(name,wb){return[`Attribute VB_Name = "${name}"`,`Attribute VB_Base = "0{${wb?'00020819':'00020820'}-0000-0000-C000-000000000046}"`,'Attribute VB_GlobalNameSpace = False','Attribute VB_Creatable = False','Attribute VB_PredeclaredId = True','Attribute VB_Exposed = True','Attribute VB_TemplateDerived = False','Attribute VB_Customizable = True'].join('\r\n')+'\r\n'}
+function newVbaBin(wbName,sheetNames){const cfb=CFB.utils.cfb_new();const mods=[[wbName,true],...sheetNames.map(n=>[n,false])];
+ const head=hexB(VBA_DIR_HEAD);const recs=dirRecords(head);recs.push(rec(0x0F,le16(mods.length)),rec(0x13,le16(0xFFFF)));
+ for(const[n]of mods){const nb=enc1252(n),nu=u16le(n);recs.push(rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x22,[]),rec(0x2B,[]))}
+ recs.push(rec(0x10,[]));const full=dirBytes(recs);
+ CFB.utils.cfb_add(cfb,'/VBA/dir',ovbaCompress(full));CFB.utils.cfb_add(cfb,'/VBA/_VBA_PROJECT',Uint8Array.from([0xCC,0x61,0xFF,0xFF,0x00,0x00,0x00]));
+ for(const[n,wb]of mods)CFB.utils.cfb_add(cfb,'/VBA/'+n,ovbaCompress(enc1252(docHeader(n,wb))));
+ const L=['ID="{EB435124-C2DB-4658-9476-322ACB5AD73F}"',...mods.map(([n])=>`Document=${n}/&H00000000`),'Name="VBAProject"','HelpContextID="0"','VersionCompatible32="393222000"','CMG="898B506054605460546054"','DPB="7775AEA072606161616161"','GC="6567BCAE449D459D4562"','','[Host Extender Info]','&H00000001={3832D640-CF90-11CF-8E43-00A0C911005A};VBE;&H00000000','&H00000002={00020818-0000-0000-C000-000000000046};Excel8.0;&H00000000','','[Workspace]',...mods.map(([n])=>`${n}=0, 0, 0, 0, C`),''];
+ CFB.utils.cfb_add(cfb,'/PROJECT',enc1252(L.join('\r\n')));const wm=[];for(const[n]of mods)wm.push(...enc1252(n),0,...u16le(n),0,0);wm.push(0,0);CFB.utils.cfb_add(cfb,'/PROJECTwm',Uint8Array.from(wm));
+ return Uint8Array.from(CFB.write(cfb,{type:'array',fileType:'cfb'}))}
+
 /* ================= formas, botões e imagens da folha (desenhos do Excel) ================= */
 let DRW={},CODEN={},VBAP=null,drwBusy=null;const DURL=[];let IMGURL={};
 const SCHEME={dk1:'000000',lt1:'FFFFFF',dk2:'44546A',lt2:'E7E6E6',accent1:'4472C4',accent2:'ED7D31',accent3:'A5A5A5',accent4:'FFC000',accent5:'5B9BD5',accent6:'70AD47',hlink:'0563C1',folHlink:'954F72',tx1:'000000',bg1:'FFFFFF',tx2:'44546A',bg2:'E7E6E6'};
@@ -1600,6 +1646,7 @@ async function loadDrawings(){if(drwBusy){const b0=B;await drwBusy.catch(()=>{})
  const bin=zip.file('xl/vbaProject.bin');if(bin){try{VBAP=vbaParse(await bin.async('uint8array'))}catch(e){console.warn('vba',e);VBAP={err:e.message||String(e),mods:[],subs:[]}}}
  for(const sh of B.sheets){if(B!==b0)return;if(!sh.op)continue;const f=zip.file(sh.op);if(!f)continue;const sx=await f.async('string');const cn=attr((sx.match(/<sheetPr\b[^>]*>/)||[''])[0],'codeName');if(cn)CODEN[cn]=sh.on;
   const rf=zip.file(sh.op.replace(/worksheets\//,'worksheets/_rels/')+'.rels');if(!rf)continue;const rr=await rf.async('string');
+  if(sh.tbl===undefined){const T=[];for(const r of rr.match(/<Relationship\b[^>]*>/g)||[]){if(!/\/table$/.test(attr(r,'Type')||''))continue;const tp=relPath(sh.op,attr(r,'Target'));const tf=zip.file(tp);if(!tf)continue;const tx=await tf.async('string');const t=tblParse(tx,tp);if(t)T.push(t)}sh.tbl=T}
   for(const r of rr.match(/<Relationship\b[^>]*>/g)||[]){if(!/\/drawing$/.test(attr(r,'Type')||''))continue;const dp=relPath(sh.op,attr(r,'Target'));const df=zip.file(dp);if(!df)continue;
    const imgs={};const drf=zip.file(dp.replace(/drawings\//,'drawings/_rels/')+'.rels');if(drf){for(const ir of (await drf.async('string')).match(/<Relationship\b[^>]*>/g)||[]){if(!/\/image$/.test(attr(ir,'Type')||''))continue;const ip=relPath(dp,attr(ir,'Target'));const imf=zip.file(ip);if(!imf)continue;
      const ext=(ip.match(/\.(\w+)$/)||[,'png'])[1].toLowerCase();const u=URL.createObjectURL(new Blob([await imf.async('uint8array')],{type:ext==='svg'?'image/svg+xml':ext==='jpg'||ext==='jpeg'?'image/jpeg':'image/'+ext}));DURL.push(u);IMGURL[dp+'|'+attr(ir,'Id')]=u}}
@@ -1670,7 +1717,10 @@ function vbeInput(){const ta=$('#vbeTa');const m=VBAP.mods.find(x=>x.name===vbeC
 function vbeCompile(quiet){try{VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));if(!quiet)toast('Compilado sem erros de sintaxe.');return true}catch(e){const mm=String(e.desc||e.message).match(/em (\S+), linha (\d+)/);mbDialog('Erro de compilação:\n\n'+(e.desc||e.message),48,'Célula — VBA').then(()=>{if(mm)vbeShow(mm[1],+mm[2])});return false}}
 function vbeNewModule(){let i=1;while(VBAP.mods.some(m=>m.name.toLowerCase()==='modulo'+i))i++;const n='Modulo'+i;(B.vbaAdd=B.vbaAdd||[]).push(n);(B.vbaEdit=B.vbaEdit||{})[n]='Option Explicit\n\n';VBAP.dirty=1;if(VBAP.empty)B.mac=1;VBRT=null;modified=true;vbaApplyEdits();$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(n);saveSoon();
  if(!ORIG||ORIG.ext!=='xlsm')toast('Atenção: só um livro .xlsm guarda macros.')}
-function emptyVBA(){if(!VBAP){VBAP={name:'VBAProject',mods:[],subs:[],frames:{},cp:1252,empty:1};vbaApplyEdits()}}
+function vbaDocNames(){const D=B.vbaDocs||(B.vbaDocs={wb:'EstaPastaDeTrabalho',map:{}});const used=new Set([D.wb.toLowerCase(),...Object.values(D.map).map(x=>x.toLowerCase())]);
+ for(const sh of B.sheets){const key=sh.on||sh.name;if(D.map[key])continue;let cn=Object.keys(CODEN).find(k=>CODEN[k]===key);if(!cn){let n=1;while(used.has(('folha'+n)))n++;cn='Folha'+n}used.add(cn.toLowerCase());D.map[key]=cn}return D}
+function emptyVBA(){if(!VBAP){const D=vbaDocNames();const mk=(n,wb)=>({name:n,kind:'doc',type:'doc',code:docHeader(n,wb),shown:'',stream:n,newDoc:1});
+ VBAP={name:'VBAProject',mods:[mk(D.wb,true),...B.sheets.map(sh=>mk(D.map[sh.on||sh.name],false))],subs:[],frames:{},cp:1252,empty:1};for(const sh of B.sheets)CODEN[D.map[sh.on||sh.name]]=sh.on||sh.name;vbaApplyEdits()}}
 async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}emptyVBA();if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
 function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
@@ -2315,7 +2365,7 @@ class XRange extends XOb{static TN='Range';static DEF='value';static DEFCALL='it
  g_clearformats(){const sh=this.sh;this.eachUsed((r,c)=>{const k=key(r,c),cl=sh.cells[k];if(!cl)return;const v=cl.v;const f=cl.f==='date'||cl.f==='dt'||cl.f==='time'?cl.f:null;sh.cells[k]={v};if(f)sh.cells[k].f=f});xlDirty()}
  g_clearcomments(){}g_clearnotes(){}
  g_delete(a,nm){const sh=this.sh;const[r1,c1,r2,c2]=this.A;if(this.isRows())return xlStruct(sh,'r',r1,r2-r1+1,false);if(this.isCols())return xlStruct(sh,'c',c1,c2-c1+1,false);
-  const shift=tN(nm.shift??(isM(a[0])?-4162:a[0]));this.g_clear();/* deslocar células */const i=sIdx(sh);const moved=[];if(shift===-4159){for(let r=r1;r<=r2;r++)for(let c=c2+1;c<NC;c++){const k=key(r,c);if(sh.cells[k])moved.push([r,c,sh.cells[k]])}}else{for(let c=c1;c<=c2;c++)for(let r=r2+1;r<NR;r++){const k=key(r,c);if(sh.cells[k])moved.push([r,c,sh.cells[k]])}}
+  const shift=tN(nm.shift??(isM(a[0])?-4162:a[0]));this.g_clear();/* deslocar células */const i=sIdx(sh);const moved=[];if(shift===-4159){const U=usedArea(sh);for(let r=r1;r<=Math.min(r2,U[2]);r++)for(let c=c2+1;c<=U[3];c++){const k=key(r,c);if(sh.cells[k])moved.push([r,c,sh.cells[k]])}}else{const U=usedArea(sh);for(let c=c1;c<=Math.min(c2,U[3]);c++)for(let r=r2+1;r<=U[2];r++){const k=key(r,c);if(sh.cells[k])moved.push([r,c,sh.cells[k]])}}
   this.batch(()=>{for(const[r,c]of moved){delete sh.cells[key(r,c)];hset(r,c,null,i)}for(const[r,c,cl]of moved){const nr=shift===-4159?r:r-(r2-r1+1),nc=shift===-4159?c-(c2-c1+1):c;sh.cells[key(nr,nc)]=cl;if(cl.v!==''&&cl.v!=null)hset(nr,nc,cl,i)}});xlDirty()}
  g_insert(a,nm){const sh=this.sh;const[r1,c1,r2,c2]=this.A;if(this.isRows())return xlStruct(sh,'r',r1,r2-r1+1,true);if(this.isCols())return xlStruct(sh,'c',c1,c2-c1+1,true);throw VBE_(1005,'Inserir células com deslocamento ainda não é suportado; insira linhas ou colunas inteiras')}
  async g_copy(a,nm){const dest=nm.destination??a[0];if(isM(dest)){XL.clip=this;return true}if(!(dest instanceof XRange))throw VBE_(424,'É necessário um intervalo de destino');copyRange(this,dest,'all');return true}
@@ -2367,7 +2417,7 @@ function copyRange(src,dst,what){let[sr1,sc1,sr2,sc2]=src.A;const[dr,dc]=dst.A;c
  dst.batch(()=>{for(const[rr,cc,cl,val]of buf){const r=dr+rr,c=dc+cc;if(r>=NR||c>=NC)continue;const k=key(r,c);
   if(what==='none')continue;if(what==='values'){writeCell(D,r,c,val);continue}if(what==='valnum'){const n=cl?{...JSON.parse(JSON.stringify(cl)),v:''}:null;if(n){delete n._s;delete n._f;D.cells[k]=n}else delete D.cells[k];writeCell(D,r,c,val);continue}
   if(what==='formats'){const cur=D.cells[k];const v=cur?cur.v:'';const n=cl?{...cl,v}:{v};delete n._s;delete n._f;if(n.v===''&&Object.keys(n).length===1)delete D.cells[k];else D.cells[k]=n;continue}
-  if(!cl){if(D.cells[k]){delete D.cells[k];hset(r,c,null,i)}continue}const n={...cl};delete n._s;delete n._f;if(String(n.v)[0]==='=')n.v=shiftF(n.v,dr-sr1,dc-sc1);D.cells[k]=n;hset(r,c,n,i)}});xlDirty()}
+  if(!cl){if(D.cells[k]){delete D.cells[k];hset(r,c,null,i)}continue}const n={...cl};delete n._s;delete n._f;if(String(n.v)[0]==='=')n.v=shiftF(n.v,dr-sr1,dc-sc1);D.cells[k]=n;hset(r,c,n,i);if(n.v!==''&&n.v!=null)tblGrow(D,r,c)}});xlDirty()}
 function selectRange(rg,act){const i=sIdx(rg.sh);if(i!==si){XL.act=i;si=i}const[r1,c1,r2,c2]=rg.A;if(act){const[r,c]=[r1,c1];sel={r1:sel.r1,c1:sel.c1,r2:sel.r2,c2:sel.c2,r,c};if(!(r>=Math.min(sel.r1,sel.r2)&&r<=Math.max(sel.r1,sel.r2)&&c>=Math.min(sel.c1,sel.c2)&&c<=Math.max(sel.c1,sel.c2)))sel={r1:r,c1:c,r2:r,c2:c,r,c}}else sel={r1,c1,r2:Math.min(r2,NR-1),c2:Math.min(c2,NC-1),r:r1,c:c1};XL.sel=true;xlDirty()}
 function xlStruct(sh,kind,a,n,ins){const keep={si,sel:{...sel}};const i=sIdx(sh);si=i;sel={r1:kind==='r'?a:0,c1:kind==='c'?a:0,r2:kind==='r'?a+n-1:NR-1,c2:kind==='c'?a+n-1:NC-1,r:0,c:0};const us=undoS.length;
  try{structOp(kind,ins)}finally{if(undoS.length>us)undoS.length=us;si=keep.si;sel=keep.sel}xlDirty(true);return true}
@@ -2419,6 +2469,36 @@ class XValidation extends XOb{static TN='Validation';constructor(rg){super();thi
  g_ignoreblank(){return true}s_ignoreblank(){}g_incelldropdown(){return true}s_incelldropdown(){}g_showinput(){return true}s_showinput(){}g_showerror(){return true}s_showerror(){}g_value(){return true}}
 class XSink extends XOb{static SINK=true;constructor(tn){super();this.tn=tn}get _tn(){return this.tn}sink(n){return new XSink(n)}}
 class XList extends XOb{static DEF='item';constructor(L,tn){super();this.L=L;this.tn=tn}get _tn(){return this.tn}g_count(){return this.L.length}g_item(a){const i=Math.round(tN(a[0]))-1;if(i<0||i>=this.L.length)throw VBE_(9,'O índice está fora do intervalo');return this.L[i]}_items(){return this.L.slice()}}
+/* ---------- tabelas (ListObjects) ---------- */
+function tblFind(name){for(const sh of B.sheets)for(const t of sh.tbl||[])if(String(t.name).toLowerCase()===String(name).toLowerCase())return{sh,t};return null}
+class XListObjects extends XOb{static TN='ListObjects';static DEF='item';constructor(sh){super();this.sh=sh}get L(){return this.sh.tbl||(this.sh.tbl=[])}
+ g_count(){return this.L.length}g_item(a){const k=a[0];let t;if(typeof k==='string'){t=this.L.find(x=>String(x.name).toLowerCase()===k.toLowerCase())}else t=this.L[Math.round(tN(k))-1];if(!t)throw VBE_(9,'O índice está fora do intervalo');return new XListObject(this.sh,t)}
+ _items(){return this.L.map(t=>new XListObject(this.sh,t))}g_add(){throw VBE_(1005,'Criar tabelas novas a partir de macros ainda não é suportado na Célula')}}
+class XListObject extends XOb{static TN='ListObject';static DEF='name';constructor(sh,t){super();this.sh=sh;this.t=t}
+ get body(){const[r1,c1,r2,c2]=this.t.ref;const b1=r1+(this.t.hdr?1:0),b2=r2-this.t.tot;return[b1,c1,b2,c2]}
+ nrows(){const[b1,c1,b2,c2]=this.body;let n=b2-b1+1;if(n===1){let empty=true;for(let c=c1;c<=c2;c++)if(cellHas(this.sh,b1,c)){empty=false;break}if(empty)n=0}return Math.max(0,n)}
+ g_name(){return this.t.name}s_name(a,v){this.t.name=tS(v);this.t.renamed=1}g_displayname(){return this.t.name}s_displayname(a,v){this.s_name(a,v)}
+ g_range(){return new XRange(this.sh,[this.t.ref.slice()])}g_headerrowrange(){if(!this.t.hdr)return null;const[r1,c1,,c2]=this.t.ref;return new XRange(this.sh,[[r1,c1,r1,c2]])}
+ g_databodyrange(){if(!this.nrows())return null;return new XRange(this.sh,[this.body])}
+ g_totalsrowrange(){if(!this.t.tot)return null;const[,c1,r2,c2]=this.t.ref;return new XRange(this.sh,[[r2,c1,r2,c2]])}
+ g_showtotals(){return!!this.t.tot}s_showtotals(){}g_showheaders(){return this.t.hdr}s_showheaders(){}g_showautofilter(){return true}s_showautofilter(){}g_tablestyle(){return this.t.style}s_tablestyle(a,v){this.t.style=tS(v)}
+ g_parent(){return xSheet(this.sh)}g_listrows(){return new XListRows(this)}g_listcolumns(){return new XListColumns(this)}
+ g_resize(a){const r=a[0];if(!(r instanceof XRange))throw VBE_(13,'Tipo incompatível');const n=r.A;const k=n[3]-n[1]+1;while(this.t.cols.length<k)this.t.cols.push('Coluna'+(this.t.cols.length+1));this.t.cols.length=k;this.t.ref=n.slice();xlDirty(true);return true}
+ g_autofilter(){return new XSink('AutoFilter')}g_sort(){return new XSink('Sort')}g_unlist(){throw VBE_(1005,'Unlist ainda não é suportado na Célula')}g_delete(){throw VBE_(1005,'Apagar tabelas a partir de macros ainda não é suportado na Célula')}}
+class XListRows extends XOb{static TN='ListRows';static DEF='item';constructor(lo){super();this.lo=lo}
+ g_count(){return this.lo.nrows()}g_item(a){const i=Math.round(tN(a[0]));if(i<1||i>this.lo.nrows())throw VBE_(9,'O índice está fora do intervalo');return new XListRow(this.lo,i)}_items(){const n=this.lo.nrows();const L=[];for(let i=1;i<=n;i++)L.push(new XListRow(this.lo,i));return L}
+ g_add(a,nm){const lo=this.lo,t=lo.t,sh=lo.sh;const n=lo.nrows();let pos=nm.position??a[0];pos=isM(pos)?n+1:Math.round(tN(pos));if(pos<1||pos>n+1)throw VBE_(9,'O índice está fora do intervalo');
+  const[b1,c1,b2,c2]=lo.body;if(n===0)return new XListRow(lo,1);const at=b1+pos-1;
+  let free=true;if(pos===n+1){for(let c=c1;c<=c2;c++)if(cellHas(sh,b2+1+t.tot,c)){free=false;break}}else free=false;
+  if(free&&!t.tot){t.ref[2]++;tblBand=null}else{xlStruct(sh,'r',at,1,true);if(pos===n+1&&t.ref[2]<at)t.ref[2]=at}
+  /* copiar formatos/fórmulas da linha acima, como o Excel */const src=at-1>=b1?at-1:null;if(src!=null){const i=sIdx(sh);for(let c=c1;c<=c2;c++){const cl=sh.cells[key(src,c)];if(!cl)continue;const nc={...JSON.parse(JSON.stringify(cl)),v:''};delete nc._s;delete nc._f;if(String(cl.v)[0]==='=')nc.v=shiftF(cl.v,1,0);if(nc.v!==''||Object.keys(nc).length>1){sh.cells[key(at,c)]=nc;hset(at,c,nc.v===''?null:nc,i)}}}
+  xlDirty(true);return new XListRow(lo,pos)}}
+class XListRow extends XOb{static TN='ListRow';constructor(lo,i){super();this.lo=lo;this.i=i}g_index(){return this.i}g_range(){const[b1,c1,,c2]=this.lo.body;const r=b1+this.i-1;return new XRange(this.lo.sh,[[r,c1,r,c2]])}g_delete(){const[b1]=this.lo.body;xlStruct(this.lo.sh,'r',b1+this.i-1,1,false);return true}g_parent(){return this.lo}}
+class XListColumns extends XOb{static TN='ListColumns';static DEF='item';constructor(lo){super();this.lo=lo}g_count(){return this.lo.t.cols.length}
+ g_item(a){const k=a[0];let i;if(typeof k==='string')i=this.lo.t.cols.findIndex(n=>n.toLowerCase()===k.toLowerCase())+1;else i=Math.round(tN(k));if(i<1||i>this.lo.t.cols.length)throw VBE_(9,'O índice está fora do intervalo');return new XListColumn(this.lo,i)}
+ _items(){return this.lo.t.cols.map((_,i)=>new XListColumn(this.lo,i+1))}g_add(a,nm){const lo=this.lo;const c=lo.t.ref[3]+1;lo.t.ref[3]=c;lo.t.cols.push('Coluna'+(lo.t.cols.length+1));return new XListColumn(lo,lo.t.cols.length)}}
+class XListColumn extends XOb{static TN='ListColumn';constructor(lo,i){super();this.lo=lo;this.i=i}g_index(){return this.i}g_name(){return this.lo.t.cols[this.i-1]}s_name(a,v){const t=this.lo.t;t.cols[this.i-1]=tS(v);if(t.hdr)writeCell(this.lo.sh,t.ref[0],t.ref[1]+this.i-1,tS(v))}
+ g_range(){const[r1,c1,r2]=this.lo.t.ref;const c=c1+this.i-1;return new XRange(this.lo.sh,[[r1,c,r2,c]])}g_databodyrange(){if(!this.lo.nrows())return null;const[b1,c1,b2]=this.lo.body;const c=c1+this.i-1;return new XRange(this.lo.sh,[[b1,c,b2,c]])}g_parent(){return this.lo}}
 /* ---------- folhas ---------- */
 const XSH=new WeakMap();function xSheet(sh){let o=XSH.get(sh);if(!o){o=new XSheet(sh);XSH.set(sh,o)}return o}
 class XSheet extends XOb{static TN='Worksheet';constructor(sh){super();this.sh=sh}
@@ -2446,7 +2526,7 @@ class XSheet extends XOb{static TN='Worksheet';constructor(sh){super();this.sh=s
  g_calculate(){}g_enablecalculation(){return true}s_enablecalculation(){}g_displaypagebreaks(){return false}s_displaypagebreaks(){}g_scrollarea(){return''}s_scrollarea(){}g_hpagebreaks(){return new XList([],'HPageBreaks')}g_vpagebreaks(){return new XList([],'VPageBreaks')}g_resetallpagebreaks(){}
  g_printout(a,nm){queuePrint(this.sh,tN(nm.copies??(isM(a[2])?1:a[2])));return true}g_printpreview(){queuePrint(this.sh,1);return true}g_exportasfixedformat(){queuePrint(this.sh,1);toast('Na janela de impressão escolha «Guardar como PDF».');return true}
  g_next(){const i=sIdx(this.sh);return B.sheets[i+1]?xSheet(B.sheets[i+1]):null}g_previous(){const i=sIdx(this.sh);return i>0?xSheet(B.sheets[i-1]):null}
- g_type(){return-4167}g_names(){return XWB.g_names()}g_hyperlinks(){return new XList([],'Hyperlinks')}g_comments(){return new XList([],'Comments')}g_listobjects(){return new XList([],'ListObjects')}g_chartobjects(){return new XList([],'ChartObjects')}g_oleobjects(){return new XList([],'OLEObjects')}
+ g_type(){return-4167}g_names(){return XWB.g_names()}g_hyperlinks(){return new XList([],'Hyperlinks')}g_comments(){return new XList([],'Comments')}g_listobjects(a){const L=new XListObjects(this.sh);return a&&a.length?L.g_item(a):L}g_chartobjects(){return new XList([],'ChartObjects')}g_oleobjects(){return new XList([],'OLEObjects')}
  g_paste(){throw VBE_(1005,'Worksheet.Paste não é suportado; use Range.Copy Destination:=')}g_evaluate(a){return evalXL(tS(a[0]),this.sh)}
  g_autofiltermode(){return!!this.sh.af}s_autofiltermode(a,v){if(!tB(v)){afClear(this.sh);xlDirty(true)}}g_showalldata(){if(this.sh.afHid){const af=this.sh.af;afClear(this.sh);this.sh.af=af;xlDirty(true)}}g_filtermode(){return!!this.sh.afHid}}
 class XTab extends XOb{static TN='Tab';constructor(sh){super();this.sh=sh}g_color(){return this.sh.tc?hex2bgr(this.sh.tc):-4142}s_color(a,v){const n=tN(v);if(n===-4142||n===0&&false)delete this.sh.tc;else this.sh.tc=bgr2hex(n);XL.tabs=true}g_colorindex(){return-4142}s_colorindex(a,v){const h=CIDX[tN(v)];if(h)this.sh.tc=h;else delete this.sh.tc;XL.tabs=true}g_themecolor(){return 0}s_themecolor(){}g_tintandshade(){return 0}s_tintandshade(){}}
@@ -2859,7 +2939,7 @@ function dCtlHtml(c,ox,oy){const k=dKind(c);const u=c._u=c._u||('u'+Math.random(
  else if(k==='scr'){const h=c.w>c.h;inner=`<div class="dsc${h?' h':''}"><i>${h?'◂':'▴'}</i><i>${h?'▸':'▾'}</i></div>`}
  else if(k==='spn'){const h=c.w>c.h;inner=`<div class="dsc dsn${h?' h':''}"><i>${h?'◂':'▴'}</i><i>${h?'▸':'▾'}</i></div>`}
  else if(k==='frm'){inner=`<fieldset class="df" style="background:${back}"><legend>${cap}</legend></fieldset>`+(c.kids||(c.kids=[])).map(x=>dCtlHtml(x,0,6)).join('')}
- else if(k==='mp'){const pi=Math.min(DS.pg[u]||0,(c.pages||[]).length-1);inner=`<div class="dmt">${(c.pages||[]).map((p,i)=>`<b data-pg="${i}" class="${i===pi?'on':''}">${esc(p.caption||p.name)}</b>`).join('')}</div><div class="dmb"></div>`+((c.pages||[])[pi]?.kids||[]).map(x=>dCtlHtml(x,2,20)).join('')}
+ else if(k==='mp'){const pi=Math.min(DS.pg[u]||0,(c.pages||[]).length-1);inner=`<div class="dmt">${(c.pages||[]).map((p,i)=>`<b data-pg="${i}" class="${i===pi?'on':''}">${esc(p.caption||p.name)}</b>`).join('')}</div><div class="dmb"></div>`+`<div class="dmk" style="position:absolute;left:0;top:${20*DZ}px;right:0;bottom:0">`+((c.pages||[])[pi]?.kids||[]).map(x=>dCtlHtml(x,2,0)).join('')+'</div>'}
  return`<div class="${cls}${DS.sel===c?' sel':''}" data-u="${u}" style="${st}">${inner}</div>`}
 function dZoom(){const cv=$('#vfd .dcv');const z=DS.zm||'1';if(z==='fit'){const aw=cv.clientWidth-34,ah=cv.clientHeight-60;DZ=Math.max(0.3,Math.min(aw/DS.ds.w,ah/DS.ds.h,8/3))}else DZ=4/3*+z}
 function dRender(){DS.map.clear();const ds=DS.ds;dZoom();const fb=dColor(ds.back,0x8000000F);const cv=$('#vfd .dcv');const sx=cv.scrollLeft,sy=cv.scrollTop;
@@ -2869,7 +2949,7 @@ function dHandles(){document.querySelectorAll('#vfd .dh').forEach(h=>h.remove())
 function dParentOf(c){let r=null;dAll(DS.ds,(x,par,L)=>{if(x===c)r={par,L}});return r}
 function dOrigin(c){/* posição absoluta (pt) da origem do contentor de c */let ox=0,oy=0;let p=dParentOf(c)?.par;while(p){const k=dKind(p);const pp=dParentOf(p);ox+=p.left+(k==='mp'?2:0);oy+=p.top+(k==='mp'?20:6);p=pp?.par}return[ox,oy]}
 function dContainerAt(x,y,skip){/* contentor mais interior (moldura ou página) sob o ponto absoluto x,y */let best={L:DS.ds.ctls,ox:0,oy:0,par:null};
- const go=(L,ox,oy)=>{for(const c of L){if(c===skip)continue;const k=dKind(c);if(k!=='frm'&&k!=='mp')continue;const ax=ox+c.left,ay=oy+c.top;if(x>=ax&&x<=ax+c.w&&y>=ay&&y<=ay+c.h){if(k==='frm'){best={L:c.kids||(c.kids=[]),ox:ax,oy:ay+6,par:c};go(c.kids,ax,ay+6)}else{const pi=Math.min(DS.pg[c._u]||0,(c.pages||[]).length-1);const pg=(c.pages||[])[pi];if(pg){best={L:pg.kids||(pg.kids=[]),ox:ax+2,oy:ay+20,par:c};go(pg.kids,ax+2,ay+20)}}}}};go(DS.ds.ctls,0,0);return best}
+ const go=(L,ox,oy)=>{for(const c of L){if(c===skip)continue;const k=dKind(c);if(k!=='frm'&&k!=='mp')continue;const ax=ox+c.left,ay=oy+c.top;if(x>=ax&&x<=ax+c.w&&y>=ay&&y<=ay+c.h){if(k==='frm'){best={L:c.kids||(c.kids=[]),ox:ax,oy:ay+6,par:c};go(c.kids,ax,ay+6)}else{/* MultiPage: o conteúdo das páginas ainda não se edita */}}}};go(DS.ds.ctls,0,0);return best}
 function dPt(e){const r=$('#vfd .dfc').getBoundingClientRect();return[(e.clientX-r.left)/DZ,(e.clientY-r.top)/DZ]}
 function dAdd(k,x,y,w,h){const ct=dContainerAt(x,y,null);const[dw,dh]=DSIZE[k];const c={name:dNewName(k),cls:dCls(k),id:dNextId(),left:Math.max(0,dSnap(x-ct.ox)),top:Math.max(0,dSnap(y-ct.oy)),w:w||dw,h:h||dh,flags:0x33,tab:ct.L.length,vpb:DVPB[k],font:{name:'Tahoma',size:8.25}};
  if(['lbl','chk','opt','tgl','btn','frm'].includes(k))c.caption=c.name;if(['txt','cmb','lst','chk','opt','tgl'].includes(k))c.ds={txt:1,lst:2,cmb:3,chk:4,opt:5,tgl:6}[k];if(k==='scr'||k==='spn'){c.min=0;c.max=k==='scr'?32767:100;c.pos=0;c.small=1}if(k==='frm')c.kids=[];if(k==='lbl'||k==='frm'||k==='btn')c.flags=k==='lbl'?0x32:0x33;
@@ -2902,7 +2982,7 @@ function dPropList(c){const k=c?dKind(c):'form';const P=[];const bit=(f,b)=>({ge
  if(k==='lbl'||k==='txt'){const b=bit('vpb',0x800000);P.push(['WordWrap','bool',b.get,b.set])}
  if(k==='txt'){const b=bit('vpb',0x80000000);P.push(['MultiLine','bool',b.get,b.set],['PasswordChar','text',()=>c.pw?String.fromCharCode(c.pw):'',v=>{if(v)c.pw=v.charCodeAt(0);else delete c.pw}],['MaxLength','num',()=>c.maxlen||0,v=>c.maxlen=v])}
  if(k==='cmb')P.push(['Style','enum',()=>c.style===2||c.ds===7?'2':'0',v=>{c.style=+v;c.ds=+v===2?7:3},[['0','0 - DropDownCombo'],['2','2 - DropDownList']]]);
- if(k==='cmb'||k==='lst')P.push(['RowSource','text',()=>c.rowsrc||'',v=>c.rowsrc=v],['ColumnCount','num',()=>c.cols||1,v=>c.cols=Math.max(1,Math.round(v))],['ColumnHeads','bool',()=>!!((c.vpb??DVPB[k])&0x400),v=>{const cur=c.vpb??DVPB[k];c.vpb=(v?cur|0x400:cur&~0x400)>>>0}],['BoundColumn','num',()=>c.bound||1,v=>c.bound=Math.max(0,Math.round(v))]);
+ if(k==='cmb'||k==='lst')P.push(['RowSource','text',()=>c.rowsrc||'',v=>c.rowsrc=v],['ColumnCount','num',()=>c.cols||1,v=>c.cols=Math.max(1,Math.round(v))],['ColumnWidths','text',()=>c.cw||'',v=>{if(v)c.cw=v;else delete c.cw}],['ColumnHeads','bool',()=>!!((c.vpb??DVPB[k])&0x400),v=>{const cur=c.vpb??DVPB[k];c.vpb=(v?cur|0x400:cur&~0x400)>>>0}],['BoundColumn','num',()=>c.bound||1,v=>c.bound=Math.max(0,Math.round(v))]);
  if(k==='lst')P.push(['MultiSelect','enum',()=>String(c.multi||0),v=>c.multi=+v,[['0','0 - Single'],['1','1 - Multi'],['2','2 - Extended']]]);
  if(k==='opt')P.push(['GroupName','text',()=>c.group||'',v=>c.group=v]);
  if(k==='scr'||k==='spn')P.push(['Min','num',()=>c.min??0,v=>c.min=v],['Max','num',()=>c.max??100,v=>c.max=v],['Value','num',()=>c.pos??0,v=>c.pos=v],['SmallChange','num',()=>c.small??1,v=>c.small=v]);
@@ -2935,7 +3015,8 @@ function dDragInit(){const cv=$('#vfd .dcv');let op=null;
   const h=e.target.closest('.dh');const el=e.target.closest('[data-u]');
   if(h&&DS.sel){const c=DS.sel;op={t:'size',d:h.dataset.h,c,x0:e.clientX,y0:e.clientY,l:c.left,tp:c.top,w:c.w,h:c.h,el:h.parentNode,moved:false};cv.setPointerCapture(e.pointerId);return}
   if(!el){DS.sel=null;dRender();return}
-  const c=DS.map.get(el.dataset.u);const now=Date.now();if(DS.last&&DS.last.c===c&&now-DS.last.t<380){DS.last=null;dCode(c);return}
+  if(e.target.closest('.dmk')){toast('Os controlos dentro de separadores (MultiPage) ainda não se editam no desenhador; pode mover ou redimensionar o MultiPage inteiro.');const mp=e.target.closest('.dmp');if(mp&&mp!==el){}}
+  const c=DS.map.get((e.target.closest('.dmk')?e.target.closest('.dmk').parentNode:el).dataset.u);const now=Date.now();if(DS.last&&DS.last.c===c&&now-DS.last.t<380){DS.last=null;dCode(c);return}
   if(DS.sel!==c){DS.sel=c;document.querySelectorAll('#vfd .dc.sel,#vfd .dfc.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');dHandles();dProps()}
   op={t:'move',c,el,x0:e.clientX,y0:e.clientY,l:c.left,tp:c.top,moved:false};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!op)return;const dx=(e.clientX-(op.x0??op.cx))/DZ,dy=(e.clientY-(op.y0??op.cy))/DZ;
@@ -3068,13 +3149,26 @@ async function pickOpen(){try{const[h]=await showOpenFilePicker(/Android/i.test(
 async function openHandle(h){const f=await h.getFile();const ok=await openFile(f);if(ok){FH=/\.(xlsx|xlsm|csv)$/i.test(h.name)?h:null;FHname=h.name;modified=false;recentAdd(h)}}
 const FTYPES={xlsx:{d:'Livro do Excel',m:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},xlsm:{d:'Livro com Permissão de Macros do Excel',m:'application/vnd.ms-excel.sheet.macroEnabled.12'},csv:{d:'CSV UTF-8 (delimitado por ponto e vírgula)',m:'text/csv'}};
 const extOf=n=>((String(n).match(/\.(xlsx|xlsm|csv)$/i)||[,''])[1]||'').toLowerCase();
+async function vbaInject(z){if(z.file('xl/vbaProject.bin')||!vbaHasNew())return false;let ct=await z.file('[Content_Types].xml').async('string');const rp='xl/_rels/workbook.xml.rels';let rx=await z.file(rp).async('string');
+/* criar o projeto VBA de raiz */await needCFB();const D=vbaDocNames();const W=await wbInfo(z);
+    let wx=await z.file('xl/workbook.xml').async('string');if(/<workbookPr\b/.test(wx)){const m=wx.match(/<workbookPr\b[^>]*?\/?>/)[0];const cn=attr(m,'codeName');if(cn)D.wb=cn;else wx=wx.replace(m,()=>m.replace(/<workbookPr\b/,`<workbookPr codeName="${D.wb}"`))}else wx=wx.replace(/(<workbook\b[^>]*>(?:\s*<fileVersion\b[^>]*\/>)?(?:\s*<fileSharing\b[^>]*\/>)?)/,m0=>m0+`<workbookPr codeName="${D.wb}"/>`);z.file('xl/workbook.xml',wx);
+    for(const ws of W.sheets){const f=z.file(ws.path);if(!f)continue;let x=await f.async('string');const sh=B.sheets.find(s=>(s.on||s.name)===ws.name);const code=sh?D.map[sh.on||sh.name]:null;if(!code)continue;
+     const sp=x.match(/<sheetPr\b[^>]*?\/?>/);if(sp){const cn=attr(sp[0],'codeName');if(cn){D.map[sh.on||sh.name]=cn;continue}x=x.replace(sp[0],()=>sp[0].replace(/<sheetPr\b/,`<sheetPr codeName="${code}"`))}else x=x.replace(/(<worksheet\b[^>]*>)/,m0=>m0+`<sheetPr codeName="${code}"/>`);z.file(ws.path,x)}
+    const docs=[D.wb,...W.sheets.map(ws=>{const sh=B.sheets.find(s=>(s.on||s.name)===ws.name);return sh&&D.map[sh.on||sh.name]}).filter(Boolean)];
+    let bin=newVbaBin(docs[0],docs.slice(1));const P=vbaParse(bin);for(const m of VBAP.mods)if(!P.mods.find(x=>x.name===m.name)&&m.kind!=='doc')P.mods.push(m);
+    bin=await buildVbaBin(bin,P,{...(B.vbaEdit||{})},B.vbaAdd||[],{edit:B.frmEdit||{},add:B.frmAdd||[]});z.file('xl/vbaProject.bin',bin);
+    ct=ct.replace(/<\/Types>/,()=>'<Override PartName="/xl/vbaProject.bin" ContentType="application/vnd.ms-office.vbaProject"/></Types>');
+    if(!/vbaProject\.bin/.test(rx))rx=rx.replace(/<\/Relationships>/,()=>'<Relationship Id="rIdVBA1" Type="http://schemas.microsoft.com/office/2006/relationships/vbaProject" Target="vbaProject.bin"/></Relationships>')
+ z.file('[Content_Types].xml',ct);z.file(rp,rx);return true}
+function vbaHasNew(){return!!(VBAP&&((B.vbaEdit&&Object.keys(B.vbaEdit).some(k=>B.vbaEdit[k]))||(B.vbaAdd&&B.vbaAdd.length)||(B.frmAdd&&B.frmAdd.length)))}
 async function convertBytes(bytes,from,to){if(from===to)return bytes;await needZ();const z=await JSZip.loadAsync(bytes,{createFolders:false});let ct=await z.file('[Content_Types].xml').async('string');const rp='xl/_rels/workbook.xml.rels';let rx=await z.file(rp).async('string');
  if(to==='xlsx'){for(const p of['xl/vbaProject.bin','xl/vbaProjectSignature.bin','xl/vbaProjectSignatureAgile.bin'])z.remove(p);ct=ct.replace(/<Override\b[^>]*vbaProject[^>]*\/>/gi,'').replace('application/vnd.ms-excel.sheet.macroEnabled.main+xml','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml');rx=rx.replace(/<Relationship\b[^>]*vbaProject[^>]*\/>/gi,'')}
- else ct=ct.replace('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml','application/vnd.ms-excel.sheet.macroEnabled.main+xml');
- z.file('[Content_Types].xml',ct);z.file(rp,rx);for(const p of Object.keys(z.files))if(z.files[p].dir)delete z.files[p];return z.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}})}
+ else{ct=ct.replace('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml','application/vnd.ms-excel.sheet.macroEnabled.main+xml');
+}
+ z.file('[Content_Types].xml',ct);z.file(rp,rx);if(to==='xlsm')await vbaInject(z);for(const p of Object.keys(z.files))if(z.files[p].dir)delete z.files[p];return z.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}})}
 async function bytesFor(ext){if(ext==='csv'){if(B.sheets.length>1)toast('Atenção: num CSV só fica guardada a folha atual.');return{data:csvText()}}const r=await bookBytes();let b=r.bytes;
  if(r.ext!==ext){if(r.ext==='xlsm'&&ext==='xlsx'){const ok=await mbDialog('Não é possível guardar as seguintes funcionalidades em livros sem macros:\n\n• Projeto VB\n\nPara guardar um ficheiro com estas funcionalidades, clique em Não e escolha um tipo de ficheiro com permissão de macros.\nPara continuar a guardar como livro sem macros, clique em Sim.',4+48,'Célula');if(ok!==6)return null}
-  if(ext==='xlsm'&&(B.vbaAdd||[]).length&&r.ext!=='xlsm')toast('Atenção: as macros criadas neste livro ainda não ficam guardadas num livro convertido para .xlsm.');b=await convertBytes(b,r.ext,ext)}
+  b=await convertBytes(b,r.ext,ext);if(ext==='xlsm'&&r.O&&vbaHasNew())r.O._vba=1}
  return{data:new Blob([b]),r,b,ext}}
 function afterSaveAs(res){if(!res||!res.r)return;if(res.r.O)afterPatched(res.r.O,res.r.bytes);if(res.r.ext!==res.ext&&res.r.O){ORIG=res.r.O;ORIG.bytes=res.b;ORIG.ext=res.ext;origPut(ORIG);if(res.ext==='xlsx'){VBAP=null;VBRT=null;B.mac=0;B.vbaEdit={};B.vbaAdd=[];B.frmEdit={};B.frmAdd=[];macBar(false);closeForms()}}}
 async function writeTo(h){const ext=extOf(h.name)||'xlsx';const res=await bytesFor(ext);if(!res)return false;const w=await h.createWritable();await w.write(res.data);await w.close();afterSaveAs(res);return true}
