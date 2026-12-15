@@ -297,7 +297,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 19:37</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:31</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1468,7 +1468,7 @@ function vbeTree(){const P=VBAP;const g={doc:[],frm:[],std:[],cls:[]};P.mods.for
 function vbaSubs(P){const subs=[];P.mods.forEach(m=>{const re=/^[ \t]*((?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*\(([^)]*)\)/gim;let x;while((x=re.exec(m.shown))){subs.push({mod:m.name,kind:m.kind,name:x[3],type:x[2],priv:/private/i.test(x[1]||''),args:x[4].trim(),line:m.shown.slice(0,x.index).split('\n').length})}});P.subs=subs}
 function vbaApplyEdits(){if(!VBAP||VBAP.err)return;for(const n of B.vbaAdd||[])if(!VBAP.mods.find(m=>m.name===n))VBAP.mods.push({name:n,kind:'std',type:'std',code:'',shown:'',stream:n,added:1});
  for(const n in B.vbaEdit||{}){const m=VBAP.mods.find(m=>m.name===n);if(m)m.shown=B.vbaEdit[n]}vbaSubs(VBAP)}
-function vbeShow(name,line){const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];if(!m)return;vbeCur=m.name;
+function vbeShow(name,line){const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];$('#vbeTa').disabled=!m;if(!m){vbeCur=null;$('#vbeTree').innerHTML=vbeTree();$('#vbeMod').innerHTML='';$('#vbeProc').innerHTML='';$('#vbeTa').value='';$('#vbeHl').textContent="' Este livro ainda não tem macros.\n' Toque em «Inserir Módulo» para criar uma.";$('#vbeTitle').textContent='(sem módulos)';$('#vbeSt').textContent=ORIG&&ORIG.ext==='xlsm'?'':'Para guardar macros no ficheiro, o livro tem de ser .xlsm.';return}vbeCur=m.name;
  $('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=m.name;vbeProcs(m);
  const ta=$('#vbeTa');ta.value=m.shown;vbeHl();$('#vbeTitle').textContent=`${m.name} (Código)`;vbeStat(m);
  if(line){const L=m.shown.split('\n');let pos=0;for(let i=0;i<line-1&&i<L.length;i++)pos+=L[i].length+1;const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;ta.scrollTop=Math.max(0,(line-1)*lh-ta.clientHeight/3);ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos+(L[line-1]||'').length);vbeSync()}else{ta.scrollTop=0;vbeSync()}
@@ -1480,9 +1480,10 @@ function vbeSync(){const ta=$('#vbeTa'),h=$('#vbeHl');h.scrollTop=ta.scrollTop;h
 let vbeT=null;
 function vbeInput(){const ta=$('#vbeTa');const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m)return;m.shown=ta.value;(B.vbaEdit=B.vbaEdit||{})[m.name]=ta.value;VBAP.dirty=1;VBRT=null;modified=true;vbeHl();vbeSync();clearTimeout(vbeT);vbeT=setTimeout(()=>{vbaSubs(VBAP);vbeProcs(m);vbeStat(m);saveSoon()},500)}
 function vbeCompile(quiet){try{VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));if(!quiet)toast('Compilado sem erros de sintaxe.');return true}catch(e){const mm=String(e.desc||e.message).match(/em (\S+), linha (\d+)/);mbDialog('Erro de compilação:\n\n'+(e.desc||e.message),48,'Célula — VBA').then(()=>{if(mm)vbeShow(mm[1],+mm[2])});return false}}
-function vbeNewModule(){let i=1;while(VBAP.mods.some(m=>m.name.toLowerCase()==='modulo'+i))i++;const n='Modulo'+i;(B.vbaAdd=B.vbaAdd||[]).push(n);(B.vbaEdit=B.vbaEdit||{})[n]='Option Explicit\n\n';VBAP.dirty=1;VBRT=null;modified=true;vbaApplyEdits();$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(n);saveSoon();
+function vbeNewModule(){let i=1;while(VBAP.mods.some(m=>m.name.toLowerCase()==='modulo'+i))i++;const n='Modulo'+i;(B.vbaAdd=B.vbaAdd||[]).push(n);(B.vbaEdit=B.vbaEdit||{})[n]='Option Explicit\n\n';VBAP.dirty=1;if(VBAP.empty)B.mac=1;VBRT=null;modified=true;vbaApplyEdits();$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(n);saveSoon();
  if(!ORIG||ORIG.ext!=='xlsm')toast('Atenção: só um livro .xlsm guarda macros.')}
-async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}if(!VBAP)return toast('Este livro não tem macros (VBA). Abra um ficheiro .xlsm para ver o código.');if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
+function emptyVBA(){if(!VBAP){VBAP={name:'VBAProject',mods:[],subs:[],frames:{},cp:1252,empty:1};vbaApplyEdits()}}
+async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}emptyVBA();if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
 function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
 $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)return vbeShow(b.dataset.mod);const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
@@ -1495,7 +1496,7 @@ $('#vbeTa').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();
  else if(e.key==='F5'){e.preventDefault();$('#vbe [data-vb=run]').click()}});
 $('#vbe').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||(e.altKey&&e.key==='F11'))vbeClose()});
 /* ---- caixa Macros (Alt+F8) ---- */
-async function macrosDlg(){if(!VBAP)await loadDrawings();if(!VBAP)return toast('Este livro não tem macros (VBA).');
+async function macrosDlg(){if(!VBAP)await loadDrawings();emptyVBA();
  const L=VBAP.subs.filter(s=>s.type==='Sub'&&!s.priv&&!s.args&&s.kind!=='frm'&&s.kind!=='cls').map(s=>({...s,full:s.kind==='doc'?`${s.mod}.${s.name}`:s.name}));
  dlg.innerHTML=`<h3>Macros<button data-x aria-label="Fechar">✕</button></h3><label>Nome da macro:</label><input type="text" id="mcN" value="${esc(L[0]?.full||'')}"><div class="lst" id="mcL" style="max-height:min(46vh,340px);overflow:auto;border:1px solid var(--ln);border-radius:4px;margin-top:6px">${L.map((s,i)=>`<button data-mc="${i}" style="display:block;width:100%;text-align:left">${esc(s.full)}</button>`).join('')}</div>
  <div class="msg">Macros em: Este Livro · ${L.length} macro(s)</div><div class="bt"><button id="mcE">Editar</button><button class="pr" id="mcR">Executar</button></div>`;dlg.style.display='block';
@@ -2424,7 +2425,7 @@ function xlFlush(force){if(!XL)return;if(!force&&!XL.su)return;if(XL.rebuild)reb
 
 /* ================= executar macros ================= */
 let VBRT=null;
-async function ensureRT(){if(!VBAP)await loadDrawings();if(!VBAP)throw new VErr(1004,'Este livro não tem macros (VBA).');if(VBAP.err)throw new VErr(1004,'Não foi possível ler as macros: '+VBAP.err);
+async function ensureRT(){if(!VBAP)await loadDrawings();if(!VBAP&&B.vbaAdd&&B.vbaAdd.length)emptyVBA();if(!VBAP)throw new VErr(1004,'Este livro não tem macros (VBA).');if(VBAP.err)throw new VErr(1004,'Não foi possível ler as macros: '+VBAP.err);
  if(!VBRT||VBRT.src!==VBAP){const P=VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));VBRT=new VBX.Runtime(P,xlHost);VBRT.src=VBAP}return VBRT}
 async function vbaRun(s,caller){if(XL){toast('Já está a correr uma macro.');return}if(editing)commit(ed.value);
  if(!B.mac){macBar(true);toast('As macros estão desativadas. Toque em «Ativar Conteúdo» na barra amarela.');return}
