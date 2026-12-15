@@ -85,6 +85,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
 #fx{flex:1;height:28px;border:1px solid var(--ln);border-radius:3px;padding:0 8px;background:var(--pn);font-size:14px}
 #nb:focus,#fx:focus{outline:2px solid var(--g);outline-offset:-1px}
 </style>
+<div id="updbar" role="status" style="display:none;align-items:center;gap:10px;padding:6px 12px;background:#dff6dd;color:#0e3a0e;border-bottom:1px solid #9fd89f;font-size:13px;flex-wrap:wrap"><b>Há uma versão nova da Célula.</b><span>O livro aberto fica guardado nesta app.</span><button id="updgo" style="height:28px;padding:0 12px;border:1px solid #107c10;background:#107c10;color:#fff;border-radius:3px;cursor:pointer">Atualizar agora</button><button id="updx" aria-label="Fechar aviso" style="margin-left:auto;background:none;border:0;font-size:16px;cursor:pointer">✕</button></div>
 <div id="macbar" role="alert"><b>⚠ AVISO DE SEGURANÇA</b><span>As macros foram desativadas.</span><button class="on" id="macon">Ativar Conteúdo</button><button class="x" id="macx" aria-label="Fechar aviso">✕</button></div>
 <div id="fb">
   <input id="nb" aria-label="Caixa de nome" value="A1">
@@ -298,7 +299,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:41</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 21:00</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -2699,7 +2700,8 @@ async function closeBook(){if(editing)commit(ed.value);if(B.mac){await ensureRT(
  $('#cyes').onclick=async()=>{dlg.style.display='none';if(FH){await saveFile();if(!modified)blankBook()}else saveAs(B.name||'Livro1',blankBook)}}
 /* ================= app instalada ================= */
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadCtl=!!navigator.serviceWorker.controller;let rl=false;
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||rl)return;if(modified){toast('Há uma versão nova da Célula. Guarde o trabalho e feche e volte a abrir a app.');return}rl=true;location.reload()});
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||rl)return;if(modified||XL||editing){const b=document.getElementById('updbar');if(b)b.style.display='flex';return}rl=true;location.reload()});
+ document.getElementById('updgo').onclick=()=>{if(XL)return toast('Espere que a macro termine.');if(editing)commit(ed.value);try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.getElementById('updx').onclick=()=>{document.getElementById('updbar').style.display='none'};
  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});}
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)openHandle(p.files[0])});
 /* ================= arranque ================= */
