@@ -192,6 +192,7 @@ body.notabs #sh{display:none}
 #vbeHl,#vbeTa{position:absolute;inset:0;margin:0;padding:6px 10px;font:13.5px/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
 #vbeHl{pointer-events:none;overflow:hidden;color:#000;background:#fff}#vbeTa{background:transparent;color:transparent;caret-color:#000;resize:none;outline:none;-webkit-text-fill-color:transparent}
 #vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .cm{color:#008000;font-style:normal}
+.flb{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -297,7 +298,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:36</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:41</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -875,7 +876,7 @@ function act(a,el){switch(a){
  case 'csv':{const sh=S();let mr=-1,mc=-1;for(const k in sh.cells){const[r,c]=pk(k);mr=Math.max(mr,r);mc=Math.max(mc,c)}const L=[];for(let r=0;r<=mr;r++){const row=[];for(let c=0;c<=mc;c++){let t=String(disp(r,c));if(/[;"\n]/.test(t))t='"'+t.replace(/"/g,'""')+'"';row.push(t)}L.push(row.join(';'))}
   try{navigator.clipboard.writeText(L.join('\n')).then(()=>toast('Folha copiada como CSV.'),()=>toast('A cópia foi recusada pelo navegador.'))}catch(e){toast('A cópia foi recusada pelo navegador.')}break}
  case 'openX':FSA?pickOpen():fin.click();break;
- case 'saveAsF':saveAsFile($('#snm')?.value.trim());break;
+ case 'saveAsF':saveTyped($('#snm')?.value.trim()||B.name,$('#sty')?.value||((ORIG&&ORIG.ext)||'xlsx'));break;
  case 'xlsx':saveXlsx();break;
  case 'csvF':giveFile(fname(B.name+(B.sheets.length>1?' - '+S().name:''),'csv'),csvText());break;
  case 'print':doPrint();break;
@@ -908,7 +909,7 @@ function panel(n){document.querySelectorAll('#bs aside [data-p]').forEach(b=>b.c
  inicio:`<h2>Bom dia</h2><div class="crd"><button data-a="newB">${ic('document')}<span>Livro em branco</span></button><button data-a="demo">${ic('table_simple')}<span>Despesas da casa</span></button><button data-p2="abrir">${ic('book_open')}<span>Abrir guardado</span></button></div><h3 style="margin-top:28px;font-weight:400">Recentes</h3>${list}`,
  novo:`<h2>Novo</h2><div class="crd"><button data-a="newB">${ic('document')}<span>Livro em branco</span></button><button data-a="demo">${ic('table_simple')}<span>Despesas da casa</span></button></div>`,
  abrir:`<h2>Abrir</h2><div class="fld"><button class="btn" data-a="openX">Procurar ficheiro no dispositivo…</button></div><p>Abre livros do Excel (.xlsx, .xlsm) e ficheiros CSV. Também pode arrastar um ficheiro para a grelha.</p><h3 style="font-weight:400;margin-top:24px">Guardados na app</h3>${list}`,
- como:`<h2>Guardar como</h2><p>O livro fica guardado neste dispositivo com o nome que escolher.</p><div class="fld"><input type="text" id="snm" aria-label="Nome do livro" value="${esc(B.name||'Livro1')}"><button class="btn" id="sgo">Guardar</button></div><p id="swarn"></p><div class="fld">${FSA?'<button class="btn" data-a="saveAsF">Guardar como ficheiro Excel (.xlsx)…</button>':'<button class="btn sec" id="sxl">Transferir como Livro do Excel (.xlsx)</button>'}</div>${ks2.length?'<h3 style="font-weight:400">Já guardados</h3>'+list:''}`,
+ como:`<h2>Guardar como</h2><label class="flb" for="snm">Nome do ficheiro</label><div class="fld"><input type="text" id="snm" aria-label="Nome do ficheiro" value="${esc(B.name||'Livro1')}"></div><label class="flb" for="sty">Guardar com o tipo</label><div class="fld"><select id="sty" class="sel" style="height:34px;min-width:0;flex:1" aria-label="Tipo de ficheiro">${[['xlsx','Livro do Excel (*.xlsx)'],['xlsm','Livro com Permissão de Macros do Excel (*.xlsm)'],['csv','CSV UTF-8 (delimitado por ponto e vírgula) (*.csv)'],['pdf','PDF (*.pdf)']].map(([v,l])=>`<option value="${v}"${v===((ORIG&&ORIG.ext)||'xlsx')?' selected':''}>${l}</option>`).join('')}</select></div><div class="fld"><button class="btn" id="sfile">${FSA?'Guardar…':'Guardar (transferir)'}</button></div><p id="swarn"></p><h3 style="font-weight:400;margin-top:22px">Guardar só dentro da Célula</h3><p>Fica na lista de livros desta app, sem criar ficheiro.</p><div class="fld"><button class="btn sec" id="sgo">Guardar na Célula</button></div>${ks2.length?'<h3 style="font-weight:400">Já guardados</h3>'+list:''}`,
  imprimir:`<h2>Imprimir</h2><div class="pv"><div class="opt"><button class="btn" data-a="print">Imprimir</button>
   <label>Folha<br><select id="pfo" disabled><option>${esc(S().name)}</option></select></label>
   <label>Orientação<br><select id="por"><option value="v">Vertical</option><option value="h">Horizontal</option></select></label>
@@ -916,7 +917,7 @@ function panel(n){document.querySelectorAll('#bs aside [data-p]').forEach(b=>b.c
   <label><input type="checkbox" id="pgl"> Imprimir linhas de grelha</label></div><div class="pg"></div></div>`,
  exportar:`<h2>Exportar</h2><div class="crd"><button data-a="xlsx">${ic('table')}<span>Livro do Excel (.xlsx)</span></button><button data-a="csvF">${ic('document')}<span>CSV (folha atual)</span></button><button data-a="csv">${ic('copy')}<span>Copiar como CSV</span></button></div><p style="margin-top:20px">O ficheiro .xlsx abre no Excel do PC com as fórmulas, formatos, cores, limites, uniões e larguras.</p>`};
  P.innerHTML=H[n];if(n==='inicio'||n==='abrir')recentHtml().then(h=>{if(h&&document.querySelector('#bs aside .on')?.dataset.p===n){const d=document.createElement('div');d.innerHTML=h;P.querySelector('h2').after(d)}});
- if(n==='como'){const i=$('#snm'),w=$('#swarn');const chk=()=>{w.textContent=lib()[i.value.trim()]&&i.value.trim()!==B.name?'Já existe um livro com este nome: vai ser substituído.':''};i.oninput=chk;chk();$('#sgo').onclick=()=>saveAs(i.value);const sx=$('#sxl');if(sx)sx.onclick=()=>saveXlsx(i.value.trim()||B.name);i.onkeydown=e=>{if(e.key==='Enter')saveAs(i.value)};setTimeout(()=>{i.focus();i.select()},50)}
+ if(n==='como'){const i=$('#snm'),w=$('#swarn');const chk=()=>{w.textContent=lib()[i.value.trim()]&&i.value.trim()!==B.name?'Já existe um livro com este nome: vai ser substituído.':''};i.oninput=chk;chk();$('#sgo').onclick=()=>saveAs(i.value);$('#sfile').onclick=()=>saveTyped(i.value.trim()||B.name,$('#sty').value);i.onkeydown=e=>{if(e.key==='Enter')saveTyped(i.value.trim()||B.name,$('#sty').value)};setTimeout(()=>{i.focus();i.select()},50)}
  if(n==='imprimir'){$('#por').value=po.o;$('#pfit').value=po.fit;$('#pgl').checked=!!po.gl;$('#por').onchange=e=>{po.o=e.target.value;preview()};$('#pfit').onchange=e=>{po.fit=+e.target.value;preview()};$('#pgl').onchange=e=>{po.gl=e.target.checked?1:0;preview()};preview()}}
 $('#bs').addEventListener('click',e=>{const rc=e.target.closest('[data-rec]');if(rc){openRecent(+rc.dataset.rec);return}const p=e.target.closest('[data-p],[data-p2]');if(p){panel(p.dataset.p||p.dataset.p2);return}
  const o=e.target.closest('[data-open]');if(o){const L=lib(),k=o.dataset.open;if(!L[k])return;snap();B=norm(JSON.parse(L[k].d));B.name=k;si=0;rebuild();title();sheets();geo();refresh();go(0,0);$('#bs').classList.remove('on');toast(`«${k}» aberto.`);return}
@@ -2663,13 +2664,26 @@ async function recentAdd(h){try{let L=await recentGet();const same=[];for(const 
 async function canWrite(h){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return await h.requestPermission(o)==='granted'}catch(e){return false}}
 async function pickOpen(){try{const[h]=await showOpenFilePicker(/Android/i.test(navigator.userAgent)?{id:'celula'}:{types:XT,id:'celula',excludeAcceptAllOption:false});await openHandle(h)}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);fin.click()}}}
 async function openHandle(h){const f=await h.getFile();const ok=await openFile(f);if(ok){FH=/\.(xlsx|xlsm|csv)$/i.test(h.name)?h:null;FHname=h.name;modified=false;recentAdd(h)}}
-async function writeTo(h){const isCsv=/\.csv$/i.test(h.name);let data,r=null;if(isCsv)data=csvText();else{r=await bookBytes();if(r.ext==='xlsm'&&!/\.xlsm$/i.test(h.name)){r=null;data=new Blob([await buildXlsx()])}else data=new Blob([r.bytes])}
- const w=await h.createWritable();await w.write(data);await w.close();if(r&&r.O)afterPatched(r.O,r.bytes)}
+const FTYPES={xlsx:{d:'Livro do Excel',m:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'},xlsm:{d:'Livro com Permissão de Macros do Excel',m:'application/vnd.ms-excel.sheet.macroEnabled.12'},csv:{d:'CSV UTF-8 (delimitado por ponto e vírgula)',m:'text/csv'}};
+const extOf=n=>((String(n).match(/\.(xlsx|xlsm|csv)$/i)||[,''])[1]||'').toLowerCase();
+async function convertBytes(bytes,from,to){if(from===to)return bytes;await needZ();const z=await JSZip.loadAsync(bytes,{createFolders:false});let ct=await z.file('[Content_Types].xml').async('string');const rp='xl/_rels/workbook.xml.rels';let rx=await z.file(rp).async('string');
+ if(to==='xlsx'){for(const p of['xl/vbaProject.bin','xl/vbaProjectSignature.bin','xl/vbaProjectSignatureAgile.bin'])z.remove(p);ct=ct.replace(/<Override\b[^>]*vbaProject[^>]*\/>/gi,'').replace('application/vnd.ms-excel.sheet.macroEnabled.main+xml','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml');rx=rx.replace(/<Relationship\b[^>]*vbaProject[^>]*\/>/gi,'')}
+ else ct=ct.replace('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml','application/vnd.ms-excel.sheet.macroEnabled.main+xml');
+ z.file('[Content_Types].xml',ct);z.file(rp,rx);for(const p of Object.keys(z.files))if(z.files[p].dir)delete z.files[p];return z.generateAsync({type:'uint8array',compression:'DEFLATE',compressionOptions:{level:6}})}
+async function bytesFor(ext){if(ext==='csv'){if(B.sheets.length>1)toast('Atenção: num CSV só fica guardada a folha atual.');return{data:csvText()}}const r=await bookBytes();let b=r.bytes;
+ if(r.ext!==ext){if(r.ext==='xlsm'&&ext==='xlsx'){const ok=await mbDialog('Não é possível guardar as seguintes funcionalidades em livros sem macros:\n\n• Projeto VB\n\nPara guardar um ficheiro com estas funcionalidades, clique em Não e escolha um tipo de ficheiro com permissão de macros.\nPara continuar a guardar como livro sem macros, clique em Sim.',4+48,'Célula');if(ok!==6)return null}
+  if(ext==='xlsm'&&(B.vbaAdd||[]).length&&r.ext!=='xlsm')toast('Atenção: as macros criadas neste livro ainda não ficam guardadas num livro convertido para .xlsm.');b=await convertBytes(b,r.ext,ext)}
+ return{data:new Blob([b]),r,b,ext}}
+function afterSaveAs(res){if(!res||!res.r)return;if(res.r.O)afterPatched(res.r.O,res.r.bytes);if(res.r.ext!==res.ext&&res.r.O){ORIG=res.r.O;ORIG.bytes=res.b;ORIG.ext=res.ext;origPut(ORIG);if(res.ext==='xlsx'){VBAP=null;VBRT=null;B.mac=0;B.vbaEdit={};B.vbaAdd=[];macBar(false);closeForms()}}}
+async function writeTo(h){const ext=extOf(h.name)||'xlsx';const res=await bytesFor(ext);if(!res)return false;const w=await h.createWritable();await w.write(res.data);await w.close();afterSaveAs(res);return true}
 async function saveFile(){if(!FH)return false;if(!(await beforeSaveOK(false)))return true;try{if(!(await canWrite(FH))){toast('Sem autorização para gravar no ficheiro. Use «Guardar como».');return true}
  if(/\.csv$/i.test(FH.name)&&B.sheets.length>1)toast('Atenção: num CSV só fica guardada a folha atual.');
  await writeTo(FH);modified=false;save(true);toast(`Guardado em «${FH.name}».`)}catch(e){console.warn(e);toast('Não foi possível gravar: '+(e.message||e))}return true}
-async function saveAsFile(name){if(!(await beforeSaveOK(true)))return;try{const O=await origGet();const ex=O?O.ext:'xlsx';const h=await showSaveFilePicker({suggestedName:fname(name||B.name,ex),types:[ex==='xlsm'?{description:'Livro do Excel com Macros',accept:{'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm']}}:{description:'Livro do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}],id:'celula'});await writeTo(h);FH=h;FHname=h.name;B.name=h.name.replace(/\.[^.]+$/,'');title();modified=false;save(true);recentAdd(h);$('#bs').classList.remove('on');toast(`Guardado em «${h.name}».`)}
+async function saveAsFile(name,ext){if(!(await beforeSaveOK(true)))return;try{const O=await origGet();ext=ext||(O?O.ext:'xlsx');const ft=FTYPES[ext]||FTYPES.xlsx;const h=await showSaveFilePicker({suggestedName:fname(name||B.name,ext),types:[{description:ft.d,accept:{[ft.m]:['.'+ext]}}],id:'celula'});
+  if(!(await writeTo(h)))return;FH=h;FHname=h.name;B.name=h.name.replace(/\.[^.]+$/,'');title();modified=false;save(true);recentAdd(h);$('#bs').classList.remove('on');toast(`Guardado em «${h.name}».`)}
  catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível gravar: '+(e.message||e))}}
+async function saveDownload(name,ext){if(!(await beforeSaveOK(true)))return;try{toast('A preparar o ficheiro…');const res=await bytesFor(ext);if(!res)return;if(await giveFile(fname(name||B.name,ext),res.data instanceof Blob?res.data:new Blob([res.data],{type:'text/csv'}))){afterSaveAs(res);B.name=String(name||B.name);title();$('#bs').classList.remove('on')}}catch(e){console.warn(e);toast('Não foi possível criar o ficheiro: '+(e.message||e))}}
+async function saveTyped(name,ext){if(ext==='pdf'){$('#bs').classList.remove('on');toast('Na janela de impressão escolha «Guardar como PDF».');return doPrint()}if(FSA)return saveAsFile(name,ext);return saveDownload(name,ext)}
 async function openRecent(i){const L=await recentGet();const x=L[i];if(!x)return;try{const o={mode:'readwrite'};let p=await x.h.queryPermission(o);if(p!=='granted')p=await x.h.requestPermission(o);if(p!=='granted'&&(await x.h.queryPermission({mode:'read'}))!=='granted')return toast('Sem autorização para abrir o ficheiro.');await openHandle(x.h)}catch(e){toast('O ficheiro já não está disponível (foi movido ou apagado).')}}
 async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.length)return '';const dt=t=>new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
  return `<h3 style="font-weight:400;margin-top:24px">Ficheiros recentes</h3><div class="lib">${L.map((x,i)=>`<div><b>${esc(x.n)}</b><small>${dt(x.t)}</small><button data-rec="${i}">Abrir</button></div>`).join('')}</div>`}
