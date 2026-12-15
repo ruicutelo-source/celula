@@ -202,11 +202,40 @@ body.notabs #sh{display:none}
 #ufx .ufc .cmb{display:flex;width:100%;height:100%;box-sizing:border-box;border:1px solid #7a7a7a;background:#fff}#ufx .ufc .cmb input{flex:1;min-width:0;border:0;height:100%;padding:0 2px;font:inherit;outline:none;background:transparent}
 #ufx .ufc .cmb .cdd{flex:none;width:17px;border:0;border-left:1px solid #d0d0d0;background:#f0f0f0;padding:0;font-size:11px;cursor:pointer}
 #ufx .cpop{position:absolute;z-index:50;background:#fff;border:1px solid #7a7a7a;max-height:180px;overflow:auto;box-shadow:0 2px 6px rgba(0,0,0,.25);font:inherit}#ufx .cpop>div{display:flex;padding:2px 4px;white-space:nowrap;cursor:default}#ufx .cpop>div.on,#ufx .cpop>div:hover{background:#0078d7;color:#fff}#ufx .cpop span{flex:none;overflow:hidden;padding-right:4px}
+#vfd{flex:1;display:none;flex-direction:column;min-height:0;background:#f0f0f0}
+#vfd .dtb{display:flex;flex-wrap:wrap;gap:2px;padding:3px 4px;border-bottom:1px solid #ccc;background:#f8f8f8;align-items:center}
+#vfd .dtb button{min-width:34px;height:32px;padding:0 6px;border:1px solid #c8c8c8;background:#fff;border-radius:3px;cursor:pointer;font:12px 'Segoe UI',sans-serif;white-space:nowrap}
+#vfd .dtb button.on{background:#cce4f7;border-color:#0078d7}#vfd .dtb .dsp{flex:1}
+#vfd .dmn{flex:1;display:flex;min-height:0}#vfd .dcv{flex:1;overflow:auto;padding:16px;outline:none;background:#e6e6e6}#vfd .dfc,#vfd .dfr,#vfd .dh{touch-action:none}#vfd .dzm{height:32px;margin-left:4px;max-width:none}
+#vfd .dpr{width:270px;overflow:auto;background:#fff;border-left:1px solid #bbb;font:12px 'Segoe UI',sans-serif}#vfd.np .dpr{display:none}
+#vfd .dpr .dps{width:calc(100% - 8px);margin:4px;height:28px;max-width:none}#vfd .dpr table{width:100%;border-collapse:collapse;table-layout:fixed}
+#vfd .dpr th{width:42%;text-align:left;font-weight:400;padding:2px 4px;border:1px solid #e0e0e0;background:#fafafa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vfd .dpr td{padding:0;border:1px solid #e0e0e0}#vfd .dpr td>*{width:100%;height:26px;box-sizing:border-box;border:0;background:#fff;font:inherit;padding:0 4px;max-width:none}#vfd .dpr td>span{display:flex;align-items:center;color:#666}
+#vfd .dpr td button{text-align:left;cursor:pointer}#vfd .dpr td button[data-px]{width:28px;position:absolute;right:0}#vfd .dpr td{position:relative}#vfd .dpr input[type=color]{padding:1px 2px}
+#vfd .dfw{display:inline-block;border:1px solid #7a7a7a;background:#fff;box-shadow:0 4px 14px #0003;user-select:none}
+#vfd .dft{height:26px;display:flex;align-items:center;padding:0 0 0 8px;font:12px 'Segoe UI',sans-serif;background:#fff;border-bottom:1px solid #ddd}#vfd .dft i{margin-left:auto;width:36px;text-align:center;font-style:normal}
+#vfd .dfc{position:relative;background-size:cover;background-image:radial-gradient(#0004 0.7px,transparent 0.8px);background-size:8px 8px;color:#000}
+#vfd .dfc.sel{outline:1px dashed #0078d7;outline-offset:-1px}#vfd .dfr{position:absolute;right:-5px;bottom:-5px;width:10px;height:10px;background:#fff;border:1px solid #333;cursor:nwse-resize;z-index:5}
+#vfd .dc{position:absolute;box-sizing:border-box;cursor:move}#vfd .dc>div,#vfd .dc>fieldset{width:100%;height:100%;box-sizing:border-box;overflow:hidden}
+#vfd .dc.sel{outline:1px dashed #0078d7;outline-offset:1px;z-index:3}
+#vfd .dl{padding:0 1px;line-height:1.2}#vfd .db{display:flex;align-items:center;justify-content:center;border:1px solid #adadad;text-align:center;line-height:1.1}
+#vfd .dt{border:1px solid #7a7a7a;padding:1px 3px;white-space:pre;line-height:1.2}#vfd .dcb{display:flex;padding:0}#vfd .dcb span{flex:1;padding:1px 3px;overflow:hidden}#vfd .dcb i{width:14px;border-left:1px solid #ccc;background:#f0f0f0;font-style:normal;font-size:9px;display:flex;align-items:center;justify-content:center}
+#vfd .dk{display:flex;align-items:center;gap:4px;white-space:nowrap}#vfd .dk b{flex:none;width:11px;height:11px;border:1px solid #333;background:#fff;font-size:9px;line-height:10px;text-align:center}#vfd .dk b.opt{border-radius:50%}
+#vfd .di{border:1px solid #888;background-size:contain;background-repeat:no-repeat;background-position:center}
+#vfd .dsc{display:flex;flex-direction:column;justify-content:space-between;background:#e8e8e8;border:1px solid #bbb}#vfd .dsc.h{flex-direction:row}#vfd .dsc i{font-style:normal;font-size:9px;text-align:center;background:#ddd;min-width:10px;min-height:10px}#vfd .dsn i{flex:1;display:flex;align-items:center;justify-content:center}
+#vfd .df{margin:0;padding:0;border:1px solid #b8b8b8;border-radius:2px;position:absolute;inset:0}#vfd .df legend{font:inherit;padding:0 2px;margin-left:4px}
+#vfd .dmt{height:20px;display:flex;gap:1px}#vfd .dmt b{font-weight:400;border:1px solid #aaa;border-bottom:0;padding:0 6px;background:#e1e1e1;cursor:pointer}#vfd .dmt b.on{background:#fff}#vfd .dmb{position:absolute;top:20px;left:0;right:0;bottom:0;border:1px solid #aaa;background:#fff}
+#vfd .dh{position:absolute;width:12px;height:12px;background:#fff;border:1px solid #0078d7;z-index:6;box-sizing:border-box;touch-action:none}
+#vfd .dh.nw{left:-7px;top:-7px;cursor:nwse-resize}#vfd .dh.n{left:calc(50% - 6px);top:-7px;cursor:ns-resize}#vfd .dh.ne{right:-7px;top:-7px;cursor:nesw-resize}#vfd .dh.e{right:-7px;top:calc(50% - 6px);cursor:ew-resize}
+#vfd .dh.se{right:-7px;bottom:-7px;cursor:nwse-resize}#vfd .dh.s{left:calc(50% - 6px);bottom:-7px;cursor:ns-resize}#vfd .dh.sw{left:-7px;bottom:-7px;cursor:nesw-resize}#vfd .dh.w{left:-7px;top:calc(50% - 6px);cursor:ew-resize}
+#vfd .dgh{position:absolute;border:1px dashed #0078d7;background:#0078d71a;pointer-events:none;z-index:7}
+@media (pointer:coarse){#vfd .dh{width:18px;height:18px}#vfd .dh.nw,#vfd .dh.sw,#vfd .dh.w{left:-10px}#vfd .dh.ne,#vfd .dh.se,#vfd .dh.e{right:-10px}#vfd .dh.nw,#vfd .dh.n,#vfd .dh.ne{top:-10px}#vfd .dh.sw,#vfd .dh.s,#vfd .dh.se{bottom:-10px}#vfd .dh.n,#vfd .dh.s{left:calc(50% - 9px)}#vfd .dh.e,#vfd .dh.w{top:calc(50% - 9px)}}
+@media (max-width:900px){#vfd .dpr{width:220px}}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
-<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="newmod">＋ Inserir Módulo</button></div>
-<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vbeCode"><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div></div></div><div id="vbeSt"></div></section>
+<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="obj">🗔 Objeto / Código</button><button data-vb="newmod">＋ Inserir Módulo</button><button data-vb="newfrm">＋ Inserir UserForm</button></div>
+<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vfd"><div class="dtb"></div><div class="dmn"><div class="dcv" tabindex="0"></div><div class="dpr"></div></div></div><div id="vbeCode"><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div></div></div><div id="vbeSt"></div></section>
 <div id="mbx"></div><div id="ufx"></div>
 <main id="wrap">
   <div id="sz">
@@ -307,7 +336,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 22:02</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 22:37</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1421,7 +1450,7 @@ async function buildVbaBin(origBin,P,edits,added){const cfb=CFB.read(origBin,{ty
  const put=(path,bytes)=>{const e=CFB.find(cfb,path);if(e){e.content=bytes;e.size=bytes.length}else CFB.utils.cfb_add(cfb,path,bytes)};
  const dirE=CFB.find(cfb,V+'/dir');if(!dirE)throw new Error('Diretório VBA em falta');const recs=dirRecords(ovbaDecompress(Uint8Array.from(dirE.content)));
  let nmods=0;for(const r of recs){if(r.id===0x19)nmods++;if(r.id===0x31)r.data=Uint8Array.from(le32(0))}
- for(const m of P.mods){if(added.includes(m.name))continue;const code=edits[m.name]!=null?withAttributes(m,edits[m.name]):(m.code||'').replace(/\r?\n/g,'\r\n');put(V+'/'+(m.stream||m.name),ovbaCompress(enc1252(code)))}
+ for(const m of P.mods){if(added.includes(m.name)||m.added)continue;const code=edits[m.name]!=null?withAttributes(m,edits[m.name]):(m.code||'').replace(/\r?\n/g,'\r\n');put(V+'/'+(m.stream||m.name),ovbaCompress(enc1252(code)))}
  for(const name of added){const code=withAttributes({name,code:''},edits[name]||'');put(V+'/'+name,ovbaCompress(enc1252(code)));
   const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x21,[]),rec(0x2B,le32(0))];
   const ti=recs.findIndex(r=>r.id===0x10);recs.splice(ti<0?recs.length:ti,0,...add)}
@@ -1532,9 +1561,9 @@ function vbeTree(){const P=VBAP;const g={doc:[],frm:[],std:[],cls:[]};P.mods.for
  const grp=(t,a)=>a.length?`<details open><summary>📁 ${t}</summary>${a.sort((x,y)=>x.kind==='doc'&&/^EstaPasta|^ThisWorkbook/i.test(x.name)?1:y.kind==='doc'&&/^EstaPasta|^ThisWorkbook/i.test(y.name)?-1:x.name.localeCompare(y.name)).map(m=>`<button data-mod="${esc(m.name)}" class="${vbeCur===m.name?'on':''}">${m.kind==='frm'?'🗔':m.kind==='doc'?'▦':m.kind==='cls'?'◈':'▤'} ${esc(lbl(m))}</button>`).join('')}</details>`:'';
  return `<details open><summary>🗂 ${esc(P.name)} (${esc(B.name||'Livro')})</summary>${grp('Objetos do Excel',g.doc)}${grp('Formulários',g.frm)}${grp('Módulos',g.std)}${grp('Módulos de Classe',g.cls)}</details>`}
 function vbaSubs(P){const subs=[];P.mods.forEach(m=>{const re=/^[ \t]*((?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*\(([^)]*)\)/gim;let x;while((x=re.exec(m.shown))){subs.push({mod:m.name,kind:m.kind,name:x[3],type:x[2],priv:/private/i.test(x[1]||''),args:x[4].trim(),line:m.shown.slice(0,x.index).split('\n').length})}});P.subs=subs}
-function vbaApplyEdits(){if(!VBAP||VBAP.err)return;for(const n of B.vbaAdd||[])if(!VBAP.mods.find(m=>m.name===n))VBAP.mods.push({name:n,kind:'std',type:'std',code:'',shown:'',stream:n,added:1});
+function vbaApplyEdits(){if(!VBAP||VBAP.err)return;for(const n of B.vbaAdd||[])if(!VBAP.mods.find(m=>m.name===n))VBAP.mods.push({name:n,kind:'std',type:'std',code:'',shown:'',stream:n,added:1});for(const n of B.frmAdd||[])if(!VBAP.mods.find(m=>m.name===n))VBAP.mods.push({name:n,kind:'frm',type:'frm',code:'',shown:'',stream:n,added:1,frmNew:1});VBAP.frames=VBAP.frames||{};for(const n in B.frmEdit||{}){const ds=B.frmEdit[n];const k=n.toLowerCase();const fd=VBAP.frames[k]||(VBAP.frames[k]={});fd.design=ds;fd.cw=ds.w*20;fd.ch=ds.h*20;fd.caption=ds.caption}
  for(const n in B.vbaEdit||{}){const m=VBAP.mods.find(m=>m.name===n);if(m)m.shown=B.vbaEdit[n]}vbaSubs(VBAP)}
-function vbeShow(name,line){const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];$('#vbeTa').disabled=!m;if(!m){vbeCur=null;$('#vbeTree').innerHTML=vbeTree();$('#vbeMod').innerHTML='';$('#vbeProc').innerHTML='';$('#vbeTa').value='';$('#vbeHl').textContent="' Este livro ainda não tem macros.\n' Toque em «Inserir Módulo» para criar uma.";$('#vbeTitle').textContent='(sem módulos)';$('#vbeSt').textContent=ORIG&&ORIG.ext==='xlsm'?'':'Para guardar macros no ficheiro, o livro tem de ser .xlsm.';return}vbeCur=m.name;
+function vbeShow(name,line){if(typeof dHide==='function')dHide();const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];$('#vbeTa').disabled=!m;if(!m){vbeCur=null;$('#vbeTree').innerHTML=vbeTree();$('#vbeMod').innerHTML='';$('#vbeProc').innerHTML='';$('#vbeTa').value='';$('#vbeHl').textContent="' Este livro ainda não tem macros.\n' Toque em «Inserir Módulo» para criar uma.";$('#vbeTitle').textContent='(sem módulos)';$('#vbeSt').textContent=ORIG&&ORIG.ext==='xlsm'?'':'Para guardar macros no ficheiro, o livro tem de ser .xlsm.';return}vbeCur=m.name;
  $('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=m.name;vbeProcs(m);
  const ta=$('#vbeTa');ta.value=m.shown;vbeHl();$('#vbeTitle').textContent=`${m.name} (Código)`;vbeStat(m);
  if(line){const L=m.shown.split('\n');let pos=0;for(let i=0;i<line-1&&i<L.length;i++)pos+=L[i].length+1;const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;ta.scrollTop=Math.max(0,(line-1)*lh-ta.clientHeight/3);ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos+(L[line-1]||'').length);vbeSync()}else{ta.scrollTop=0;vbeSync()}
@@ -1552,9 +1581,9 @@ function emptyVBA(){if(!VBAP){VBAP={name:'VBAProject',mods:[],subs:[],frames:{},
 async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}emptyVBA();if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
 function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
-$('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b)return vbeShow(b.dataset.mod);const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
+$('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b){const m=VBAP.mods.find(x=>x.name===b.dataset.mod);if(m&&m.kind==='frm')return dShow(m.name);return vbeShow(b.dataset.mod)}const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
  if(k==='x')vbeClose();else if(k==='tree')$('#vbe').classList.toggle('tree');else if(k==='run'){const cm=VBAP.mods.find(m=>m.name===vbeCur);if(cm&&cm.kind==='frm'){if(!vbeCompile(true))return;vbeClose();if(!B.mac)B.mac=1;return vbaRun({form:cm.name})}vbaSubs(VBAP);const ta=$('#vbeTa');const ln=ta.value.slice(0,ta.selectionStart).split('\n').length;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop()||VBAP.subs.find(s=>s.mod===vbeCur&&s.line===+$('#vbeProc').value);if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;vbeClose();runMacro(s.mod+'.'+s.name)}
- else if(k==='comp')vbeCompile();else if(k==='newmod')vbeNewModule();
+ else if(k==='comp')vbeCompile();else if(k==='newmod')vbeNewModule();else if(k==='newfrm')vbeNewForm();else if(k==='obj'){const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m||m.kind!=='frm')return toast('Escolha um formulário (UserForm) no projeto.');if($('#vbe').classList.contains('obj'))vbeShow(m.name);else dShow(m.name)}
  else if(k==='find'){const q=prompt('Localizar no projeto:');if(!q)return;const ql=q.toLowerCase();let start=VBAP.mods.findIndex(m=>m.name===vbeCur);for(let n=0;n<VBAP.mods.length;n++){const m=VBAP.mods[(start+n)%VBAP.mods.length];const L=m.shown.split('\n');const i=L.findIndex(l=>l.toLowerCase().includes(ql));if(i>=0){vbeShow(m.name,i+1);return}}toast('Não encontrado.')}});
 $('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeTa').scrollTop=0,vbeSync())};
 $('#vbeTa').addEventListener('input',vbeInput);$('#vbeTa').addEventListener('scroll',vbeSync);
@@ -2542,7 +2571,7 @@ function buildDesigned(f,list,ox,oy,mp,page){for(const c of list){let k=CLSK[c.c
   if(c.back!=null)p.back=c.back|0;if(c.fore!=null)p.fore=c.fore|0;if(c.font&&c.font.name)p.font={name:c.font.name,size:c.font.size||8,bold:!!c.font.b,italic:!!c.font.i,u:!!c.font.u};if(c.font&&c.font.al)p.align=c.font.al===3?2:c.font.al===2?3:1;
   if(c.caption!=null)p.caption=c.caption;else if(['lbl','btn','chk','opt','tgl','frm'].includes(k))p.caption='';
   if(k==='txt'||k==='cmb')p.text=c.value||'';if(k==='chk'||k==='opt'||k==='tgl')p.value=c.value==='1'||c.value==='-1';if(k==='lst'){p.text=c.value||''}if(k==='scr'||k==='spn'){p.min=c.min;p.max=c.max;p.value=c.pos;p.small=c.small}
-  if(c.pw)p.pw=String.fromCharCode(c.pw);if(c.maxlen)p.maxlen=c.maxlen;if(c.group)p.group=c.group;if(c.cols)p.cols=c.cols;if(k==='lst'&&c.multi)p.msel=c.multi;if(c.bound)p.bound=Math.max(0,c.bound-1);if(k==='cmb'&&c.lstyle===0&&c.ds===7)p.style=2;if(c.pic)p.pic=c.pic;if(c.psm!=null)p.psm=c.psm;if(c.border)p.border=c.border;
+  if(c.pw)p.pw=String.fromCharCode(c.pw);if(c.maxlen)p.maxlen=c.maxlen;if(c.group)p.group=c.group;if(c.cols)p.cols=c.cols;if(k==='lst'&&c.multi)p.msel=c.multi;if(c.bound)p.bound=Math.max(0,c.bound-1);if(k==='cmb'&&c.lstyle===0&&c.ds===7)p.style=2;if(c.pic)p.pic=c.pic;if(c.psm!=null)p.psm=c.psm;if(c.border)p.border=c.border;if(c.cw!=null)p.cw=c.cw;if(c.chead)p.chead=true;if(c.style!=null&&k==='cmb')p.style=c.style;
   if(mp){p.mp=mp;p.page=page}f.ctls.push(x);if(c.rowsrc)try{x.s_rowsource([],c.rowsrc)}catch(e){}
   if(k==='frm'&&c.kids)buildDesigned(f,c.kids,p.left,p.top+6,mp,page);
   if(k==='mp'){p.pages=(c.pages||[]).map(pg=>({name:pg.name,caption:pg.caption||pg.name}));p.value=0;(c.pages||[]).forEach((pg,i)=>buildDesigned(f,pg.kids||[],p.left+2,p.top+20,x,i))}}}
@@ -2692,6 +2721,159 @@ class XCtl extends XOb{static TN='Control';static DEF='value';
 VBX.newForm=async(M)=>{const f=new XForm(M,VBRT);await f._init();return f};
 xlHost.formDefault=async(M,rt)=>{let f=FORMDEF.get(M);if(!f||!f.loaded){f=new XForm(M,rt);FORMDEF.set(M,f);await f._init()}return f};
 function closeForms(){for(const f of FORMDEF.values())try{f.hideNow();if(f.win)f.win.remove()}catch(e){}FORMDEF=new Map();$('#ufx').innerHTML='';$('#ufx').style.display='none'}
+
+/* ================= desenhador de formulários (UserForms) ================= */
+const DTOOLS=[['lbl','A','Etiqueta (Label)',21],['txt','ab|','Caixa de texto (TextBox)',23],['cmb','▤▾','Caixa de combinação (ComboBox)',25],['lst','☰','Caixa de listagem (ListBox)',24],['chk','☑','Caixa de verificação (CheckBox)',26],['opt','◉','Botão de opção (OptionButton)',27],['tgl','⏻','Botão de alternar (ToggleButton)',28],['frm','[xyz]','Moldura (Frame)',14],['btn','▭','Botão de comando (CommandButton)',17],['img','🖼','Imagem (Image)',12],['scr','⇕','Barra de deslocamento (ScrollBar)',47],['spn','⬍','Botão de rotação (SpinButton)',16]];
+const DBASE={lbl:'Label',txt:'TextBox',cmb:'ComboBox',lst:'ListBox',chk:'CheckBox',opt:'OptionButton',tgl:'ToggleButton',frm:'Frame',btn:'CommandButton',img:'Image',scr:'ScrollBar',spn:'SpinButton',mp:'MultiPage'};
+const DSIZE={lbl:[72,18],txt:[72,18],cmb:[72,18],lst:[72,72],chk:[108,18],opt:[108,18],tgl:[72,24],frm:[144,72],btn:[72,24],img:[72,72],scr:[12.75,72],spn:[12.75,25.5]};
+const DVPB={lbl:0x0080001B,btn:0x1B,txt:0x2C80481B,cmb:0x2C80481B,lst:0x2C80081B,chk:0x2C80081B,opt:0x2C80081B,tgl:0x2C80081B,frm:0x1B,img:0x1B,scr:0x1B,spn:0x1B};
+const DEVT={btn:'Click',lbl:'Click',frm:'Click',img:'Click',chk:'Click',opt:'Click',tgl:'Click',lst:'Click',txt:'Change',cmb:'Change',scr:'Change',spn:'Change',mp:'Change'};
+const dKind=c=>{let k=CLSK[c.cls];if(c.cls===15)k={1:'txt',2:'lst',3:'cmb',4:'chk',5:'opt',6:'tgl',7:'cmb'}[c.ds]||'txt';return k||'lbl'};
+const DG=6;const dSnap=v=>Math.round(v/DG)*DG;
+let DZ=4/3;const DS={form:null,ds:null,sel:null,tool:null,undo:[],redo:[],map:new Map(),pg:{},last:null};
+function dFrame(name){const fd=(VBAP.frames=VBAP.frames||{})[name.toLowerCase()]||(VBAP.frames[name.toLowerCase()]={caption:name,cw:4800,ch:3600});
+ if(!fd.design)fd.design={w:fd.cw?fd.cw/20:240,h:fd.ch?fd.ch/20:180,caption:fd.caption??name,ctls:[]};if(fd.design.caption==null)fd.design.caption=fd.caption??name;if(!fd.design.w)fd.design.w=fd.cw/20;if(!fd.design.h)fd.design.h=fd.ch/20;return fd}
+function dAll(ds,fn){const go=(L,par)=>{for(const c of L){fn(c,par,L);if(c.kids)go(c.kids,c);if(c.pages)c.pages.forEach(p=>go(p.kids||(p.kids=[]),c))}};go(ds.ctls,null)}
+function dNames(){const s=new Set();dAll(DS.ds,c=>s.add(String(c.name).toLowerCase()));return s}
+function dNewName(k){const s=dNames();let i=1;while(s.has((DBASE[k]+i).toLowerCase()))i++;return DBASE[k]+i}
+function dNextId(){let m=0;dAll(DS.ds,c=>{m=Math.max(m,c.id||0)});return m+1}
+function dCls(k){return{lbl:21,txt:23,cmb:25,lst:24,chk:26,opt:27,tgl:28,frm:14,btn:17,img:12,scr:47,spn:16}[k]}
+function dShow(name){const m=VBAP.mods.find(x=>x.name===name);if(!m||m.kind!=='frm')return;if(DS.form!==name){DS.form=name;DS.tool=null;DS.undo=[];DS.redo=[]}DS.sel=null;
+ const fd=dFrame(name);DS.ds=JSON.parse(JSON.stringify(fd.design,(k,v)=>k==='_u'?undefined:v));
+ vbeCur=name;$('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=name;$('#vbeTitle').textContent=`${name} (UserForm)`;
+ $('#vbe').classList.add('obj');$('#vfd').style.display='flex';$('#vbeCode').style.display='none';if(innerWidth<760)$('#vbe').classList.remove('tree');
+ $('#vbeSt').textContent='Toque num controlo para o selecionar · arraste para mover · cantos para redimensionar · dois toques para o código';dTools();dRender();$('#vfd .dcv').focus({preventScroll:true})}
+function dHide(){$('#vbe').classList.remove('obj');$('#vfd').style.display='none';$('#vbeCode').style.display=''}
+function dCommit(){const fd=dFrame(DS.form);fd.design=JSON.parse(JSON.stringify(DS.ds,(k,v)=>k==='_u'?undefined:v));fd.cw=fd.design.w*20;fd.ch=fd.design.h*20;fd.caption=fd.design.caption;
+ (B.frmEdit=B.frmEdit||{})[DS.form]=fd.design;VBAP.dirty=1;VBRT=null;modified=true;if(B.mac!==1&&VBAP.empty)B.mac=1;saveSoon()}
+function dPush(){DS.undo.push(JSON.stringify(DS.ds));if(DS.undo.length>60)DS.undo.shift();DS.redo=[]}
+function dUndo(r){const a=r?DS.redo:DS.undo,b=r?DS.undo:DS.redo;if(!a.length)return;b.push(JSON.stringify(DS.ds));DS.ds=JSON.parse(a.pop());DS.sel=null;dCommit();dRender()}
+function dTools(){$('#vfd .dtb').innerHTML=`<button data-dt="" class="${DS.tool?'':'on'}" title="Selecionar objetos">↖</button>`+DTOOLS.map(([k,i,t])=>`<button data-dt="${k}" class="${DS.tool===k?'on':''}" title="${t}">${i}</button>`).join('')+
+ `<select class="dzm" title="Zoom">${[['fit','Ajustar'],['0.5','50%'],['0.75','75%'],['1','100%'],['1.25','125%'],['1.5','150%'],['2','200%']].map(([v,t])=>`<option value="${v}"${String(DS.zm||'1')===v?' selected':''}>${t}</option>`).join('')}</select><span class="dsp"></span><button data-da="code" title="Ver código">📝 Código</button><button data-da="dup" title="Duplicar">⧉</button><button data-da="del" title="Eliminar">🗑</button><button data-da="undo" title="Anular">↶</button><button data-da="redo" title="Refazer">↷</button><button data-da="props" class="dpb" title="Propriedades">☷ Propriedades</button>`}
+function dColor(v,def){return vbColor(v==null?def:v)}
+function dFont(c,f){const ft=c.font||f||{name:'Tahoma',size:8.25};return`font-family:'${String(ft.name||'Tahoma').replace(/'/g,'')}',Tahoma,sans-serif;font-size:${(ft.size||8.25)*DZ}px;font-weight:${ft.b?700:400};font-style:${ft.i?'italic':'normal'};text-decoration:${ft.u?'underline':'none'}`}
+function dCtlHtml(c,ox,oy){const k=dKind(c);const u=c._u=c._u||('u'+Math.random().toString(36).slice(2,9));DS.map.set(u,c);
+ const vpb=c.vpb!=null?c.vpb:DVPB[k];const back=dColor(c.back,['txt','cmb','lst'].includes(k)?0x80000005:0x8000000F);const fore=dColor(c.fore,['txt','cmb','lst'].includes(k)?0x80000008:0x80000012);
+ const bs=(vpb&8)?`background:${back};`:'';const al=c.font&&c.font.al===3?'center':c.font&&c.font.al===2?'right':'left';
+ const st=`left:${(ox+c.left)*DZ}px;top:${(oy+c.top)*DZ}px;width:${c.w*DZ}px;height:${c.h*DZ}px;color:${fore};${dFont(c)}`;const cap=esc(c.caption??'');let inner='',cls='dc d'+k;
+ if(k==='lbl')inner=`<div class="dl" style="${bs}text-align:${al};white-space:${(vpb&0x800000)?'pre-wrap':'pre'}">${cap}</div>`;
+ else if(k==='btn'||k==='tgl')inner=`<div class="db" style="background:${back}">${cap}</div>`;
+ else if(k==='txt')inner=`<div class="dt" style="background:${back};text-align:${al}">${c.pw&&c.value?'•'.repeat(String(c.value).length):esc(c.value||'')}</div>`;
+ else if(k==='cmb')inner=`<div class="dt dcb" style="background:${back}"><span>${esc(c.value||'')}</span><i>▾</i></div>`;
+ else if(k==='lst')inner=`<div class="dt" style="background:${back}"></div>`;
+ else if(k==='chk'||k==='opt')inner=`<div class="dk" style="${bs}"><b class="${k}" style="width:${9*DZ}px;height:${9*DZ}px;font-size:${7*DZ}px;line-height:${8*DZ}px">${c.value==='1'||c.value==='-1'?(k==='chk'?'✓':'●'):''}</b><span>${cap}</span></div>`;
+ else if(k==='img')inner=`<div class="di" style="background:${back}${c.pic?`;background-image:url('${c.pic}')`:''}"></div>`;
+ else if(k==='scr'){const h=c.w>c.h;inner=`<div class="dsc${h?' h':''}"><i>${h?'◂':'▴'}</i><i>${h?'▸':'▾'}</i></div>`}
+ else if(k==='spn'){const h=c.w>c.h;inner=`<div class="dsc dsn${h?' h':''}"><i>${h?'◂':'▴'}</i><i>${h?'▸':'▾'}</i></div>`}
+ else if(k==='frm'){inner=`<fieldset class="df" style="background:${back}"><legend>${cap}</legend></fieldset>`+(c.kids||(c.kids=[])).map(x=>dCtlHtml(x,0,6)).join('')}
+ else if(k==='mp'){const pi=Math.min(DS.pg[u]||0,(c.pages||[]).length-1);inner=`<div class="dmt">${(c.pages||[]).map((p,i)=>`<b data-pg="${i}" class="${i===pi?'on':''}">${esc(p.caption||p.name)}</b>`).join('')}</div><div class="dmb"></div>`+((c.pages||[])[pi]?.kids||[]).map(x=>dCtlHtml(x,2,20)).join('')}
+ return`<div class="${cls}${DS.sel===c?' sel':''}" data-u="${u}" style="${st}">${inner}</div>`}
+function dZoom(){const cv=$('#vfd .dcv');const z=DS.zm||'1';if(z==='fit'){const aw=cv.clientWidth-34,ah=cv.clientHeight-60;DZ=Math.max(0.3,Math.min(aw/DS.ds.w,ah/DS.ds.h,8/3))}else DZ=4/3*+z}
+function dRender(){DS.map.clear();const ds=DS.ds;dZoom();const fb=dColor(ds.back,0x8000000F);const cv=$('#vfd .dcv');const sx=cv.scrollLeft,sy=cv.scrollTop;
+ cv.innerHTML=`<div class="dfw" style="width:${ds.w*DZ+2}px"><div class="dft">${esc(ds.caption??DS.form)}<i>✕</i></div><div class="dfc${DS.sel?'':' sel'}" style="width:${ds.w*DZ}px;height:${ds.h*DZ}px;background-color:${fb};${dFont({},ds.font)}${ds.pic?`;background-image:url('${ds.pic}')`:''}">${ds.ctls.map(c=>dCtlHtml(c,0,0)).join('')}<b class="dfr" title="Redimensionar o formulário"></b></div></div>`;
+ cv.scrollLeft=sx;cv.scrollTop=sy;dHandles();dProps()}
+function dHandles(){document.querySelectorAll('#vfd .dh').forEach(h=>h.remove());const c=DS.sel;if(!c)return;const el=$(`#vfd [data-u="${c._u}"]`);if(!el)return;for(const d of['nw','n','ne','e','se','s','sw','w']){const h=document.createElement('b');h.className='dh '+d;h.dataset.h=d;el.appendChild(h)}}
+function dParentOf(c){let r=null;dAll(DS.ds,(x,par,L)=>{if(x===c)r={par,L}});return r}
+function dOrigin(c){/* posição absoluta (pt) da origem do contentor de c */let ox=0,oy=0;let p=dParentOf(c)?.par;while(p){const k=dKind(p);const pp=dParentOf(p);ox+=p.left+(k==='mp'?2:0);oy+=p.top+(k==='mp'?20:6);p=pp?.par}return[ox,oy]}
+function dContainerAt(x,y,skip){/* contentor mais interior (moldura ou página) sob o ponto absoluto x,y */let best={L:DS.ds.ctls,ox:0,oy:0,par:null};
+ const go=(L,ox,oy)=>{for(const c of L){if(c===skip)continue;const k=dKind(c);if(k!=='frm'&&k!=='mp')continue;const ax=ox+c.left,ay=oy+c.top;if(x>=ax&&x<=ax+c.w&&y>=ay&&y<=ay+c.h){if(k==='frm'){best={L:c.kids||(c.kids=[]),ox:ax,oy:ay+6,par:c};go(c.kids,ax,ay+6)}else{const pi=Math.min(DS.pg[c._u]||0,(c.pages||[]).length-1);const pg=(c.pages||[])[pi];if(pg){best={L:pg.kids||(pg.kids=[]),ox:ax+2,oy:ay+20,par:c};go(pg.kids,ax+2,ay+20)}}}}};go(DS.ds.ctls,0,0);return best}
+function dPt(e){const r=$('#vfd .dfc').getBoundingClientRect();return[(e.clientX-r.left)/DZ,(e.clientY-r.top)/DZ]}
+function dAdd(k,x,y,w,h){const ct=dContainerAt(x,y,null);const[dw,dh]=DSIZE[k];const c={name:dNewName(k),cls:dCls(k),id:dNextId(),left:Math.max(0,dSnap(x-ct.ox)),top:Math.max(0,dSnap(y-ct.oy)),w:w||dw,h:h||dh,flags:0x33,tab:ct.L.length,vpb:DVPB[k],font:{name:'Tahoma',size:8.25}};
+ if(['lbl','chk','opt','tgl','btn','frm'].includes(k))c.caption=c.name;if(['txt','cmb','lst','chk','opt','tgl'].includes(k))c.ds={txt:1,lst:2,cmb:3,chk:4,opt:5,tgl:6}[k];if(k==='scr'||k==='spn'){c.min=0;c.max=k==='scr'?32767:100;c.pos=0;c.small=1}if(k==='frm')c.kids=[];if(k==='lbl'||k==='frm'||k==='btn')c.flags=k==='lbl'?0x32:0x33;
+ dPush();ct.L.push(c);DS.sel=c;DS.tool=null;dCommit();dTools();dRender()}
+function dDel(){const c=DS.sel;if(!c)return;const p=dParentOf(c);if(!p)return;dPush();p.L.splice(p.L.indexOf(c),1);DS.sel=null;dCommit();dRender()}
+function dDup(){const c=DS.sel;if(!c)return;const p=dParentOf(c);dPush();const cp=JSON.parse(JSON.stringify(c,(k,v)=>k==='_u'?undefined:v));let id=dNextId();const ren=x=>{x.name=dNewName(dKind(x));x.id=id++;if(x.caption===c.name)x.caption=x.name;(x.kids||[]).forEach(ren);(x.pages||[]).forEach(pg=>(pg.kids||[]).forEach(ren))};
+ const names=dNames();ren(cp);cp.left+=DG*2;cp.top+=DG*2;p.L.push(cp);DS.sel=cp;dCommit();dRender()}
+async function dCode(c){const m=VBAP.mods.find(x=>x.name===DS.form);if(!m)return;const nm=c?c.name:'UserForm';const ev=c?DEVT[dKind(c)]||'Click':'Click';
+ let L=m.shown.split('\n');const re=new RegExp('^\\s*(Private\\s+|Public\\s+)?Sub\\s+'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'_'+ev+'\\s*\\(','i');let i=L.findIndex(l=>re.test(l));
+ if(i<0){while(L.length&&L[L.length-1].trim()==='')L.pop();L.push('','Private Sub '+nm+'_'+ev+'()','    ','End Sub','');m.shown=L.join('\n');(B.vbaEdit=B.vbaEdit||{})[m.name]=m.shown;VBAP.dirty=1;VBRT=null;modified=true;vbaSubs(VBAP);saveSoon();i=L.length-4}
+ dHide();vbeShow(m.name,i+2);const ta=$('#vbeTa');const L2=ta.value.split('\n');let pos=0;for(let j=0;j<i+1;j++)pos+=L2[j].length+1;pos+=(L2[i+1]||'').length;ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos)}
+/* ---------- propriedades ---------- */
+function dHex(v,def){const s=dColor(v,def);const m=/^#([0-9a-f]{6})$/i.exec(s);if(m)return s;const r=/rgb\((\d+),\s*(\d+),\s*(\d+)/.exec(s);return r?'#'+[r[1],r[2],r[3]].map(x=>(+x).toString(16).padStart(2,'0')).join(''):'#f0f0f0'}
+function dBgr(h){const n=parseInt(h.slice(1),16);return((n&255)<<16)|(n&0xFF00)|(n>>16&255)}
+function dPropList(c){const k=c?dKind(c):'form';const P=[];const bit=(f,b)=>({get:()=>!!((c[f]??(f==='vpb'?DVPB[k]:0x33))&b),set:v=>{const cur=c[f]??(f==='vpb'?DVPB[k]:0x33);c[f]=(v?cur|b:cur&~b)>>>0}});
+ if(!c){const d=DS.ds;P.push(['(Name)','ro',()=>DS.form],['Caption','text',()=>d.caption??'',v=>d.caption=v],['Width','num',()=>d.w,v=>d.w=Math.max(30,v)],['Height','num',()=>d.h,v=>d.h=Math.max(30,v)],['BackColor','color',()=>dHex(d.back,0x8000000F),v=>d.back=dBgr(v)],['ForeColor','color',()=>dHex(d.fore,0x80000012),v=>d.fore=dBgr(v)],['Font','font',()=>d.font||{name:'Tahoma',size:8.25},v=>d.font=v],['Picture','pic',()=>d.pic,v=>{if(v)d.pic=v;else delete d.pic}]);return P}
+ P.push(['(Name)','name',()=>c.name,v=>c.name=v]);
+ if(['lbl','btn','chk','opt','tgl','frm'].includes(k))P.push(['Caption','text',()=>c.caption??'',v=>c.caption=v]);
+ if(['txt','cmb'].includes(k))P.push(['Text','text',()=>c.value??'',v=>c.value=v]);
+ if(['chk','opt','tgl'].includes(k))P.push(['Value','bool',()=>c.value==='1'||c.value==='-1',v=>c.value=v?'1':'0']);
+ P.push(['Left','num',()=>c.left,v=>c.left=v],['Top','num',()=>c.top,v=>c.top=v],['Width','num',()=>c.w,v=>c.w=Math.max(3,v)],['Height','num',()=>c.h,v=>c.h=Math.max(3,v)]);
+ if(!['scr','spn','img'].includes(k))P.push(['Font','font',()=>c.font||{name:'Tahoma',size:8.25},v=>c.font=v]);
+ if(['lbl','txt','cmb','chk','opt'].includes(k))P.push(['TextAlign','enum',()=>String(c.font&&c.font.al||1),v=>{c.font=c.font||{name:'Tahoma',size:8.25};c.font.al=+v},[['1','1 - Esquerda'],['3','2 - Centro'],['2','3 - Direita']]]);
+ P.push(['BackColor','color',()=>dHex(c.back,['txt','cmb','lst'].includes(k)?0x80000005:0x8000000F),v=>c.back=dBgr(v)]);
+ if(!['img','scr','spn'].includes(k))P.push(['ForeColor','color',()=>dHex(c.fore,['txt','cmb','lst'].includes(k)?0x80000008:0x80000012),v=>c.fore=dBgr(v)]);
+ if(['lbl','chk','opt'].includes(k)){const b=bit('vpb',8);P.push(['BackStyle','enum',()=>b.get()?'1':'0',v=>b.set(v==='1'),[['0','0 - Transparente'],['1','1 - Opaco']]])}
+ {const b=bit('vpb',2);P.push(['Enabled','bool',b.get,b.set])}
+ if(['txt','cmb'].includes(k)){const b=bit('vpb',4);P.push(['Locked','bool',b.get,b.set])}
+ {const b=bit('flags',2);P.push(['Visible','bool',b.get,b.set])}
+ if(k==='lbl'||k==='txt'){const b=bit('vpb',0x800000);P.push(['WordWrap','bool',b.get,b.set])}
+ if(k==='txt'){const b=bit('vpb',0x80000000);P.push(['MultiLine','bool',b.get,b.set],['PasswordChar','text',()=>c.pw?String.fromCharCode(c.pw):'',v=>{if(v)c.pw=v.charCodeAt(0);else delete c.pw}],['MaxLength','num',()=>c.maxlen||0,v=>c.maxlen=v])}
+ if(k==='cmb')P.push(['Style','enum',()=>c.style===2?'2':'0',v=>c.style=+v,[['0','0 - DropDownCombo'],['2','2 - DropDownList']]]);
+ if(k==='cmb'||k==='lst')P.push(['RowSource','text',()=>c.rowsrc||'',v=>c.rowsrc=v],['ColumnCount','num',()=>c.cols||1,v=>c.cols=Math.max(1,Math.round(v))],['ColumnWidths','text',()=>c.cw||'',v=>c.cw=v],['ColumnHeads','bool',()=>!!c.chead,v=>c.chead=v],['BoundColumn','num',()=>c.bound||1,v=>c.bound=Math.max(0,Math.round(v))]);
+ if(k==='lst')P.push(['MultiSelect','enum',()=>String(c.multi||0),v=>c.multi=+v,[['0','0 - Single'],['1','1 - Multi'],['2','2 - Extended']]]);
+ if(k==='opt')P.push(['GroupName','text',()=>c.group||'',v=>c.group=v]);
+ if(k==='scr'||k==='spn')P.push(['Min','num',()=>c.min??0,v=>c.min=v],['Max','num',()=>c.max??100,v=>c.max=v],['Value','num',()=>c.pos??0,v=>c.pos=v],['SmallChange','num',()=>c.small??1,v=>c.small=v]);
+ if(k==='btn'){const d=bit('flags',4),x=bit('flags',8);P.push(['Default','bool',d.get,d.set],['Cancel','bool',x.get,x.set])}
+ if(k==='img')P.push(['Picture','pic',()=>c.pic,v=>{if(v)c.pic=v;else delete c.pic}],['PictureSizeMode','enum',()=>String(c.psm||0),v=>c.psm=+v,[['0','0 - Clip'],['1','1 - Stretch'],['3','3 - Zoom']]]);
+ {const b=bit('flags',1);if(!['lbl','frm','img'].includes(k))P.push(['TabStop','bool',b.get,b.set])}
+ P.push(['TabIndex','num',()=>c.tab??0,v=>c.tab=Math.max(0,Math.round(v))],['ControlTipText','text',()=>c.tip||'',v=>c.tip=v],['Tag','text',()=>c.tag||'',v=>c.tag=v]);return P}
+function dProps(){const pane=$('#vfd .dpr');const c=DS.sel;const P=dPropList(c);
+ const opts=[`<option value="">${esc(DS.form)} UserForm</option>`];dAll(DS.ds,x=>opts.push(`<option value="${x._u}"${x===c?' selected':''}>${esc(x.name)} ${DBASE[dKind(x)]}</option>`));
+ pane.innerHTML=`<select class="dps">${opts.join('')}</select><table>`+P.map(([n,t,g,s,e],i)=>{const v=g();let inp;
+  if(t==='ro')inp=`<span>${esc(v)}</span>`;else if(t==='bool')inp=`<select data-i="${i}"><option value="1"${v?' selected':''}>True</option><option value="0"${v?'':' selected'}>False</option></select>`;
+  else if(t==='enum')inp=`<select data-i="${i}">${e.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
+  else if(t==='color')inp=`<input type="color" data-i="${i}" value="${v}">`;else if(t==='font')inp=`<button data-i="${i}" data-f="1">${esc(v.name||'Tahoma')} ${+(v.size||8.25).toFixed(2)}${v.b?' N':''}${v.i?' I':''}</button>`;
+  else if(t==='pic')inp=`<button data-i="${i}" data-p="1">${v?'(Bitmap) …':'(Nenhuma) …'}</button>${v?`<button data-i="${i}" data-px="1">✕</button>`:''}`;
+  else inp=`<input type="${t==='num'?'text':'text'}" inputmode="${t==='num'?'decimal':'text'}" data-i="${i}" value="${esc(t==='num'?String(+(+v).toFixed(2)).replace('.',','):v)}">`;
+  return`<tr><th>${n}</th><td>${inp}</td></tr>`}).join('')+'</table>';DS.props=P}
+function dSetProp(i,v){const P=DS.props;const[n,t,,s]=P[i];if(t==='num'){v=parseFloat(String(v).replace(',','.'));if(!isFinite(v)){dProps();return}}
+ if(t==='bool')v=v==='1';if(t==='name'){v=String(v).trim();if(!/^[A-Za-zÀ-ÿ][\wÀ-ÿ]*$/.test(v)){toast('Nome inválido.');dProps();return}if(v.toLowerCase()!==DS.sel.name.toLowerCase()&&dNames().has(v.toLowerCase())){toast('Já existe um controlo com esse nome.');dProps();return}}
+ dPush();s(v);dCommit();dRender()}
+async function dPickFont(i){const P=DS.props;const f={...P[i][2]()};const r=await mbDialog('Tipo de letra (ex.: Tahoma; 9; N; I):',0,'Tipo de letra',{def:`${f.name||'Tahoma'}; ${String(+(f.size||8.25).toFixed(2)).replace('.',',')}${f.b?'; N':''}${f.i?'; I':''}${f.u?'; S':''}`});if(r==null||r===false||r==='')return;
+ const parts=String(r).split(';').map(s=>s.trim());const nf={name:parts[0]||'Tahoma',size:parseFloat((parts[1]||'8.25').replace(',','.'))||8.25,b:parts.some(p=>/^(n|b|negrito|bold)$/i.test(p)),i:parts.some(p=>/^(i|itálico|italic)$/i.test(p)),u:parts.some(p=>/^(s|u|sublinhado|underline)$/i.test(p))};if(f.al)nf.al=f.al;dPush();P[i][3](nf);dCommit();dRender()}
+function dPickPic(i){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{dPush();DS.props[i][3](r.result);dCommit();dRender()};r.readAsDataURL(f)};inp.click()}
+/* ---------- ponteiro ---------- */
+function dDragInit(){const cv=$('#vfd .dcv');let op=null;
+ cv.addEventListener('pointerdown',e=>{if(e.button>0)return;const dfc=e.target.closest('.dfc');const tab=e.target.closest('.dmt b');
+  if(tab){const el=tab.closest('[data-u]');DS.pg[el.dataset.u]=+tab.dataset.pg;dRender();return}
+  if(e.target.closest('.dfr')){op={t:'form',x0:e.clientX,y0:e.clientY,w0:DS.ds.w,h0:DS.ds.h,moved:false};cv.setPointerCapture(e.pointerId);e.preventDefault();return}
+  if(!dfc)return;e.preventDefault();cv.focus({preventScroll:true});const[x,y]=dPt(e);
+  if(DS.tool){op={t:'new',k:DS.tool,x0:x,y0:y,x,y,cx:e.clientX,cy:e.clientY};cv.setPointerCapture(e.pointerId);const g=document.createElement('div');g.className='dgh';dfc.appendChild(g);op.g=g;return}
+  const h=e.target.closest('.dh');const el=e.target.closest('[data-u]');
+  if(h&&DS.sel){const c=DS.sel;op={t:'size',d:h.dataset.h,c,x0:e.clientX,y0:e.clientY,l:c.left,tp:c.top,w:c.w,h:c.h,el:h.parentNode,moved:false};cv.setPointerCapture(e.pointerId);return}
+  if(!el){DS.sel=null;dRender();return}
+  const c=DS.map.get(el.dataset.u);const now=Date.now();if(DS.last&&DS.last.c===c&&now-DS.last.t<380){DS.last=null;dCode(c);return}
+  if(DS.sel!==c){DS.sel=c;document.querySelectorAll('#vfd .dc.sel,#vfd .dfc.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');dHandles();dProps()}
+  op={t:'move',c,el,x0:e.clientX,y0:e.clientY,l:c.left,tp:c.top,moved:false};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!op)return;const dx=(e.clientX-(op.x0??op.cx))/DZ,dy=(e.clientY-(op.y0??op.cy))/DZ;
+  if(op.t==='new'){const[x,y]=dPt(e);op.x=x;op.y=y;const l=Math.min(op.x0,x),t=Math.min(op.y0,y);Object.assign(op.g.style,{left:l*DZ+'px',top:t*DZ+'px',width:Math.abs(x-op.x0)*DZ+'px',height:Math.abs(y-op.y0)*DZ+'px'});return}
+  if(!op.moved&&Math.abs(dx)<2&&Math.abs(dy)<2)return;op.moved=true;
+  if(op.t==='move'){op.el.style.left=(parseFloat(op.el.style.left)-(op.cl??(op.cl=op.l))*DZ+dSnap(op.l+dx)*DZ)+'px';op.cl=dSnap(op.l+dx);op.el.style.top=(parseFloat(op.el.style.top)-(op.ct??(op.ct=op.tp))*DZ+dSnap(op.tp+dy)*DZ)+'px';op.ct=dSnap(op.tp+dy)}
+  else if(op.t==='size'){const d=op.d;let l=op.l,t=op.tp,w=op.w,h=op.h;if(d.includes('e'))w=Math.max(DG,dSnap(op.l+op.w+dx)-op.l);if(d.includes('s'))h=Math.max(DG,dSnap(op.tp+op.h+dy)-op.tp);if(d.includes('w')){l=Math.min(dSnap(op.l+dx),op.l+op.w-DG);w=op.l+op.w-l}if(d.includes('n')){t=Math.min(dSnap(op.tp+dy),op.tp+op.h-DG);h=op.tp+op.h-t}
+   const[ox,oy]=dOrigin(op.c);Object.assign(op.el.style,{left:(ox+l)*DZ+'px',top:(oy+t)*DZ+'px',width:w*DZ+'px',height:h*DZ+'px'});op.nv=[l,t,w,h]}
+  else if(op.t==='form'){op.nv=[Math.max(30,dSnap(op.w0+dx)),Math.max(30,dSnap(op.h0+dy))];const f=$('#vfd .dfc');f.style.width=op.nv[0]*DZ+'px';f.style.height=op.nv[1]*DZ+'px';$('#vfd .dfw').style.width=op.nv[0]*DZ+2+'px'}});
+ const end=e=>{if(!op)return;const o=op;op=null;
+  if(o.t==='new'){o.g.remove();const w=Math.abs(o.x-o.x0),h=Math.abs(o.y-o.y0);if(w>4&&h>4)dAdd(o.k,Math.min(o.x,o.x0),Math.min(o.y,o.y0),Math.max(DG,dSnap(w)),Math.max(DG,dSnap(h)));else dAdd(o.k,o.x0,o.y0);return}
+  if(!o.moved){if(o.t==='move')DS.last={c:o.c,t:Date.now()};return}DS.last=null;
+  if(o.t==='move'){dPush();const c=o.c;const[ox,oy]=dOrigin(c);const ax=ox+o.cl,ay=oy+o.ct;const ct=dContainerAt(ax+1,ay+1,c);const p=dParentOf(c);
+   const inside=x=>{let q=x;while(q){if(q===c)return true;q=dParentOf(q)?.par}return false};
+   if(ct.L!==p.L&&!inside(ct.par)){p.L.splice(p.L.indexOf(c),1);ct.L.push(c);c.left=Math.max(0,dSnap(ax-ct.ox));c.top=Math.max(0,dSnap(ay-ct.oy))}else{c.left=o.cl;c.top=o.ct}dCommit();dRender()}
+  else if(o.t==='size'&&o.nv){dPush();[o.c.left,o.c.top,o.c.w,o.c.h]=o.nv;dCommit();dRender()}
+  else if(o.t==='form'&&o.nv){dPush();[DS.ds.w,DS.ds.h]=o.nv;dCommit();dRender()}};
+ cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ cv.addEventListener('keydown',e=>{if(e.target.closest('.dpr'))return;const c=DS.sel;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();dUndo(e.shiftKey);return}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();dUndo(true);return}
+  if(!c)return;if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();dDel();return}if(e.key==='Enter'){e.preventDefault();dCode(c);return}
+  const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(mv){e.preventDefault();dPush();const st=e.ctrlKey?1:DG;if(e.shiftKey){c.w=Math.max(DG,c.w+mv[0]*st);c.h=Math.max(DG,c.h+mv[1]*st)}else{c.left=Math.max(0,c.left+mv[0]*st);c.top=Math.max(0,c.top+mv[1]*st)}dCommit();dRender()}});
+ $('#vfd .dtb').addEventListener('change',e=>{if(e.target.classList.contains('dzm')){DS.zm=e.target.value;dRender()}});$('#vfd .dtb').addEventListener('click',e=>{const t=e.target.closest('[data-dt]');if(t){DS.tool=t.dataset.dt||null;dTools();return}const a=e.target.closest('[data-da]');if(!a)return;const k=a.dataset.da;
+  if(k==='code')dCode(DS.sel);else if(k==='del')dDel();else if(k==='dup')dDup();else if(k==='undo')dUndo();else if(k==='redo')dUndo(true);else if(k==='props')$('#vfd').classList.toggle('np')});
+ const pr=$('#vfd .dpr');pr.addEventListener('change',e=>{const t=e.target;if(t.classList.contains('dps')){DS.sel=t.value?DS.map.get(t.value):null;dRender();return}if(t.dataset.i!=null&&!t.dataset.f&&!t.dataset.p)dSetProp(+t.dataset.i,t.value)});
+ pr.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();e.target.blur()}});
+ pr.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const i=+b.dataset.i;if(b.dataset.f)dPickFont(i);else if(b.dataset.p)dPickPic(i);else if(b.dataset.px){dPush();DS.props[i][3](null);dCommit();dRender()}})}
+function vbeNewForm(){emptyVBA();let i=1;while(VBAP.mods.some(m=>m.name.toLowerCase()==='userform'+i))i++;const n='UserForm'+i;(B.frmAdd=B.frmAdd||[]).push(n);(B.vbaEdit=B.vbaEdit||{})[n]='';
+ (B.frmEdit=B.frmEdit||{})[n]={w:240,h:180,caption:n,ctls:[]};VBAP.dirty=1;if(VBAP.empty)B.mac=1;VBRT=null;modified=true;vbaApplyEdits();$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');saveSoon();dShow(n);
+ if(!ORIG||ORIG.ext!=='xlsm')toast('Atenção: só um livro .xlsm guarda formulários e macros.')}
+
+dDragInit();
 
 /* ================= eventos do livro e das folhas, segurança das macros, proteção ================= */
 const TRUSTK='celula-trust';
