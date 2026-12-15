@@ -297,7 +297,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:31</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 20:36</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1081,12 +1081,12 @@ function importCsv(file,text){const first=text.split('\n')[0];const sep=(first.m
  const rows=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===sep){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
  if(cur||row.length){row.push(cur);rows.push(row)}const sh={name:file.name.replace(/\.[^.]+$/,'').slice(0,31)||'Folha1',cw:{},rh:{},mg:[],cells:{}};
  rows.slice(0,NR).forEach((r,i)=>r.slice(0,NC).forEach((v,j)=>{if(v!=='')sh.cells[key(i,j)]={v:sep===','?v.replace(/^(-?\d+)\.(\d+)$/,'$1,$2'):v}}));return{v:2,name:sh.name,sheets:[sh]}}
-async function openFile(file){if(!file)return;const t0=Date.now();toast(`A abrir «${file.name}»…`);
+async function openFile(file){if(!file)return;if(!/\.(xlsx|xlsm|csv|txt)$/i.test(file.name)){toast(`«${file.name}» não é um livro do Excel (.xlsx ou .xlsm) nem um ficheiro CSV.`);return false}const t0=Date.now();toast(`A abrir «${file.name}»…`);
  try{let res;if(/\.(csv|txt)$/i.test(file.name)){res={book:importCsv(file,await file.text()),cut:false}}else res=await importXlsx(file);
   snapOK=true;try{snap()}finally{snapOK=false}closeForms();macBar(false);document.body.classList.remove('notabs');B=res.book;ORIG=res.orig||null;DRW={};VBAP=null;VBRT=null;if(ORIG){B.oid=ORIG.id;origPut(ORIG);const fnm=file.name;setTimeout(()=>loadDrawings().then(()=>ensureRT().catch(()=>null)).then(()=>macrosOnOpen(fnm)).catch(e=>console.warn(e)),0)}si=Math.max(0,B.sheets.findIndex(s=>!s.hid));sel={r1:0,c1:0,r2:0,c2:0,r:0,c:0};rebuild();title();sheets();geo();refresh();wrap.scrollTo(0,0);$('#bs').classList.remove('on');
   FH=null;FHname='';const n=B.sheets.reduce((a,s)=>a+Object.keys(s.cells).length,0);toast(`«${file.name}» aberto: ${B.sheets.length} folha(s), ${n} células.${/\.xlsm$/i.test(file.name)?' As macros ficam guardadas no ficheiro; veja o código em Programador → Visual Basic.':''}${res.cut?' Parte do ficheiro ficou de fora (máx. 10 000 linhas e 104 colunas).':''}`);return true}
  catch(e){console.warn(e);toast('Não foi possível abrir: '+(e.message||e));return false}}
-const fin=document.createElement('input');fin.type='file';fin.accept='.xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';fin.style.display='none';document.body.appendChild(fin);
+const fin=document.createElement('input');fin.type='file';fin.accept=/Android/i.test(navigator.userAgent)?'':'.xlsx,.xlsm,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel.sheet.macroEnabled.12';fin.style.display='none';document.body.appendChild(fin);
 fin.onchange=()=>{const f=fin.files[0];fin.value='';openFile(f)};
 wrap.addEventListener('dragover',e=>e.preventDefault());wrap.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f)openFile(f)});
 async function buildXlsx(){await needX();const wb=new ExcelJS.Workbook();wb.creator='Célula';wb.created=new Date();
@@ -2656,12 +2656,12 @@ async function printJobs(jobs){const p=$('#prt');let css='',body='';jobs.forEach
 /* ================= gravar no ficheiro original (app instalada) ================= */
 const FSA='showOpenFilePicker' in window&&window.top===window;
 let FH=null,FHname='',modified=false;
-const XT=[{description:'Livros do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm'],'text/csv':['.csv']}}];
+const XT=[{description:'Livros do Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx'],'application/vnd.ms-excel.sheet.macroEnabled.12':['.xlsm'],'application/vnd.ms-excel.sheet.macroenabled.12':['.xlsm'],'application/octet-stream':['.xlsx','.xlsm'],'application/zip':['.xlsx','.xlsm'],'text/csv':['.csv']}}];
 const idb=()=>new Promise((ok,ko)=>{const r=indexedDB.open('celula-fh',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
 async function recentGet(){try{const db=await idb();return await new Promise(ok=>{const q=db.transaction('h').objectStore('h').get('list');q.onsuccess=()=>ok(q.result||[]);q.onerror=()=>ok([])})}catch(e){return[]}}
 async function recentAdd(h){try{let L=await recentGet();const same=[];for(const x of L){try{if(await x.h.isSameEntry(h))continue}catch(e){}same.push(x)}L=[{n:h.name,h,t:Date.now()},...same].slice(0,10);const db=await idb();db.transaction('h','readwrite').objectStore('h').put(L,'list')}catch(e){}}
 async function canWrite(h){try{const o={mode:'readwrite'};if(await h.queryPermission(o)==='granted')return true;return await h.requestPermission(o)==='granted'}catch(e){return false}}
-async function pickOpen(){try{const[h]=await showOpenFilePicker({types:XT,id:'celula',excludeAcceptAllOption:false});await openHandle(h)}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);fin.click()}}}
+async function pickOpen(){try{const[h]=await showOpenFilePicker(/Android/i.test(navigator.userAgent)?{id:'celula'}:{types:XT,id:'celula',excludeAcceptAllOption:false});await openHandle(h)}catch(e){if(e&&e.name!=='AbortError'){console.warn(e);fin.click()}}}
 async function openHandle(h){const f=await h.getFile();const ok=await openFile(f);if(ok){FH=/\.(xlsx|xlsm|csv)$/i.test(h.name)?h:null;FHname=h.name;modified=false;recentAdd(h)}}
 async function writeTo(h){const isCsv=/\.csv$/i.test(h.name);let data,r=null;if(isCsv)data=csvText();else{r=await bookBytes();if(r.ext==='xlsm'&&!/\.xlsm$/i.test(h.name)){r=null;data=new Blob([await buildXlsx()])}else data=new Blob([r.bytes])}
  const w=await h.createWritable();await w.write(data);await w.close();if(r&&r.O)afterPatched(r.O,r.bytes)}
