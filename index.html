@@ -336,7 +336,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 22:47</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:05</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1533,7 +1533,7 @@ async function buildVbaBin(origBin,P,edits,added,forms){forms=forms||{edit:{},ad
    for(const k of Object.keys(out).sort())put('/'+SN+'/'+k,out[k])}
   for(const name of fAdd){if(forms.edit&&forms.edit[name])continue;const out={'\u0001CompObj':hexB(COMPOBJ_FORM),'\u0003VBFrame':enc1252(vbFrameText(name,{caption:name,cw:4800,ch:3600}))};ofWriteStorage({w:240,h:180,caption:name,ctls:[]},true,out,'',null,()=>false);for(const k of Object.keys(out))put('/'+name+'/'+k,out[k])}
   for(const name of fAdd){const code=withAttributes({name,code:formModuleHeader(name).join('\n')},edits[name]||'');put(V+'/'+name,ovbaCompress(enc1252(code)));
-   const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x22,[]),rec(0x2B,le32(0))];
+   const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x22,[]),rec(0x2B,[])];
    const ti=recs.findIndex(r=>r.id===0x10);recs.splice(ti<0?recs.length:ti,0,...add)}
   if(fAdd.length){/* referência ao MSForms, se faltar */const has=recs.some(r=>r.id===0x16&&/^msforms$/i.test(new TextDecoder('windows-1252').decode(r.data)));
    if(!has){const lib=enc1252('*\\G{0D452EE1-E08F-101A-852E-02608C4D0BB4}#2.0#0#C:\\Windows\\System32\\FM20.DLL#Microsoft Forms 2.0 Object Library');const nm=enc1252('MSForms');
@@ -1541,7 +1541,7 @@ async function buildVbaBin(origBin,P,edits,added,forms){forms=forms||{edit:{},ad
   nmods+=fAdd.length}
  for(const m of P.mods){if(added.includes(m.name)||m.added)continue;const code=edits[m.name]!=null?withAttributes(m,edits[m.name]):(m.code||'').replace(/\r?\n/g,'\r\n');put(V+'/'+(m.stream||m.name),ovbaCompress(enc1252(code)))}
  for(const name of added){const code=withAttributes({name,code:''},edits[name]||'');put(V+'/'+name,ovbaCompress(enc1252(code)));
-  const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x21,[]),rec(0x2B,le32(0))];
+  const nb=enc1252(name),nu=u16le(name);const add=[rec(0x19,nb),rec(0x47,nu),rec(0x1A,nb),rec(0x32,nu),rec(0x1C,[]),rec(0x48,[]),rec(0x31,le32(0)),rec(0x1E,le32(0)),rec(0x2C,le16(0xFFFF)),rec(0x21,[]),rec(0x2B,[])];
   const ti=recs.findIndex(r=>r.id===0x10);recs.splice(ti<0?recs.length:ti,0,...add)}
  const cnt=recs.find(r=>r.id===0x0F);if(cnt)cnt.data=Uint8Array.from(le16(nmods+added.length));
  put(V+'/dir',ovbaCompress(dirBytes(recs)));
