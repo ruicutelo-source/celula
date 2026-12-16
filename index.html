@@ -246,6 +246,11 @@ body.notabs #sh{display:none}
 .xsb .xtr{flex:1;position:relative;align-self:stretch;min-height:0;height:auto}.xsb.h .xtr{height:100%}.xsb.v .xtr{width:100%}.xsb .xth{position:absolute;background:#c2c2c2;border-radius:6px;cursor:pointer}.xsb.v .xth{left:3px;right:3px}.xsb.h .xth{top:3px;bottom:3px}.xsb .xth:hover,.xsb .xth.on{background:#9e9e9e}
 @media (pointer:coarse){.xsb.v button{height:20px}.xsb.h button{width:20px}}
 @media print{.xsb{display:none!important}}
+#vbiL{position:fixed;z-index:45;min-width:200px;max-width:320px;max-height:200px;overflow:auto;background:#fff;border:1px solid #999;box-shadow:0 3px 10px #0003;font:13px Consolas,'Courier New',monospace}
+#vbiL>div{padding:3px 8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:18px}#vbiL>div.on{background:#0078d7;color:#fff}
+#vbiL i{flex:none;width:12px;height:12px;border-radius:2px}#vbiL i.m{background:#3a7bd5}#vbiL i.k{background:#00007f}#vbiL i.f{background:#7a3db8}#vbiL i.v{background:#2e8b57}#vbiL i.t{background:#c07a00}#vbiL i.c{background:#b8860b;border-radius:50%}
+@media (pointer:coarse){#vbiL>div{padding:7px 10px;font-size:14px}}
+#vbiTip{position:fixed;z-index:44;background:#ffffe1;border:1px solid #767676;padding:3px 7px;font:12.5px 'Segoe UI',sans-serif;box-shadow:0 2px 5px #0002;pointer-events:none;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vbiTip b{font-weight:700}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -351,7 +356,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 10:48</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 11:01</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1917,7 +1922,7 @@ let vbeLastLine=-1;
 function vbeLineAt(ta,pos){return ta.value.slice(0,pos).split('\n').length-1}
 function vbePrettyAt(ta,ln){if(ln<0)return;const L=ta.value.split('\n');if(ln>=L.length)return;const names=vbeDeclNames(ta.value);const old=L[ln];let nw=vbePrettyLine(old,names);
  const decl=nw.match(/^(\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*$/);if(decl)nw=decl[1]+'()';
- const bad=nw.match(/^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*(?:\s+[\wÀ-ÿ]+)+)\s*(\(|$)/);if(bad)setTimeout(()=>mbDialog(`Erro de compilação:\n\nO nome «${bad[1]}» tem espaços. Os nomes de procedimentos não podem ter espaços — por exemplo «${bad[1].split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join('')}».`,48,'Célula — VBA'),50);
+ {const bad=nw.match(/^(\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+)([A-Za-zÀ-ÿ_][\wÀ-ÿ]*(?:\s+[\wÀ-ÿ]+)+)\s*(\([^)]*\))?(.*)$/);if(bad){const fixed=bad[2].split(/\s+/).map((w,i)=>i?w[0].toUpperCase()+w.slice(1):w).join('');nw=bad[1]+fixed+(bad[3]||'()')+bad[4];toast(`Os nomes não podem ter espaços: ficou «${fixed}».`)}}
  if(nw===old)return;const s=ta.selectionStart,e=ta.selectionEnd;let st=0;for(let i=0;i<ln;i++)st+=L[i].length+1;L[ln]=nw;ta.value=L.join('\n');const d=nw.length-old.length;const fix=p=>p>st+old.length?p+d:p>st?Math.min(p,st+nw.length):p;ta.setSelectionRange(fix(s),fix(e));vbeInput()}
 function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha anterior e põe «End Sub» */const pos=ta.selectionStart;const ln=vbeLineAt(ta,pos);vbePrettyAt(ta,ln-1);
  const L=ta.value.split('\n');const prev=L[ln-1]||'';const m=prev.match(/^(\s*)(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property)\b(?:\s+(?:Get|Let|Set))?\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ ]*\s*\(.*\)\s*(?:As\s+\w+)?\s*$/i);
@@ -1928,6 +1933,85 @@ function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha ant
  ta.addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||(e.inputType==='insertText'&&e.data==null&&ta.value[ta.selectionStart-1]==='\n')||e.inputType==='insertParagraph')vbeEnter(ta)});
  const chk=()=>{const ln=vbeLineAt(ta,ta.selectionStart);if(vbeLastLine>=0&&ln!==vbeLastLine){const was=vbeLastLine;vbeLastLine=ln;vbePrettyAt(ta,was)}else vbeLastLine=ln};
  ta.addEventListener('keyup',e=>{if(e.key!=='Enter')chk()});ta.addEventListener('click',chk);ta.addEventListener('focus',()=>{vbeLastLine=vbeLineAt(ta,ta.selectionStart)});ta.addEventListener('blur',()=>{if(vbeLastLine>=0)vbePrettyAt(ta,vbeLastLine)})})();
+
+/* ================= editor de VBA: sugestões (lista de membros e informação dos argumentos) ================= */
+const VBI_T={
+ Range:'Activate Address AdvancedFilter AutoFilter AutoFit Borders Calculate Cells Characters Clear ClearComments ClearContents ClearFormats Column ColumnWidth Columns Comment Copy Count CurrentRegion Cut Delete End EntireColumn EntireRow FillDown FillRight Find FindNext Font Formula FormulaLocal FormulaR1C1 HasFormula Height HorizontalAlignment IndentLevel Insert Interior Left ListObject Locked Merge MergeArea MergeCells Name NumberFormat NumberFormatLocal Offset Parent PasteSpecial Resize Row RowHeight Rows Select Sort SpecialCells Text Top UnMerge Value Value2 VerticalAlignment Width Worksheet WrapText',
+ Worksheet:'Activate Calculate Cells Columns Copy Delete Evaluate Index ListObjects Move Name Next Paste PageSetup Parent Previous PrintOut Protect Range Rows Select Shapes ShowAllData AutoFilterMode Tab UsedRange Unprotect Visible CodeName',
+ Workbook:'Activate ActiveSheet Close FullName Name Names Path Save SaveAs SaveCopyAs Saved Sheets Worksheets Protect Unprotect',
+ Application:'ActiveCell ActiveSheet ActiveWorkbook Calculate Calculation CutCopyMode DisplayAlerts DisplayFullScreen EnableEvents InputBox Intersect OnTime Quit Range Run ScreenUpdating Selection StatusBar ThisWorkbook Union UserName Wait WorksheetFunction Workbooks Worksheets',
+ Font:'Bold Color ColorIndex Italic Name Size Strikethrough Underline',Interior:'Color ColorIndex Pattern PatternColor',Borders:'Color LineStyle Weight Item',
+ UserForm:'Caption Controls Height Hide Left Show StartUpPosition Top Width BackColor Repaint',
+ Control:'AddItem BackColor Caption Clear ColumnCount ColumnWidths ControlTipText Enabled Font ForeColor Height Left List ListCount ListIndex Locked MaxLength MultiLine Name RemoveItem RowSource Selected SetFocus TabIndex Tag Text Top Value Visible Width',
+ Err:'Clear Description Number Raise Source',Debug:'Assert Print',Collection:'Add Count Item Remove',Dictionary:'Add CompareMode Count Exists Item Items Key Keys Remove RemoveAll',
+ WorksheetFunction:'Average AverageIf CountA CountBlank CountIf CountIfs Index Large Match Max Median Min Mode Round RoundDown RoundUp Small StDev Sum SumIf SumIfs SumProduct Trim VLookup HLookup XLookup Text Proper',
+ ListObject:'DataBodyRange HeaderRowRange ListColumns ListRows Name Range Resize ShowTotals',Shape:'Delete Fill Height Left Name OnAction TextFrame Top Visible Width',
+ Worksheets:'Add Count Item',Workbooks:'Add Count Item Open'};
+const VBI_RET={Range:{Cells:'Range',Columns:'Range',Rows:'Range',CurrentRegion:'Range',End:'Range',EntireColumn:'Range',EntireRow:'Range',Offset:'Range',Resize:'Range',MergeArea:'Range',SpecialCells:'Range',Find:'Range',Font:'Font',Interior:'Interior',Borders:'Borders',Worksheet:'Worksheet',ListObject:'ListObject'},
+ Worksheet:{Cells:'Range',Columns:'Range',Rows:'Range',Range:'Range',UsedRange:'Range',ListObjects:'ListObject',Shapes:'Shape'},Workbook:{ActiveSheet:'Worksheet',Sheets:'Worksheet',Worksheets:'Worksheet'},
+ Application:{ActiveCell:'Range',ActiveSheet:'Worksheet',ActiveWorkbook:'Workbook',Range:'Range',Selection:'Range',ThisWorkbook:'Workbook',WorksheetFunction:'WorksheetFunction',Worksheets:'Worksheet',Intersect:'Range',Union:'Range'},
+ Control:{Font:'Font'},UserForm:{Controls:'Control'},ListObject:{DataBodyRange:'Range',HeaderRowRange:'Range',Range:'Range'}};
+const VBI_ROOT={range:'Range',cells:'Range',activecell:'Range',selection:'Range',rows:'Range',columns:'Range',worksheets:'Worksheet',sheets:'Worksheet',activesheet:'Worksheet',thisworkbook:'Workbook',activeworkbook:'Workbook',workbooks:'Workbook',application:'Application',worksheetfunction:'WorksheetFunction',err:'Err',debug:'Debug'};
+const VBI_TYPES='Boolean Byte Collection Currency Date Dictionary Double Integer Long LongLong Object Range Single String Variant Workbook Worksheet Shape ListObject MSForms.ReturnBoolean New'.split(' ');
+const VBI_SIG={MsgBox:'MsgBox(Prompt, [Buttons As VbMsgBoxStyle = vbOKOnly], [Title], [HelpFile], [Context]) As VbMsgBoxResult',InputBox:'InputBox(Prompt, [Title], [Default], [XPos], [YPos]) As String',
+ Range:'Range(Cell1, [Cell2]) As Range',Cells:'Cells([RowIndex], [ColumnIndex]) As Range',Left:'Left(String, Length As Long) As String',Right:'Right(String, Length As Long) As String',Mid:'Mid(String, Start As Long, [Length]) As String',
+ InStr:'InStr([Start], String1, String2, [Compare As VbCompareMethod = vbBinaryCompare])',Replace:'Replace(Expression As String, Find As String, Replace As String, [Start = 1], [Count = -1], [Compare]) As String',
+ Format:'Format(Expression, [Format], [FirstDayOfWeek], [FirstWeekOfYear]) As String',Split:'Split(Expression As String, [Delimiter], [Limit = -1], [Compare]) As String()',Join:'Join(SourceArray, [Delimiter]) As String',
+ Round:'Round(Number, [NumDigitsAfterDecimal As Long])',Len:'Len(Expression) As Long',Trim:'Trim(String) As String',UCase:'UCase(String) As String',LCase:'LCase(String) As String',CInt:'CInt(Expression) As Integer',CLng:'CLng(Expression) As Long',CDbl:'CDbl(Expression) As Double',CStr:'CStr(Expression) As String',CDate:'CDate(Expression) As Date',Val:'Val(String As String) As Double',
+ IIf:'IIf(Expression, TruePart, FalsePart)',DateAdd:'DateAdd(Interval As String, Number As Double, Date)',DateDiff:'DateDiff(Interval As String, Date1, Date2, [FirstDayOfWeek], [FirstWeekOfYear]) As Long',DateSerial:'DateSerial(Year As Integer, Month As Integer, Day As Integer) As Date',
+ IsNumeric:'IsNumeric(Expression) As Boolean',IsEmpty:'IsEmpty(Expression) As Boolean',UBound:'UBound(Arr, [Dimension As Long = 1]) As Long',LBound:'LBound(Arr, [Dimension As Long = 1]) As Long',Offset:'Offset([RowOffset], [ColumnOffset]) As Range',Resize:'Resize([RowSize], [ColumnSize]) As Range',
+ Find:'Find(What, [After], [LookIn], [LookAt], [SearchOrder], [SearchDirection], [MatchCase]) As Range',VLookup:'VLookup(Arg1, Arg2, Arg3, [Arg4])',SumIf:'SumIf(Arg1, Arg2, [Arg3]) As Double',CountIf:'CountIf(Arg1, Arg2) As Double',Match:'Match(Arg1, Arg2, [Arg3]) As Double',Sum:'Sum(Arg1, [Arg2], …) As Double',
+ Worksheets:'Worksheets(Index) As Worksheet',Sheets:'Sheets(Index) As Worksheet',AddItem:'AddItem([pvargItem], [pvargIndex])',Add:'Add(Item, [Key], [Before], [After])',End:'End(Direction As XlDirection) As Range',SpecialCells:'SpecialCells(Type As XlCellType, [Value]) As Range',PasteSpecial:'PasteSpecial([Paste As XlPasteType = xlPasteAll], [Operation], [SkipBlanks], [Transpose])'};
+const VBI_ENUM={MsgBox:{1:'vbOKOnly vbOKCancel vbYesNo vbYesNoCancel vbRetryCancel vbInformation vbExclamation vbCritical vbQuestion vbDefaultButton2'},End:{0:'xlUp xlDown xlToLeft xlToRight'},PasteSpecial:{0:'xlPasteValues xlPasteFormats xlPasteAll xlPasteValuesAndNumberFormats xlPasteFormulas'},SpecialCells:{0:'xlCellTypeBlanks xlCellTypeConstants xlCellTypeFormulas xlCellTypeLastCell xlCellTypeVisible'}};
+const VBI_KW='Sub Function End If Then Else ElseIf For Each To Step Next Do While Until Loop With Dim As Set Call Exit Select Case Private Public Const ReDim Preserve On Error Resume GoTo True False Nothing Not And Or Is New Me Option Explicit Debug.Print'.split(' ');
+const VBI_FN='MsgBox InputBox Range Cells Worksheets Sheets ActiveSheet ActiveCell ActiveWorkbook ThisWorkbook Application Selection WorksheetFunction Len Left Right Mid Trim LTrim RTrim UCase LCase InStr InStrRev Replace Split Join Format Round Int Abs Val CInt CLng CDbl CStr CDate CBool IsNumeric IsEmpty IsDate IsArray UBound LBound Array Now Date Time Year Month Day Hour Minute Second Weekday DateAdd DateDiff DateSerial IIf Chr Asc Unload Load DoEvents vbYesNo vbYes vbNo vbOKOnly vbInformation vbCritical vbExclamation vbQuestion vbCrLf vbNewLine vbTab xlUp xlDown xlToLeft xlToRight'.split(' ');
+let VBI={el:null,items:[],sel:0,start:0,kind:''};
+function vbiCaretXY(ta,pos){const before=ta.value.slice(0,pos);const ln=before.split('\n').length-1;const col=before.length-before.lastIndexOf('\n')-1;const cs=getComputedStyle(ta);const fs=parseFloat(cs.fontSize);
+ if(!vbiCaretXY.cw){const sp=document.createElement('span');sp.style.cssText=`font:${cs.font};position:absolute;visibility:hidden;white-space:pre`;sp.textContent='MMMMMMMMMM';document.body.appendChild(sp);vbiCaretXY.cw=sp.getBoundingClientRect().width/10;sp.remove()}
+ const lh=parseFloat(cs.lineHeight)||fs*1.4;const r=ta.getBoundingClientRect();const tabs=(before.slice(before.lastIndexOf('\n')+1).match(/\t/g)||[]).length*3;return{x:r.left+10+(col+tabs)*vbiCaretXY.cw-ta.scrollLeft,y:r.top+6+(ln+1)*lh-ta.scrollTop,lh}}
+function vbiClose(){if(VBI.el){VBI.el.remove();VBI.el=null}VBI.items=[]}
+function vbiTipClose(){$('#vbiTip')?.remove()}
+function vbiShow(ta,items,start,kind){vbiClose();if(!items.length)return;VBI={el:null,items,sel:0,start,kind};const p=vbiCaretXY(ta,ta.selectionStart);const d=document.createElement('div');d.id='vbiL';
+ d.innerHTML=items.slice(0,200).map((t,i)=>`<div data-i="${i}" class="${i?'':'on'}"><i class="${t.k}"></i>${esc(t.t)}</div>`).join('');document.body.appendChild(d);
+ const h=Math.min(200,items.length*24+4);let top=p.y+2;if(top+h>innerHeight-4)top=p.y-p.lh-h-2;Object.assign(d.style,{left:Math.min(innerWidth-230,p.x)+'px',top:top+'px'});VBI.el=d;
+ d.addEventListener('pointerdown',e=>{e.preventDefault();const it=e.target.closest('[data-i]');if(it){VBI.sel=+it.dataset.i;vbiAccept(ta)}})}
+function vbiMove(n){if(!VBI.el)return;const L=VBI.el.children;L[VBI.sel]?.classList.remove('on');VBI.sel=Math.max(0,Math.min(Math.min(200,VBI.items.length)-1,VBI.sel+n));L[VBI.sel]?.classList.add('on');L[VBI.sel]?.scrollIntoView({block:'nearest'})}
+function vbiAccept(ta){const it=VBI.items[VBI.sel];if(!it)return vbiClose();const pos=ta.selectionStart;let s=VBI.start;ta.setRangeText(it.t,s,pos,'end');vbiClose();vbeInput();vbiTipUpd(ta);ta.focus()}
+function vbiChain(text){/* texto antes do ponto: devolve o tipo do objeto */let s=text;const out=[];let i=s.length-1;
+ while(i>=0){if(s[i]===')'){let d=1;i--;while(i>=0&&d){if(s[i]===')')d++;else if(s[i]==='(')d--;else if(s[i]==='"'){i--;while(i>=0&&s[i]!=='"')i--}i--}continue}
+  const m=s.slice(0,i+1).match(/([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)$/);if(!m)break;out.unshift(m[1]);i-=m[1].length;if(i>=0&&s[i]==='.'){i--;continue}break}
+ return out}
+function vbiTypeOf(chain,ta){if(!chain.length)return null;const code=ta.value;const mod=VBAP&&VBAP.mods.find(x=>x.name===vbeCur);let t=null;const r0=chain[0];const k=r0.toLowerCase();
+ if(VBI_ROOT[k])t=VBI_ROOT[k];else if(k==='me')t=mod&&mod.kind==='frm'?'UserForm':mod&&mod.kind==='doc'?'Worksheet':null;
+ else{const dm=code.match(new RegExp('\\b(?:Dim|Private|Public|Static)\\s+'+r0+'\\s+As\\s+(?:New\\s+)?([\\w.]+)','i'));if(dm){const ty=dm[1].replace(/^Excel\./i,'').replace(/^MSForms\./i,'');t=VBI_T[ty]?ty:/textbox|combobox|listbox|label|commandbutton|checkbox|optionbutton|control/i.test(ty)?'Control':/dictionary|scripting/i.test(ty)?'Dictionary':null}
+  else if(mod&&mod.kind==='frm'){const fd=VBAP.frames&&VBAP.frames[mod.name.toLowerCase()];let found=false;if(fd&&fd.design){const walk=L=>L.forEach(c=>{if(String(c.name).toLowerCase()===k)found=true;if(c.kids)walk(c.kids)});walk(fd.design.ctls||[])}if(found)t='Control'}
+  else if(VBAP&&VBAP.mods.some(x=>x.kind==='frm'&&x.name.toLowerCase()===k))t='UserForm'}
+ for(let j=1;j<chain.length&&t;j++){const nx=(VBI_RET[t]||{})[chain[j]]||(VBI_RET[t]||{})[Object.keys(VBI_RET[t]||{}).find(x=>x.toLowerCase()===chain[j].toLowerCase())];t=nx||null}return t}
+function vbiNames(ta){const n=vbeDeclNames(ta.value);return[...n.values()]}
+function vbiUpdate(ta,force){const pos=ta.selectionStart;if(pos!==ta.selectionEnd)return vbiClose();const line=ta.value.slice(ta.value.lastIndexOf('\n',pos-1)+1,pos);
+ /* dentro de cadeia ou comentário: nada */const q=(line.match(/"/g)||[]).length;if(q%2||/^\s*'|^\s*rem\s/i.test(line)||(line.includes("'")&&line.indexOf("'")<line.length&&(line.slice(0,line.indexOf("'")).match(/"/g)||[]).length%2===0))return vbiClose();
+ const w=(line.match(/[A-Za-zÀ-ÿ_][\wÀ-ÿ]*$/)||[''])[0];const pre=line.slice(0,line.length-w.length);let items=[];let kind='';
+ if(/\.$/.test(pre)){const ty=vbiTypeOf(vbiChain(pre.slice(0,-1)),ta);let L=ty?VBI_T[ty].split(' '):[...new Set(Object.values(VBI_T).join(' ').split(' '))].sort();items=L.map(t=>({t,k:'m'}));kind='mem'}
+ else if(/\bAs\s+(New\s+)?$/i.test(pre)){items=VBI_TYPES.map(t=>({t,k:'t'}));kind='type'}
+ else if(w.length>=2||force){const en=vbiEnumAt(ta);items=[...(en||[]).map(t=>({t,k:'c'})),...vbiNames(ta).map(t=>({t,k:'v'})),...VBI_KW.map(t=>({t,k:'k'})),...VBI_FN.map(t=>({t,k:'f'}))];kind='word'}
+ else if(/[,(]\s*$|^\s*\w+\s+$/.test(pre)){const en=vbiEnumAt(ta);if(en){items=en.map(t=>({t,k:'c'}));kind='enum'}}
+ if(w){const lw=w.toLowerCase();items=items.filter(x=>x.t.toLowerCase().startsWith(lw)&&x.t.toLowerCase()!==lw)}
+ const seen=new Set();items=items.filter(x=>{const k=x.t.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+ if(!items.length)return vbiClose();vbiShow(ta,items,pos-w.length,kind)}
+function vbiCallAt(ta){/* função e argumento atual onde está o cursor */const pos=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',pos-1)+1;const s=ta.value.slice(ls,pos);let depth=0,arg=0;
+ for(let i=s.length-1;i>=0;i--){const ch=s[i];if(ch==='"'){i--;while(i>=0&&s[i]!=='"')i--;continue}if(ch===')')depth++;else if(ch==='('){if(depth===0){const m=s.slice(0,i).match(/([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*$/);return m?{f:m[1],arg}:null}depth--}else if(ch===','&&depth===0)arg++}
+ const m=s.match(/^\s*(?:Call\s+)?([A-Za-zÀ-ÿ_][\w.À-ÿ]*)\s+(.*)$/i);if(m&&!/^(Dim|If|For|Do|While|Select|Case|Set|Let|Private|Public|Sub|Function|End|Exit|Next|Loop|With|Else|ElseIf|Const|ReDim|On|GoTo|Resume|Option|Static)$/i.test(m[1])&&!/=/.test(m[2].replace(/"[^"]*"/g,''))){let a=0;let d=0;for(const ch of m[2].replace(/"[^"]*"/g,'')){if(ch==='(')d++;else if(ch===')')d--;else if(ch===','&&!d)a++}return{f:m[1].split('.').pop(),arg:a}}return null}
+function vbiEnumAt(ta){const c=vbiCallAt(ta);if(!c)return null;const k=Object.keys(VBI_ENUM).find(x=>x.toLowerCase()===c.f.toLowerCase());if(!k)return null;const e=VBI_ENUM[k][c.arg];return e?e.split(' '):null}
+function vbiUserSig(ta,f){const m=ta.value.match(new RegExp('^\\s*(?:(?:Public|Private|Friend)\\s+)?(?:Static\\s+)?(Sub|Function)\\s+('+f+')\\s*\\(([^)]*)\\)([^\\n]*)','im'));return m?`${m[2]}(${m[3].trim()})${m[1].toLowerCase()==='function'?m[4].replace(/'.*$/,''):''}`:null}
+function vbiTipUpd(ta){const c=vbiCallAt(ta);vbiTipClose();if(!c)return;const k=Object.keys(VBI_SIG).find(x=>x.toLowerCase()===c.f.toLowerCase());const sig=k?VBI_SIG[k]:vbiUserSig(ta,c.f);if(!sig)return;
+ const m=sig.match(/^([^(]*)\((.*)\)(.*)$/);let html=esc(sig);if(m){const ps=m[2].split(/,\s*(?![^\[]*\])/);html=esc(m[1])+'('+ps.map((p,i)=>i===c.arg?`<b>${esc(p)}</b>`:esc(p)).join(', ')+')'+esc(m[3])}
+ const p=vbiCaretXY(ta,ta.selectionStart);const d=document.createElement('div');d.id='vbiTip';d.innerHTML=html;document.body.appendChild(d);let top=p.y-p.lh-28;if(top<4)top=p.y+4;Object.assign(d.style,{left:Math.max(4,Math.min(innerWidth-d.offsetWidth-4,p.x-20))+'px',top:top+'px'})}
+(function(){const ta=$('#vbeTa');if(!ta)return;let tmr=null;
+ ta.addEventListener('keydown',e=>{if(VBI.el){if(e.key==='ArrowDown'){e.preventDefault();e.stopImmediatePropagation();vbiMove(1);return}if(e.key==='ArrowUp'){e.preventDefault();e.stopImmediatePropagation();vbiMove(-1);return}
+   if(e.key==='Tab'||(e.key==='Enter'&&VBI.kind!=='word')){e.preventDefault();e.stopImmediatePropagation();vbiAccept(ta);return}if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();vbiClose();return}}
+  if(e.key===' '&&(e.ctrlKey||e.metaKey)){e.preventDefault();vbiUpdate(ta,true)}if(e.key==='Escape')vbiTipClose()},true);
+ ta.addEventListener('input',e=>{clearTimeout(tmr);tmr=setTimeout(()=>{vbiUpdate(ta);vbiTipUpd(ta)},60)});
+ ta.addEventListener('click',()=>{vbiClose();vbiTipUpd(ta)});ta.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==ta){vbiClose();vbiTipClose()}},150));ta.addEventListener('scroll',()=>{vbiClose();vbiTipClose()})})();
 
 const{VBX,VErr}=(()=>{
 /* ================= motor de VBA: análise do código ================= */
