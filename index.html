@@ -253,6 +253,7 @@ body.notabs #sh{display:none}
 #vbiTip{position:fixed;z-index:44;background:#ffffe1;border:1px solid #767676;padding:3px 7px;font:12.5px 'Segoe UI',sans-serif;box-shadow:0 2px 5px #0002;pointer-events:none;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vbiTip b{font-weight:700}
 #th1{display:none;position:absolute;left:-9px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--g);pointer-events:auto;touch-action:none;box-sizing:border-box}
 @media (pointer:coarse){#th1{display:block}#fh{background:#fff!important;border:2px solid var(--g)!important;width:18px!important;height:18px!important;right:-10px!important;bottom:-10px!important}#th1{width:18px;height:18px;left:-10px;top:-10px}#fh::before,#th1::before{content:'';position:absolute;inset:-12px}}
+#chb,#rhb,#cnr{touch-action:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -358,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 14:40</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 14:49</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -687,11 +688,12 @@ wrap.addEventListener('pointerdown',e=>{
  if(e.target===ed)return;
  if(e.target.closest('#cnr')){if(editing)commit(ed.value);sel={r1:0,c1:0,r2:NR-1,c2:NC-1,r:0,c:0};render(true);ks.focus({preventScroll:true});return}
  const hc=e.target.closest('#chb'),hr=e.target.closest('#rhb'),p=rcAt(e);
- if(hc){const x=p.x+wrap.scrollLeft*0;const c=colAt(p.x),edge=Math.abs(cx[c+1]-p.x)<6?c:Math.abs(cx[c]-p.x)<6&&c>0?c-1:-1;
-  if(edge>=0){e.preventDefault();const now=Date.now();if(now-lastTap.t<400&&lastTap.rz==='c'+edge){autofit(edge);lastTap={t:0};return}lastTap={t:now,rz:'c'+edge};drag={mode:'cw',c:edge,x0:e.clientX,w0:S().cw[edge]??DCW};return}
+ const TOL=e.pointerType==='mouse'?6:16;
+ if(hc){const x=p.x+wrap.scrollLeft*0;const c=colAt(p.x),edge=Math.abs(cx[c+1]-p.x)<TOL?c:Math.abs(cx[c]-p.x)<TOL&&c>0?c-1:-1;
+  if(edge>=0){e.preventDefault();const now=Date.now();if(now-lastTap.t<400&&lastTap.rz==='c'+edge){autofit(edge);lastTap={t:0};return}lastTap={t:now,rz:'c'+edge};try{snap()}catch(_){return}wrap.setPointerCapture?.(e.pointerId);drag={mode:'cw',c:edge,x0:e.clientX,w0:S().cw[edge]??DCW};return}
   if(editing)commit(ed.value);if(e.shiftKey){sel.c2=c;sel.r1=0;sel.r2=NR-1}else sel={r1:0,r2:NR-1,c1:c,c2:c,r:0,c};drag={mode:'col'};render(true);ks.focus({preventScroll:true});return}
- if(hr){const r=rowAt(p.y),edge=Math.abs(ry[r+1]-p.y)<5?r:Math.abs(ry[r]-p.y)<5&&r>0?r-1:-1;
-  if(edge>=0){e.preventDefault();drag={mode:'rh',r:edge,y0:e.clientY,h0:S().rh[edge]??DRH};return}
+ if(hr){const r=rowAt(p.y),edge=Math.abs(ry[r+1]-p.y)<(TOL-1)?r:Math.abs(ry[r]-p.y)<(TOL-1)&&r>0?r-1:-1;
+  if(edge>=0){e.preventDefault();try{snap()}catch(_){return}wrap.setPointerCapture?.(e.pointerId);drag={mode:'rh',r:edge,y0:e.clientY,h0:S().rh[edge]??DRH};return}
   if(editing)commit(ed.value);if(e.shiftKey){sel.r2=r;sel.c1=0;sel.c2=NC-1}else sel={r1:r,r2:r,c1:0,c2:NC-1,r,c:0};drag={mode:'row'};render(true);ks.focus({preventScroll:true});return}
  if(p.x<0||p.y<0)return;const{r,c}=p;
  if(canRef()){e.preventDefault();refTrack=refTrack&&refTrack.fixed?null:refTrack;const n={r1:r,c1:c,r2:r,c2:c};refIns(n);drag={mode:'ref',a:{r,c}};return}
@@ -712,7 +714,7 @@ addEventListener('pointermove',e=>{if(!drag)return;const p=rcAt(e);
  if(drag.mode==='ref'){refIns({r1:Math.min(drag.a.r,p.r),c1:Math.min(drag.a.c,p.c),r2:Math.max(drag.a.r,p.r),c2:Math.max(drag.a.c,p.c)});return}
  if(drag.mode==='fill'){const n=drag.n;let t={...n};const dr=p.r-n.r2,dc=p.c-n.c2;if(dr>0&&dr>=dc)t.r2=p.r;else if(dc>0)t.c2=p.c;drag.t=t;place($('#fil'),rect(t))}});
 addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(d.tm)clearTimeout(d.tm);
- if(d.mode==='cw'||d.mode==='rh')saveSoon();
+ if(d.mode==='cw'||d.mode==='rh'){const n=nr(),sh=S();if(d.mode==='cw'&&n.r1===0&&n.r2===NR-1&&d.c>=n.c1&&d.c<=n.c2){const w=sh.cw[d.c];for(let c=n.c1;c<=Math.min(n.c2,n.c1+500);c++)sh.cw[c]=w;geo();render(true)}if(d.mode==='rh'&&n.c1===0&&n.c2===NC-1&&d.r>=n.r1&&d.r<=n.r2){const h=sh.rh[d.r];for(let r=n.r1;r<=Math.min(n.r2,n.r1+5000);r++)sh.rh[r]=h;geo();render(true)}saveSoon()}
  if(d.mode==='ref'&&refTrack)refTrack=null;
  if(d.mode==='fill'){$('#fil').style.display='none';if(d.t&&(d.t.r2!==d.n.r2||d.t.c2!==d.n.c2))fillSeries(d.n,d.t)}});
 wrap.addEventListener('contextmenu',e=>{if(e.target.closest('#chb,#rhb,#cells')||e.target===wrap||e.target.closest('#sz')){e.preventDefault();const p=rcAt(e);const n=nr();if(p.x>=0&&p.y>=0&&(p.r<n.r1||p.r>n.r2||p.c<n.c1||p.c>n.c2)){sel={r1:p.r,c1:p.c,r2:p.r,c2:p.c,r:p.r,c:p.c};drawSel()}cellMenu(e.clientX,e.clientY)}});
