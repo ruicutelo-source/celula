@@ -345,7 +345,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:46</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:47</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1813,7 +1813,7 @@ function shpCreate(geo,x,y,w,h){snap();const sh=S();sh.drw=sh.drw||[];const id=s
   paras:[{al:tb?'l':'ctr',runs:[{t:'',sz:11,color:tb?'#000000':'#ffffff'}],sz:11}],dz:{all:1}};
  s.anc=rect2anc(s,x,y,w,h);sh.drw.push(s);sh.drwDirty=1;modified=true;saveSoon();drawShapes();shpSelect(sh.drw.length-1);if(!ln&&!tb)toast('Dois toques na forma para escrever texto.');if(tb)shpEditText()}
 let SSELSH=-1;function shpSelect(i){SSEL=i;SSELSH=si;shpSelDraw()}
-function shpDesel(){if(SSEL<0)return;SSEL=-1;$('#shpsel')?.remove();$('#shpbar')?.remove();$('#shpta')?.remove()}
+function shpDesel(){if(SSEL<0)return;const ta=$('#shpta');if(ta)ta.blur();SSEL=-1;$('#shpsel')?.remove();$('#shpbar')?.remove();const t2=$('#shpta');if(t2&&t2.isConnected)try{t2.remove()}catch(e){}}
 function shpSelDraw(){$('#shpsel')?.remove();$('#shpbar')?.remove();if(SSELSH!==si){SSEL=-1;return}const s=shapeAt(SSEL);if(!s){SSEL=-1;return}const q=ancRect(s.anc);const d=document.createElement('div');d.id='shpsel';
  Object.assign(d.style,{left:q.x+'px',top:q.y+'px',width:q.w+'px',height:q.h+'px'});d.innerHTML=['nw','n','ne','e','se','s','sw','w'].map(h=>`<b data-h="${h}" class="${h}"></b>`).join('');$('#shp').appendChild(d);
  const bar=document.createElement('div');bar.id='shpbar';const pic=s.kind==='pic',grp=s.kind==='grp';
@@ -1833,7 +1833,7 @@ function shpDragWire(d){let op=null;const pt=e=>{const r=$('#sz').getBoundingCli
  d.addEventListener('pointerup',end);d.addEventListener('pointercancel',end)}
 let shpTap=0;
 function shpText(s){return(s.paras||[]).map(p=>p.runs.map(r=>r.t).join('')).join('\n')}
-function shpEditText(){const s=shapeAt(SSEL);if(!s||s.kind==='pic'||s.kind==='grp')return;const q=shpRect(s);$('#shpta')?.remove();const ta=document.createElement('textarea');ta.id='shpta';ta.value=shpText(s);
+function shpEditText(){const s=shapeAt(SSEL);if(!s||s.kind==='pic'||s.kind==='grp')return;const q=shpRect(s);{const o=$('#shpta');if(o)o.blur()}const ta=document.createElement('textarea');ta.id='shpta';ta.value=shpText(s);
  const r0=(s.paras&&s.paras[0]&&s.paras[0].runs[0])||{};Object.assign(ta.style,{left:q.x+'px',top:q.y+'px',width:Math.max(60,q.w)+'px',height:Math.max(30,q.h)+'px',fontSize:((r0.sz||11)*Z*1.333)+'px',textAlign:{ctr:'center',r:'right'}[(s.paras[0]||{}).al]||'left'});
  $('#shp').appendChild(ta);ta.onpointerdown=e=>e.stopPropagation();ta.focus();ta.select();let done=false;
  const fin=ok=>{if(done)return;done=true;const v=ta.value;if(ta.isConnected)ta.remove();if(!ok||v===shpText(s))return;snap();const p0=(s.paras&&s.paras[0])||{al:'l',runs:[{t:'',sz:11}]};const st={...(p0.runs.find(r=>r.t!=='\n')||p0.runs[0]||{})};delete st.t;
