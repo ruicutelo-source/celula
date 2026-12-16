@@ -351,7 +351,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:55</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 10:48</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1768,7 +1768,7 @@ $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if
  else if(k==='find'){const q=prompt('Localizar no projeto:');if(!q)return;const ql=q.toLowerCase();let start=VBAP.mods.findIndex(m=>m.name===vbeCur);for(let n=0;n<VBAP.mods.length;n++){const m=VBAP.mods[(start+n)%VBAP.mods.length];const L=m.shown.split('\n');const i=L.findIndex(l=>l.toLowerCase().includes(ql));if(i>=0){vbeShow(m.name,i+1);return}}toast('Não encontrado.')}});
 $('#vbeMod').onchange=e=>vbeShow(e.target.value);$('#vbeProc').onchange=e=>{const v=+e.target.value;v?vbeShow(vbeCur,v):($('#vbeTa').scrollTop=0,vbeSync())};
 $('#vbeTa').addEventListener('input',vbeInput);$('#vbeTa').addEventListener('scroll',vbeSync);
-$('#vbeTa').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const ta=e.target,s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');vbeInput()}else if(e.key==='Enter'){const ta=e.target,s=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',s-1)+1;const ind=(ta.value.slice(ls,s).match(/^\s*/)||[''])[0];if(ind){e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');vbeInput()}}
+$('#vbeTa').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const ta=e.target,s=ta.selectionStart;ta.setRangeText('    ',s,ta.selectionEnd,'end');vbeInput()}else if(e.key==='Enter'){const ta=e.target,s=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',s-1)+1;const ind=(ta.value.slice(ls,s).match(/^\s*/)||[''])[0];e.preventDefault();ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');vbeInput();vbeEnter(ta)}
  else if(e.key==='F5'){e.preventDefault();$('#vbe [data-vb=run]').click()}});
 $('#vbe').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'||(e.altKey&&e.key==='F11'))vbeClose()});
 /* ---- caixa Macros (Alt+F8) ---- */
@@ -1882,6 +1882,52 @@ document.addEventListener('keydown',e=>{if(SSEL<0||editing||e.target.closest&&e.
  else{const mv={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(mv){e.preventDefault();e.stopPropagation();const q=shpRect(s);const st=e.ctrlKey?1:6;snap();s.anc=rect2anc(s,q.x+mv[0]*st*Z,q.y+mv[1]*st*Z,q.w,q.h);shpTouch(s,'anc');drawShapes()}}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SHPINS){SHPINS=null;const c=$('#shpcap');if(c)c.style.display='none'}},true);
 $('#wrap').addEventListener('pointerdown',e=>{if(SSEL>=0&&!e.target.closest('#shpsel,#shpbar,#shpta,.shp'))shpDesel()},true);
+
+/* ================= editor de VBA: maiúsculas automáticas, «End Sub» automático ================= */
+const VBCASE=(()=>{const w='Sub Function Property Get Let Set End Dim ReDim Preserve As Integer Long LongLong LongPtr String Double Single Boolean Byte Currency Date Variant Object Decimal If Then Else ElseIf For To Step Next Each In Do Loop While Wend Until With Call Private Public Friend Global Const Static Exit Select Case True False Nothing Not And Or Xor Eqv Imp Mod Is Like New On Error Resume GoTo GoSub Return Option Explicit Compare Base Text Binary Module ByVal ByRef Optional ParamArray Me Empty Null Type Enum Debug Print Stop Erase Event RaiseEvent WithEvents Implements Declare Lib Alias PtrSafe Attribute Lset Rset Unload Load DoEvents Open Close Output Input Append Line Write Spc Tab '+
+ 'MsgBox InputBox Range Cells Rows Columns Worksheets Worksheet Sheets Workbooks Workbook ActiveSheet ActiveCell ActiveWorkbook ThisWorkbook Application Selection WorksheetFunction Shapes ListObjects UserForm Controls Collection Dictionary CreateObject GetObject Err Evaluate Intersect Union '+
+ 'Len Left Right Mid Trim LTrim RTrim UCase LCase InStr InStrRev Replace Split Join StrComp StrReverse Space String CInt CLng CDbl CSng CStr CDate CBool CByte CCur CVar CDec Val Format FormatNumber FormatCurrency FormatPercent FormatDateTime Now Time Timer Year Month Day Hour Minute Second Weekday WeekdayName MonthName DateAdd DateDiff DatePart DateSerial DateValue TimeSerial TimeValue IsNumeric IsEmpty IsDate IsNull IsArray IsObject IsError IsMissing Abs Int Fix Round Sgn Sqr Exp Log Rnd Randomize Array UBound LBound Chr ChrW Asc AscW Hex Oct TypeName VarType Environ Dir Kill MkDir FileCopy Filter IIf Choose Switch Nz '+
+ 'vbYesNo vbYesNoCancel vbOKCancel vbOKOnly vbYes vbNo vbOK vbCancel vbInformation vbCritical vbExclamation vbQuestion vbCrLf vbNewLine vbCr vbLf vbTab vbNullString vbTextCompare vbBinaryCompare vbBlack vbWhite vbRed vbGreen vbBlue vbYellow vbString vbInteger vbLong vbDouble vbDate vbBoolean vbEmpty '+
+ 'xlUp xlDown xlToLeft xlToRight xlValues xlFormulas xlPart xlWhole xlPasteValues xlPasteFormats xlPasteAll xlCellTypeVisible xlCellTypeBlanks xlCellTypeLastCell xlCenter xlLeft xlRight xlYes xlNo xlGuess xlAscending xlDescending xlFilterCopy xlFilterInPlace xlNone xlContinuous xlThin xlMedium xlThick xlEdgeBottom xlEdgeTop xlEdgeLeft xlEdgeRight xlInsideVertical xlInsideHorizontal xlShiftUp xlShiftDown xlShiftToLeft xlShiftToRight xlCalculationManual xlCalculationAutomatic xlSheetVisible xlSheetHidden xlSheetVeryHidden';
+ const mem='Value Value2 Formula FormulaLocal FormulaR1C1 Text Offset Resize Count Row Column Address End Interior Font Color ColorIndex Bold Italic Underline Size Name Borders LineStyle Weight HorizontalAlignment VerticalAlignment WrapText NumberFormat NumberFormatLocal ColumnWidth RowHeight AutoFit EntireRow EntireColumn Select Activate Copy Paste PasteSpecial Cut Delete Insert Clear ClearContents ClearFormats Add Item Items Keys Exists Remove RemoveAll Show Hide Caption Enabled Visible Locked SetFocus AddItem RemoveItem List ListIndex ListCount Selected RowSource ColumnCount ColumnWidths BoundColumn MultiSelect Tag Left Top Width Height Find FindNext Sort AutoFilter AdvancedFilter ShowAllData FillDown FillRight UsedRange CurrentRegion SpecialCells Merge UnMerge MergeCells Calculate Save SaveAs Close Open Protect Unprotect ScreenUpdating DisplayAlerts EnableEvents StatusBar CutCopyMode Wait OnTime Run Quit Sum Average Max Min CountA CountIf SumIf SumIfs CountIfs VLookup HLookup Match Index RoundUp RoundDown Number Description Raise Print Range Cells Rows Columns Parent Sheets Worksheets ListRows ListColumns DataBodyRange HeaderRowRange Shapes OnAction TextFrame Characters Fill ForeColor RGB';
+ const m=new Map();for(const x of(w+' '+mem).split(/\s+/))if(x)m.set(x.toLowerCase(),x);m.set('rgb','RGB');return m})();
+function vbeDeclNames(code){const m=new Map();const re=/^\s*(?:(?:Public|Private|Global|Friend|Static|Dim|Const|ReDim(?:\s+Preserve)?)\s+(?:(?:WithEvents|Shared)\s+)?)([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)|^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function|Property\s+(?:Get|Let|Set))\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/gim;let x;
+ while((x=re.exec(code))){const n=x[1]||x[2];if(n&&!VBCASE.has(n.toLowerCase()))m.set(n.toLowerCase(),n)}
+ const re2=/(?:Dim|Private|Public|Static|Const)\s+[^'\n]*/gi;while((x=re2.exec(code))){for(const p of x[0].replace(/^\w+\s+/,'').split(',')){const n=(p.trim().match(/^(?:WithEvents\s+)?([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/i)||[])[1];if(n&&!VBCASE.has(n.toLowerCase())&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)}}
+ const re3=/^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function|Property\s+\w+)\s+[\wÀ-ÿ]+\s*\(([^)]*)\)/gim;while((x=re3.exec(code))){for(const p of x[1].split(',')){const n=(p.trim().match(/^(?:(?:Optional|ByVal|ByRef|ParamArray)\s+)*([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/i)||[])[1];if(n&&!VBCASE.has(n.toLowerCase())&&!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n)}}
+ return m}
+function vbePrettyLine(line,names){/* separa código, cadeias e comentário */let out='',i=0,code='';const n=line.length;const parts=[];
+ while(i<n){const ch=line[i];if(ch==='"'){let j=i+1;while(j<n){if(line[j]==='"'){if(line[j+1]==='"'){j+=2;continue}break}j++}parts.push({c:code});code='';parts.push({s:line.slice(i,Math.min(n,j+1))});i=j+1;continue}
+  if(ch==="'"){parts.push({c:code});code='';parts.push({s:line.slice(i)});i=n;break}code+=ch;i++}
+ parts.push({c:code});let first=true;
+ for(const p of parts){if(p.s!=null){out+=p.s;continue}let c=p.c;
+  if(first&&/^\s*rem\b/i.test(c)){out+=c.replace(/^(\s*)rem\b/i,'$1Rem');first=false;continue}
+  c=c.replace(/(\.?)([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/g,(m0,dot,id)=>{const k=id.toLowerCase();if(dot)return dot+(VBCASE.get(k)||names.get(k)||id);return(names.get(k)||VBCASE.get(k)||id)});
+  /* espaços como no editor do Excel */
+  c=c.replace(/\s*,\s*/g,', ').replace(/,\s+$/,',');
+  c=c.replace(/([\w)"\]])\s*(<>|<=|>=|=|<|>|&|\+|\*|\/|\\|\^)\s*(?=[^\s=])/g,(m0,a,op)=>a+' '+op+' ');
+  c=c.replace(/([\w)\]])\s*-\s*(?=[\w(."])/g,(m0,a)=>/\d[eE]$/.test(m0.slice(0,-1).trim())?m0:a+' - ');
+  c=c.replace(/\s*:\s*=\s*/g,':=').replace(/ +:=/g,':=');
+  c=c.replace(/\b(Sub|Function|Property\s+(?:Get|Let|Set))\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s+\(/,'$1 $2(');
+  c=c.replace(/\(\s+/g,'(').replace(/\s+\)/g,')');
+  /* «Then» / «Else» já com espaço antes */
+  out+=c;first=false}
+ const lead=(line.match(/^\s*/)||[''])[0];return lead+out.slice(lead.length).replace(/[ \t]+$/,'')}
+let vbeLastLine=-1;
+function vbeLineAt(ta,pos){return ta.value.slice(0,pos).split('\n').length-1}
+function vbePrettyAt(ta,ln){if(ln<0)return;const L=ta.value.split('\n');if(ln>=L.length)return;const names=vbeDeclNames(ta.value);const old=L[ln];let nw=vbePrettyLine(old,names);
+ const decl=nw.match(/^(\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*$/);if(decl)nw=decl[1]+'()';
+ const bad=nw.match(/^\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+([A-Za-zÀ-ÿ_][\wÀ-ÿ]*(?:\s+[\wÀ-ÿ]+)+)\s*(\(|$)/);if(bad)setTimeout(()=>mbDialog(`Erro de compilação:\n\nO nome «${bad[1]}» tem espaços. Os nomes de procedimentos não podem ter espaços — por exemplo «${bad[1].split(/\s+/).map(w=>w[0].toUpperCase()+w.slice(1)).join('')}».`,48,'Célula — VBA'),50);
+ if(nw===old)return;const s=ta.selectionStart,e=ta.selectionEnd;let st=0;for(let i=0;i<ln;i++)st+=L[i].length+1;L[ln]=nw;ta.value=L.join('\n');const d=nw.length-old.length;const fix=p=>p>st+old.length?p+d:p>st?Math.min(p,st+nw.length):p;ta.setSelectionRange(fix(s),fix(e));vbeInput()}
+function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha anterior e põe «End Sub» */const pos=ta.selectionStart;const ln=vbeLineAt(ta,pos);vbePrettyAt(ta,ln-1);
+ const L=ta.value.split('\n');const prev=L[ln-1]||'';const m=prev.match(/^(\s*)(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property)\b(?:\s+(?:Get|Let|Set))?\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ ]*\s*\(.*\)\s*(?:As\s+\w+)?\s*$/i);
+ if(m&&(L[ln]||'').trim()===''){const kind=m[2];const ind=m[1];let need=true;for(let i=ln+1;i<L.length;i++){const t=L[i].trim();if(new RegExp('^End\\s+'+kind+'\\b','i').test(t)){need=false;break}if(/^((Public|Private|Friend)\s+)?(Static\s+)?(Sub|Function|Property)\b/i.test(t))break}
+  if(need){let st=0;for(let i=0;i<ln;i++)st+=L[i].length+1;L[ln]=ind+'    ';L.splice(ln+1,0,ind+'End '+(kind[0].toUpperCase()+kind.slice(1).toLowerCase()));ta.value=L.join('\n');const c=st+ind.length+4;ta.setSelectionRange(c,c);vbeInput()}}
+ vbeLastLine=vbeLineAt(ta,ta.selectionStart)}
+(function(){const ta=$('#vbeTa');if(!ta)return;
+ ta.addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||(e.inputType==='insertText'&&e.data==null&&ta.value[ta.selectionStart-1]==='\n')||e.inputType==='insertParagraph')vbeEnter(ta)});
+ const chk=()=>{const ln=vbeLineAt(ta,ta.selectionStart);if(vbeLastLine>=0&&ln!==vbeLastLine){const was=vbeLastLine;vbeLastLine=ln;vbePrettyAt(ta,was)}else vbeLastLine=ln};
+ ta.addEventListener('keyup',e=>{if(e.key!=='Enter')chk()});ta.addEventListener('click',chk);ta.addEventListener('focus',()=>{vbeLastLine=vbeLineAt(ta,ta.selectionStart)});ta.addEventListener('blur',()=>{if(vbeLastLine>=0)vbePrettyAt(ta,vbeLastLine)})})();
 
 const{VBX,VErr}=(()=>{
 /* ================= motor de VBA: análise do código ================= */
