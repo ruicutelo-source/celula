@@ -251,6 +251,8 @@ body.notabs #sh{display:none}
 #vbiL i{flex:none;width:12px;height:12px;border-radius:2px}#vbiL i.m{background:#3a7bd5}#vbiL i.k{background:#00007f}#vbiL i.f{background:#7a3db8}#vbiL i.v{background:#2e8b57}#vbiL i.t{background:#c07a00}#vbiL i.c{background:#b8860b;border-radius:50%}
 @media (pointer:coarse){#vbiL>div{padding:7px 10px;font-size:14px}}
 #vbiTip{position:fixed;z-index:44;background:#ffffe1;border:1px solid #767676;padding:3px 7px;font:12.5px 'Segoe UI',sans-serif;box-shadow:0 2px 5px #0002;pointer-events:none;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vbiTip b{font-weight:700}
+#th1{display:none;position:absolute;left:-9px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--g);pointer-events:auto;touch-action:none;box-sizing:border-box}
+@media (pointer:coarse){#th1{display:block}#fh{background:#fff!important;border:2px solid var(--g)!important;width:18px!important;height:18px!important;right:-10px!important;bottom:-10px!important}#th1{width:18px;height:18px;left:-10px;top:-10px}#fh::before,#th1::before{content:'';position:absolute;inset:-12px}}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -266,7 +268,7 @@ body.notabs #sh{display:none}
     <div id="fzc" class="fz"></div><div id="fzr" class="fz"></div><div id="fzx" class="fz"></div><div id="fzrh"></div>
     <button id="dvb" aria-label="Escolher da lista" tabindex="-1">▾</button><div id="dvp"></div>
     <div id="cpy"></div><div id="fil"></div>
-    <div id="cur"><div id="fh" title="Arrastar para preencher"></div></div>
+    <div id="cur"><div id="th1"></div><div id="fh" title="Arrastar para preencher"></div></div>
     <input id="ed" autocomplete="off" spellcheck="false" aria-label="Editar célula">
   </div>
   <div id="load">A carregar o motor de cálculo…</div>
@@ -356,7 +358,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 11:01</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 14:40</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -677,7 +679,11 @@ function refIns(n){const a=key(n.r1,n.c1),b=key(n.r2,n.c2),t=a===b?a:a+':'+b;con
  fx.value=ed.value;edSize();ed.focus({preventScroll:true})}
 const canRef=()=>editing&&ed.style.display==='block'&&/^=/.test(ed.value)&&(refTrack||/[=(;:+\-*/^&<>]\s*$/.test(ed.value));
 wrap.addEventListener('pointerdown',e=>{
- if(e.target.id==='fh'){e.preventDefault();e.stopPropagation();wrap.setPointerCapture?.(e.pointerId);drag={mode:'fill',n:nr()};return}
+ if(e.target.id==='fh'||e.target.id==='th1'){e.preventDefault();e.stopPropagation();wrap.setPointerCapture?.(e.pointerId);const n=nr();
+  if(e.target.id==='fh'&&e.pointerType==='mouse'){drag={mode:'fill',n};return}
+  /* no tablet: as bolinhas esticam a seleção; manter o dedo parado meio segundo na bolinha de baixo passa a «preencher» */
+  drag={mode:'selx',anchor:e.target.id==='th1'?{r:n.r2,c:n.c2}:{r:n.r1,c:n.c1},n,x0:e.clientX,y0:e.clientY,moved:false};
+  if(e.target.id==='fh'){const dd=drag;dd.tm=setTimeout(()=>{if(drag===dd&&!dd.moved){drag={mode:'fill',n};toast('Preencher: arraste para baixo ou para a direita.')}},550)}return}
  if(e.target===ed)return;
  if(e.target.closest('#cnr')){if(editing)commit(ed.value);sel={r1:0,c1:0,r2:NR-1,c2:NC-1,r:0,c:0};render(true);ks.focus({preventScroll:true});return}
  const hc=e.target.closest('#chb'),hr=e.target.closest('#rhb'),p=rcAt(e);
@@ -699,10 +705,13 @@ addEventListener('pointermove',e=>{if(!drag)return;const p=rcAt(e);
  if(drag.mode==='cw'){S().cw[drag.c]=Math.max(8,Math.round(drag.w0+(e.clientX-drag.x0)/Z));geo();render(true);return}
  if(drag.mode==='rh'){S().rh[drag.r]=Math.max(8,Math.round(drag.h0+(e.clientY-drag.y0)/Z));geo();render(true);return}
  if(drag.mode==='sel'){sel.r2=p.r;sel.c2=p.c;drawSel();return}
+ if(drag.mode==='selx'){if(!drag.moved&&Math.abs(e.clientX-drag.x0)<6&&Math.abs(e.clientY-drag.y0)<6)return;drag.moved=true;clearTimeout(drag.tm);
+  const W=wrap.getBoundingClientRect(),M=36;if(e.clientY>W.bottom-M)wrap.scrollTop+=24;else if(e.clientY<W.top+HH+M)wrap.scrollTop-=24;if(e.clientX>W.right-M)wrap.scrollLeft+=24;else if(e.clientX<W.left+HW+M)wrap.scrollLeft-=24;
+  const q=rcAt(e);if(q.r<0||q.c<0)return;sel.r1=drag.anchor.r;sel.c1=drag.anchor.c;sel.r2=Math.max(0,q.r);sel.c2=Math.max(0,q.c);const n=nr();if(sel.r<n.r1||sel.r>n.r2||sel.c<n.c1||sel.c>n.c2){sel.r=drag.anchor.r;sel.c=drag.anchor.c}render();drawSel();return}
  if(drag.mode==='col'){sel.c2=p.c;render(true);return}if(drag.mode==='row'){sel.r2=p.r;render(true);return}
  if(drag.mode==='ref'){refIns({r1:Math.min(drag.a.r,p.r),c1:Math.min(drag.a.c,p.c),r2:Math.max(drag.a.r,p.r),c2:Math.max(drag.a.c,p.c)});return}
  if(drag.mode==='fill'){const n=drag.n;let t={...n};const dr=p.r-n.r2,dc=p.c-n.c2;if(dr>0&&dr>=dc)t.r2=p.r;else if(dc>0)t.c2=p.c;drag.t=t;place($('#fil'),rect(t))}});
-addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(d.tm)clearTimeout(d.tm);
  if(d.mode==='cw'||d.mode==='rh')saveSoon();
  if(d.mode==='ref'&&refTrack)refTrack=null;
  if(d.mode==='fill'){$('#fil').style.display='none';if(d.t&&(d.t.r2!==d.n.r2||d.t.c2!==d.n.c2))fillSeries(d.n,d.t)}});
