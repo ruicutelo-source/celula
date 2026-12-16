@@ -337,7 +337,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 15/12/2026 · 23:52</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:15</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1784,7 +1784,7 @@ function vbLex(src){const T=[];let i=0,line=1;const s=src.replace(/\r\n?/g,'\n')
   if(/[0-9]/.test(ch)||(ch==='.'&&/[0-9]/.test(s[i+1]||''))){const m=s.slice(i).match(/^(\d*\.?\d+(?:[eE][+-]?\d+)?|\d+\.)([%&!#@^]?)/);push('num',parseFloat(m[1]));i+=m[0].length;continue}
   if(ch==='&'&&/[hHoO]/.test(s[i+1]||'')){const m=s.slice(i).match(/^&([hH])([0-9a-fA-F]+)&?|^&([oO])([0-7]+)&?/);if(m){push('num',m[1]?parseInt(m[2],16):parseInt(m[4],8));i+=m[0].length;continue}}
   if(/[A-Za-zÀ-ÿ_]/.test(ch)){const m=s.slice(i).match(/^[A-Za-zÀ-ÿ_][A-Za-z0-9À-ÿ_]*/);let w=m[0];i+=w.length;const nx=s[i]||'';if(nx==='$'||(/[%!#@]/.test(nx)&&!/[A-Za-z0-9À-ÿ_]/.test(s[i+1]||'')))i++;push('id',w);continue}
-  if(ch==='['){const j=s.indexOf(']',i);push('id',s.slice(i+1,j));i=j+1;continue}
+  if(ch==='['){const j=s.indexOf(']',i);const txt=s.slice(i+1,j);const pv=T[T.length-1];i=j+1;if((pv&&pv.t==='op'&&pv.v==='.')||/^_/.test(txt)||(pv&&pv.t==='id'&&/^(dim|private|public|const|as|enum|sub|function|property|get|let|set|static|global)$/i.test(pv.v))){push('id',txt);continue}push('id','Evaluate');push('op','(');push('str',txt);push('op',')');continue}
   const two=s.slice(i,i+2);if(['<>','<=','>=',':='].includes(two)){push('op',two);i+=2;continue}
   if('=<>+-*/\\^&(),.:;!'.includes(ch)){push('op',ch);i++;continue}
   throw new VErr(1002,`Carácter inesperado «${ch}» na linha ${line}`)}
