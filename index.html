@@ -240,6 +240,12 @@ body.notabs #sh{display:none}
 @media (pointer:coarse){#shpsel b{width:20px;height:20px}#shpsel b.nw,#shpsel b.sw,#shpsel b.w{left:-11px}#shpsel b.ne,#shpsel b.se,#shpsel b.e{right:-11px}#shpsel b.nw,#shpsel b.n,#shpsel b.ne{top:-11px}#shpsel b.sw,#shpsel b.s,#shpsel b.se{bottom:-11px}#shpsel b.n,#shpsel b.s{left:calc(50% - 10px)}#shpsel b.e,#shpsel b.w{top:calc(50% - 10px)}}
 #shpbar{position:absolute;pointer-events:auto;z-index:6;display:flex;gap:2px;background:#fff;border:1px solid #c8c8c8;border-radius:6px;box-shadow:0 2px 8px #0003;padding:3px;white-space:nowrap}#shpbar button{min-width:34px;height:34px;border:0;background:none;border-radius:4px;font-size:16px;cursor:pointer}#shpbar button:hover{background:#eaf3fc}
 #shpta{position:absolute;pointer-events:auto;z-index:7;box-sizing:border-box;border:2px solid #0078d7;background:#fffffff2;font-family:Calibri,Carlito,'Segoe UI',sans-serif;resize:none;padding:3px 6px;outline:none}
+#wrap{scrollbar-width:none}#wrap::-webkit-scrollbar{display:none}
+.xsb{position:fixed;z-index:9;display:flex;align-items:stretch;background:#f3f3f3;user-select:none;touch-action:none}.xsb.v{flex-direction:column;border-left:1px solid #dcdcdc}.xsb.h{border-top:1px solid #dcdcdc}
+.xsb button{flex:none;width:100%;height:100%;border:0;background:#f3f3f3;color:#777;font-size:8px;padding:0;cursor:pointer}.xsb.v button{height:16px}.xsb.h button{width:16px}.xsb button:active{background:#d6d6d6}
+.xsb .xtr{flex:1;position:relative;align-self:stretch;min-height:0;height:auto}.xsb.h .xtr{height:100%}.xsb.v .xtr{width:100%}.xsb .xth{position:absolute;background:#c2c2c2;border-radius:6px;cursor:pointer}.xsb.v .xth{left:3px;right:3px}.xsb.h .xth{top:3px;bottom:3px}.xsb .xth:hover,.xsb .xth.on{background:#9e9e9e}
+@media (pointer:coarse){.xsb.v button{height:20px}.xsb.h button{width:20px}}
+@media print{.xsb{display:none!important}}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
@@ -345,7 +351,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:47</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 09:55</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -3268,6 +3274,26 @@ async function printJobs(jobs){const p=$('#prt');let css='',body='';jobs.forEach
  p.innerHTML=`<style>${css}</style><div class="pjobs">${body}</div>`;document.body.classList.add('printing');
  await new Promise(res=>{let done=false;const fin=()=>{if(done)return;done=true;removeEventListener('afterprint',fin);res()};addEventListener('afterprint',fin);try{window.print()}catch(e){fin()}setTimeout(fin,window.matchMedia&&matchMedia('(pointer:coarse)').matches?1500:300)});
  document.body.classList.remove('printing');setTimeout(()=>{if(!document.body.classList.contains('printing')&&p.dataset.n===String(pjN))p.innerHTML=''},60000);p.dataset.n=String(pjN)}
+
+/* ================= barras de deslocamento (como no Excel) ================= */
+(function(){const W=$('#wrap');if(!W)return;const mk=(id,dir)=>{const d=document.createElement('div');d.id=id;d.className='xsb '+dir;d.innerHTML=`<button class="a1" tabindex="-1" aria-label="${dir==='v'?'Subir':'Esquerda'}">${dir==='v'?'▲':'◀'}</button><div class="xtr"><div class="xth"></div></div><button class="a2" tabindex="-1" aria-label="${dir==='v'?'Descer':'Direita'}">${dir==='v'?'▼':'▶'}</button>`;document.body.appendChild(d);return d};
+ const V=mk('vsb','v'),H=mk('hsb','h');let busy=false;
+ const range=v=>{const sh=S();let u=[0,0,0,0];try{u=usedArea(sh)}catch(e){}const vis=v?W.clientHeight:W.clientWidth;const used=v?(HH+ry[Math.min(NR,u[2]+2)]):(HW+cx[Math.min(NC,u[3]+2)]);const cur=(v?W.scrollTop:W.scrollLeft)+vis;return Math.max(used+vis*0.5,cur,vis+1)};
+ const geo=()=>{const r=W.getBoundingClientRect();const T=matchMedia('(pointer:coarse)').matches?18:15;V.style.cssText=`left:${r.right-T}px;top:${r.top}px;height:${r.height-T}px;width:${T}px`;H.style.cssText=`left:${r.left}px;top:${r.bottom-T}px;width:${r.width-T}px;height:${T}px`;upd()};
+ const upd=()=>{if(busy)return;for(const[v,el]of[[1,V],[0,H]]){const tr=el.querySelector('.xtr'),th=el.querySelector('.xth');const L=v?tr.clientHeight:tr.clientWidth;const vis=v?W.clientHeight:W.clientWidth;const R=range(v);const sz=Math.max(28,L*vis/R);const pos=(v?W.scrollTop:W.scrollLeft)/Math.max(1,R-vis)*(L-sz);
+  th.style[v?'height':'width']=sz+'px';th.style[v?'top':'left']=Math.max(0,Math.min(L-sz,pos))+'px';th.style[v?'width':'height']='';th.style[v?'left':'top']=''}};
+ W.addEventListener('scroll',upd,{passive:true});addEventListener('resize',geo);new ResizeObserver(geo).observe(W);setInterval(()=>{if(!document.hidden)geo()},1500);
+ for(const[v,el]of[[1,V],[0,H]]){const tr=el.querySelector('.xtr'),th=el.querySelector('.xth');const step=()=>v?(ry[1]-ry[0]||20):(cx[1]-cx[0]||64);
+  let rep=null;const hold=(fn)=>{fn();let n=0;rep=setInterval(()=>{if(++n>4)fn()},60)};const stop=()=>{clearInterval(rep);rep=null};
+  el.querySelector('.a1').addEventListener('pointerdown',e=>{e.preventDefault();hold(()=>{v?W.scrollTop-=step():W.scrollLeft-=step()})});
+  el.querySelector('.a2').addEventListener('pointerdown',e=>{e.preventDefault();hold(()=>{v?W.scrollTop+=step():W.scrollLeft+=step()})});
+  ['pointerup','pointercancel','pointerleave'].forEach(k=>{el.querySelector('.a1').addEventListener(k,stop);el.querySelector('.a2').addEventListener(k,stop)});
+  tr.addEventListener('pointerdown',e=>{if(e.target===th)return;e.preventDefault();const r=th.getBoundingClientRect();const before=v?e.clientY<r.top:e.clientX<r.left;const pg=(v?W.clientHeight:W.clientWidth)*0.9;hold(()=>{v?W.scrollTop+=before?-pg:pg:W.scrollLeft+=before?-pg:pg})});
+  tr.addEventListener('pointerup',stop);tr.addEventListener('pointerleave',stop);
+  th.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();th.setPointerCapture(e.pointerId);const p0=v?e.clientY:e.clientX;const L=v?tr.clientHeight:tr.clientWidth;const sz=v?th.offsetHeight:th.offsetWidth;const vis=v?W.clientHeight:W.clientWidth;const R=range(v);const s0=v?W.scrollTop:W.scrollLeft;th.classList.add('on');
+   const mv=e2=>{const d=(v?e2.clientY:e2.clientX)-p0;const s=s0+d/Math.max(1,L-sz)*(R-vis);busy=true;if(v)W.scrollTop=Math.max(0,s);else W.scrollLeft=Math.max(0,s);busy=false;const pos=Math.max(0,Math.min(L-sz,(v?W.scrollTop:W.scrollLeft)/Math.max(1,R-vis)*(L-sz)));th.style[v?'top':'left']=pos+'px'};
+   const up=()=>{th.removeEventListener('pointermove',mv);th.removeEventListener('pointerup',up);th.removeEventListener('pointercancel',up);th.classList.remove('on');upd()};th.addEventListener('pointermove',mv);th.addEventListener('pointerup',up);th.addEventListener('pointercancel',up)})}
+ setTimeout(geo,300)})();
 
 /* ================= gravar no ficheiro original (app instalada) ================= */
 const FSA='showOpenFilePicker' in window&&window.top===window;
