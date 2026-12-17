@@ -360,7 +360,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 17:22</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 17:38</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -999,7 +999,7 @@ function panel(n){document.querySelectorAll('#bs aside [data-p]').forEach(b=>b.c
  P.innerHTML=H[n];if(n==='inicio'||n==='abrir')recentHtml().then(h=>{if(h&&document.querySelector('#bs aside .on')?.dataset.p===n){const d=document.createElement('div');d.innerHTML=h;P.querySelector('h2').after(d)}});
  if(n==='como'){const i=$('#snm'),w=$('#swarn');const chk=()=>{w.textContent=lib()[i.value.trim()]&&i.value.trim()!==B.name?'Já existe um livro com este nome: vai ser substituído.':''};i.oninput=chk;chk();$('#sgo').onclick=()=>saveAs(i.value);$('#sfile').onclick=()=>saveTyped(i.value.trim()||B.name,$('#sty').value);i.onkeydown=e=>{if(e.key==='Enter')saveTyped(i.value.trim()||B.name,$('#sty').value)};setTimeout(()=>{i.focus();i.select()},50)}
  if(n==='imprimir'){$('#por').value=po.o;$('#pfit').value=po.fit;$('#pgl').checked=!!po.gl;$('#por').onchange=e=>{po.o=e.target.value;preview()};$('#pfit').onchange=e=>{po.fit=+e.target.value;preview()};$('#pgl').onchange=e=>{po.gl=e.target.checked?1:0;preview()};preview()}}
-$('#bs').addEventListener('click',e=>{const rc=e.target.closest('[data-rec]');if(rc){openRecent(+rc.dataset.rec);return}const p=e.target.closest('[data-p],[data-p2]');if(p){panel(p.dataset.p||p.dataset.p2);return}
+$('#bs').addEventListener('click',e=>{const rc=e.target.closest('[data-rec]');if(rc){openRecent(+rc.dataset.rec);return}const rd=e.target.closest('[data-recdel]');if(rd){if(!rd.dataset.sure){rd.dataset.sure=1;rd.textContent='Confirmar?';rd.style.borderColor='#c42b1c';rd.style.color='#c42b1c';return}recentDel(+rd.dataset.recdel).then(()=>{panel(document.querySelector('#bs aside .on')?.dataset.p||'abrir');toast('Tirado da lista. O ficheiro continua no tablet.')});return}const p=e.target.closest('[data-p],[data-p2]');if(p){panel(p.dataset.p||p.dataset.p2);return}
  const o=e.target.closest('[data-open]');if(o){const L=lib(),k=o.dataset.open;if(!L[k])return;snap();B=norm(JSON.parse(L[k].d));B.name=k;si=0;rebuild();title();sheets();geo();refresh();go(0,0);$('#bs').classList.remove('on');toast(`«${k}» aberto.`);return}
  const d=e.target.closest('[data-del]');if(d){const k=d.dataset.del;if(d.dataset.sure){const L=lib();delete L[k];setLib(L);panel(document.querySelector('#bs aside .on')?.dataset.p||'abrir')}else{d.dataset.sure=1;d.textContent='Confirmar?';d.style.borderColor='#c42b1c';d.style.color='#c42b1c'}}});
 
@@ -3513,9 +3513,10 @@ async function saveAsFile(name,ext){if(!(await beforeSaveOK(true)))return;try{co
  catch(e){if(e&&e.name!=='AbortError')toast('Não foi possível gravar: '+(e.message||e))}}
 async function saveDownload(name,ext){if(!(await beforeSaveOK(true)))return;try{toast('A preparar o ficheiro…');const res=await bytesFor(ext);if(!res)return;if(await giveFile(fname(name||B.name,ext),res.data instanceof Blob?res.data:new Blob([res.data],{type:'text/csv'}))){afterSaveAs(res);B.name=String(name||B.name);title();$('#bs').classList.remove('on')}}catch(e){console.warn(e);toast('Não foi possível criar o ficheiro: '+(e.message||e))}}
 async function saveTyped(name,ext){if(ext==='pdf'){$('#bs').classList.remove('on');toast('Na janela de impressão escolha «Guardar como PDF».');return doPrint()}if(FSA)return saveAsFile(name,ext);return saveDownload(name,ext)}
+async function recentDel(i){try{const L=await recentGet();L.splice(i,1);const db=await idb();await new Promise(ok=>{const t=db.transaction('h','readwrite');t.objectStore('h').put(L,'list');t.oncomplete=ok;t.onerror=ok})}catch(e){}}
 async function openRecent(i){const L=await recentGet();const x=L[i];if(!x)return;try{const o={mode:'readwrite'};let p=await x.h.queryPermission(o);if(p!=='granted')p=await x.h.requestPermission(o);if(p!=='granted'&&(await x.h.queryPermission({mode:'read'}))!=='granted')return toast('Sem autorização para abrir o ficheiro.');await openHandle(x.h)}catch(e){toast('O ficheiro já não está disponível (foi movido ou apagado).')}}
 async function recentHtml(){if(!FSA)return '';const L=await recentGet();if(!L.length)return '';const dt=t=>new Date(t).toLocaleString('pt-PT',{dateStyle:'short',timeStyle:'short'});
- return `<h3 style="font-weight:400;margin-top:24px">Ficheiros recentes</h3><div class="lib">${L.map((x,i)=>`<div><b>${esc(x.n)}</b><small>${dt(x.t)}</small><button data-rec="${i}">Abrir</button></div>`).join('')}</div>`}
+ return `<h3 style="font-weight:400;margin-top:24px">Ficheiros recentes</h3><div class="lib">${L.map((x,i)=>`<div><b>${esc(x.n)}</b><small>${dt(x.t)}</small><button data-rec="${i}">Abrir</button><button data-recdel="${i}" title="Tira da lista; o ficheiro não é apagado">Remover</button></div>`).join('')}</div>`}
 addEventListener('beforeunload',e=>{if(FH&&modified){e.preventDefault();e.returnValue=''}});
 
 /* ================= fechar livro ================= */
