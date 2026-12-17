@@ -359,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 08:49</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 09:22</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -845,7 +845,7 @@ const PAL=['#000000','#ffffff','#e7e6e6','#44546a','#4472c4','#ed7d31','#a5a5a5'
 function palette(el,cb){popAt(el,`<div class="pal">${PAL.map(c=>`<button data-col="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div><div class="lst"><button data-col="">Sem cor</button></div>`);
  pop.onclick=e=>{const b=e.target.closest('[data-col]');if(b){cb(b.dataset.col||null);pop.style.display='none'}}}
 function menu(el,items,up){popAt(el,`<div class="lst">${items.map(([l,a],i)=>l==='-'?'<hr style="border:0;border-top:1px solid var(--ln);margin:4px 0">':`<button data-mi="${i}">${esc(l)}</button>`).join('')}</div>`,up);
- pop.onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;pop.style.display='none';const a=items[+b.dataset.mi][1];typeof a==='function'?a():act(a,el);if(!editing&&dlg.style.display!=='block'&&!document.activeElement.matches('#sts input'))ks.focus({preventScroll:true})}}
+ pop.onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;pop.style.display='none';const a=items[+b.dataset.mi][1];typeof a==='function'?a():act(a,el);if(!editing&&dlg.style.display!=='block'&&!document.activeElement.matches('#sts input,#shpta'))ks.focus({preventScroll:true})}}
 function cellMenu(x,y){menu({x,y},[['Cortar','cut'],['Copiar','copy'],['Colar','paste'],['-'],['Inserir linhas','insR'],['Inserir colunas','insC'],['Eliminar linhas','delR'],['Eliminar colunas','delC'],['-'],['Limpar conteúdo','clearC'],['Unir e centrar','merge'],['Ordenar A→Z','sortA'],['Ordenar Z→A','sortZ']])}
 
 /* ================= folhas ================= */
@@ -1715,7 +1715,7 @@ function shapeInner(s){if(s.kind==='chart')return `<div class="shc">📊 ${esc(s
  st+=`justify-content:${{t:'flex-start',ctr:'center',b:'flex-end'}[s.anchor]||'flex-start'};`;
  const tx=(s.paras||[]).map(p=>`<p style="text-align:${{l:'left',ctr:'center',r:'right',just:'justify'}[p.al]||'left'}">${p.runs.map(r=>r.t==='\n'&&!r.sz?'<br>':`<span style="font-size:${(r.sz||p.sz||11)*Z*1.333}px;${r.font?`font-family:'${esc(r.font)}',${/consolas|courier|mono/i.test(r.font)?'monospace':'sans-serif'};`:''}${r.b?'font-weight:700;':''}${r.i?'font-style:italic;':''}${r.u?'text-decoration:underline;':''}${r.color?`color:${r.color};`:''}">${esc(r.t).replace(/\r\n|\r|\n/g,'<br>')}</span>`).join('')||'&nbsp;'}</p>`).join('');
  return `${gs}<div class="shb${s.nowrap?' nw':''}" style="${st}">${tx}</div>`}
-function drawShapes(){const L=$('#shp');if(!L)return;const sh=S();const list=sh.drw||[];if(!list.length){L.innerHTML='';SSEL=-1;return}
+function drawShapes(){const L=$('#shp');if(!L)return;if(document.getElementById('shpta'))return;const sh=S();const list=sh.drw||[];if(!list.length){L.innerHTML='';SSEL=-1;return}
  L.innerHTML=list.map((s,i)=>shapeHtml(s,ancRect(s.anc),i)).join('');if(SSEL>=0)shpSelDraw()}
 /* ---- clique nos botões ---- */
 function shapeAt(i){return(S().drw||[])[i]}
@@ -1847,7 +1847,7 @@ function shpTouch(s,k){s.dz=s.dz||{};s.dz[k]=1;S().drwDirty=1;modified=true;save
 function shpRect(s){return ancRect(s.anc)}
 function shpDragWire(d){let op=null;const pt=e=>{const r=$('#sz').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  d.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const s=shapeAt(SSEL);if(!s)return;const h=e.target.closest('[data-h]');const q=shpRect(s);d.setPointerCapture(e.pointerId);const now=Date.now();
-  if(!h&&shpTap&&now-shpTap<380&&s.kind!=='pic'&&s.kind!=='grp'){shpTap=0;shpEditText();return}shpTap=h?0:now;op={h:h&&h.dataset.h,p0:pt(e),q,moved:false}});
+  if(!h&&shpTap&&now-shpTap<380&&s.kind!=='pic'&&s.kind!=='grp'){shpTap=0;e.preventDefault();shpEditText();return}shpTap=h?0:now;op={h:h&&h.dataset.h,p0:pt(e),q,moved:false}});
  d.addEventListener('pointermove',e=>{if(!op)return;const[x,y]=pt(e);const dx=x-op.p0[0],dy=y-op.p0[1];if(!op.moved&&Math.abs(dx)<3&&Math.abs(dy)<3)return;op.moved=true;let{x:l,y:t,w,h}=op.q;const H=op.h;
   if(!H){l+=dx;t+=dy}else{if(H.includes('e'))w=Math.max(4,w+dx);if(H.includes('s'))h=Math.max(4,h+dy);if(H.includes('w')){l=Math.min(l+dx,op.q.x+op.q.w-4);w=op.q.x+op.q.w-l}if(H.includes('n')){t=Math.min(t+dy,op.q.y+op.q.h-4);h=op.q.y+op.q.h-t}}
   if(e.shiftKey&&H&&H.length===2){const r=op.q.w/op.q.h;if(w/h>r)w=h*r;else h=w/r}op.n=[l,t,w,h];Object.assign(d.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});const el=document.querySelector(`#shp .shp[data-shp="${SSEL}"]`);if(el)Object.assign(el.style,{left:l+'px',top:t+'px',width:w+'px',height:h+'px'});$('#shpbar')&&($('#shpbar').style.display='none')});
@@ -1857,10 +1857,10 @@ let shpTap=0;
 function shpText(s){return(s.paras||[]).map(p=>p.runs.map(r=>r.t).join('')).join('\n')}
 function shpEditText(){const s=shapeAt(SSEL);if(!s||s.kind==='pic'||s.kind==='grp')return;const q=shpRect(s);{const o=$('#shpta');if(o)o.blur()}const ta=document.createElement('textarea');ta.id='shpta';ta.value=shpText(s);
  const r0=(s.paras&&s.paras[0]&&s.paras[0].runs[0])||{};Object.assign(ta.style,{left:q.x+'px',top:q.y+'px',width:Math.max(60,q.w)+'px',height:Math.max(30,q.h)+'px',fontSize:((r0.sz||11)*Z*1.333)+'px',textAlign:{ctr:'center',r:'right'}[(s.paras[0]||{}).al]||'left'});
- $('#shp').appendChild(ta);ta.onpointerdown=e=>e.stopPropagation();ta.focus();ta.select();let done=false;
+ $('#shp').appendChild(ta);ta.onpointerdown=e=>e.stopPropagation();ta.focus();ta.select();let done=false;const t0=Date.now();
  const fin=ok=>{if(done)return;done=true;const v=ta.value;if(ta.isConnected)ta.remove();if(!ok||v===shpText(s))return;snap();const p0=(s.paras&&s.paras[0])||{al:'l',runs:[{t:'',sz:11}]};const st={...(p0.runs.find(r=>r.t!=='\n')||p0.runs[0]||{})};delete st.t;
   s.paras=v.split('\n').map(line=>({al:p0.al,sz:p0.sz||st.sz,runs:[{...st,t:line}]}));shpTouch(s,'text');drawShapes()};
- ta.addEventListener('blur',()=>fin(true));ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();fin(false)}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ta.blur()}})}
+ ta.addEventListener('blur',()=>{if(Date.now()-t0<700&&ta.isConnected){setTimeout(()=>{if(!done&&ta.isConnected)ta.focus({preventScroll:true})},0);return}fin(true)});ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();fin(false)}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();ta.blur()}})}
 function shpRuns(s,fn){for(const p of s.paras||[])for(const r of p.runs)fn(r,p)}
 function shpAct(a,el){const sh=S();const s=shapeAt(SSEL);if(!s)return;
  if(a==='fill')palette(el,c=>{snap();s.fill=c;delete s.grad;shpTouch(s,'fill');drawShapes()});
