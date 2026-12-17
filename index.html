@@ -359,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 16:20</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 16:22</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -3521,7 +3521,8 @@ async function closeBook(){if(editing)commit(ed.value);if(B.mac){await ensureRT(
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const hadCtl=!!navigator.serviceWorker.controller;let rl=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtl||rl)return;if(modified||XL||editing){const b=document.getElementById('updbar');if(b)b.style.display='flex';return}rl=true;location.reload()});
  document.getElementById('updgo').onclick=()=>{if(XL)return toast('Espere que a macro termine.');if(editing)commit(ed.value);try{save(true)}catch(e){}setTimeout(()=>location.reload(),400)};document.getElementById('updx').onclick=()=>{document.getElementById('updbar').style.display='none'};
- navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});}
+ navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})});setInterval(()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})},5*60000)}).catch(()=>{});
+ setTimeout(()=>{try{const m=document.body.innerHTML.match(/Versão [0-9/]+ · [0-9:]+/);if(!m)return;const old=localStorage.getItem('celVer');localStorage.setItem('celVer',m[0]);if(old&&old!==m[0])toast('A Célula foi atualizada: '+m[0]+'.')}catch(_){}},1500);}
 if('launchQueue' in window)launchQueue.setConsumer(async p=>{if(p.files&&p.files.length)openHandle(p.files[0])});
 /* ================= arranque ================= */
 rebuild();tabs();sheets();title();vload();geo();mgIndex();$('#load').remove();
