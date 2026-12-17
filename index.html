@@ -359,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 10:05</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 16:05</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -3454,6 +3454,12 @@ async function printJobs(jobs){const p=$('#prt');let css='',body='';jobs.forEach
  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
  const ob=()=>{const v=document.getElementById('vbe');if(v)new MutationObserver(fit).observe(v,{attributes:true,attributeFilter:['style']});else setTimeout(ob,500)};ob();
 })();
+
+/* Editor VBA: poder deslocar o código livremente, mesmo para lá da última linha (como no VBE) */
+(function(){function pad(){const ta=document.getElementById('vbeTa'),hl=document.getElementById('vbeHl');if(!ta||!hl)return;
+  const lh=parseFloat(getComputedStyle(ta).lineHeight)||19,p=Math.max(6,Math.round(ta.clientHeight-lh*2))+'px';
+  if(ta.style.paddingBottom!==p){ta.style.paddingBottom=p;hl.style.paddingBottom=p}}
+ const go=()=>{const c=document.getElementById('vbeTa');if(!c)return setTimeout(go,500);new ResizeObserver(pad).observe(c);pad()};go()})();
 
 /* ================= gravar no ficheiro original (app instalada) ================= */
 const FSA='showOpenFilePicker' in window&&window.top===window;
