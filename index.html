@@ -85,6 +85,7 @@ svg.i{width:20px;height:20px;fill:currentColor;flex:none}
 #fx{flex:1;height:28px;border:1px solid var(--ln);border-radius:3px;padding:0 8px;background:var(--pn);font-size:14px}
 #nb:focus,#fx:focus{outline:2px solid var(--g);outline-offset:-1px}
 </style>
+<div id="runbar" style="display:none"><span></span><button data-rb="brk" class="c1">❚❚ Interromper</button><button data-rb="code" class="c2">Ver código</button><button data-rb="cont" class="c2">▶ Continuar</button><button data-rb="stop">■ Parar</button></div>
 <div id="updbar" role="status" style="display:none;align-items:center;gap:10px;padding:6px 12px;background:#dff6dd;color:#0e3a0e;border-bottom:1px solid #9fd89f;font-size:13px;flex-wrap:wrap"><b>Há uma versão nova da Célula.</b><span>O livro aberto fica guardado nesta app.</span><button id="updgo" style="height:28px;padding:0 12px;border:1px solid #107c10;background:#107c10;color:#fff;border-radius:3px;cursor:pointer">Atualizar agora</button><button id="updx" aria-label="Fechar aviso" style="margin-left:auto;background:none;border:0;font-size:16px;cursor:pointer">✕</button></div>
 <div id="macbar" role="alert"><b>⚠ AVISO DE SEGURANÇA</b><span>As macros foram desativadas.</span><button class="on" id="macon">Ativar Conteúdo</button><button class="x" id="macx" aria-label="Fechar aviso">✕</button></div>
 <div id="fb">
@@ -192,7 +193,27 @@ body.notabs #sh{display:none}
 #vbeCode{position:relative;padding:0!important;overflow:hidden!important}
 #vbeHl,#vbeTa{overscroll-behavior:contain;position:absolute;inset:0;margin:0;padding:6px 10px;font:var(--vfs,13.5px)/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
 #vbeHl{pointer-events:none;overflow:hidden;color:#000;background:#fff}#vbeTa{background:transparent;color:transparent;caret-color:#000;resize:none;outline:none;-webkit-text-fill-color:transparent}
-#vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .cm{color:#008000;font-style:normal}
+#vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .er{color:#e00000}
+#vbe{--gw:18px}@media (pointer:coarse){#vbe{--gw:28px}}
+#vbeGut{position:absolute;left:0;top:0;bottom:0;width:var(--gw);background:#e4e4e4;border-right:1px solid #c8c8c8;overflow:hidden;z-index:2;cursor:pointer;touch-action:manipulation}
+#vbeHl,#vbeTa{left:var(--gw)!important}
+#vbeGut i{position:absolute;left:50%;transform:translate(-50%,-50%);display:block}
+#vbeGut .gb{width:calc(var(--gw)*.55);height:calc(var(--gw)*.55);max-width:14px;max-height:14px;border-radius:50%;background:#8b0000}
+#vbeGut .ga{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #e8c800;filter:drop-shadow(0 0 1px #6b5a00)}
+#vbeHl .bp{background:#8b0000;color:#fff;display:inline-block;min-width:100%}#vbeHl .bp b{color:#fff}
+#vbeHl .dbg{background:#ffff00;display:inline-block;min-width:100%}
+#vbeDbg{flex:none;margin:6px 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;background:#fff8c4;border:1px solid #d6c35a;border-radius:6px;box-shadow:0 2px 8px #0003}
+#vbeDbg span{flex:1;min-width:140px;font-weight:600}#vbeDbg button{height:36px;padding:0 12px;border:1px solid #999;background:#fff;border-radius:4px;font-size:14px;cursor:pointer}#vbeDbg .rst{border-color:#c42b1c;color:#c42b1c}
+#vbe.brk{z-index:38}
+#vbeImm{flex:none;display:flex;flex-direction:column;border-top:2px solid #bbb;background:#fff;height:min(34vh,240px)}
+#vbeImm .ih{display:flex;align-items:center;gap:8px;padding:3px 8px;background:#f0f0f0;border-bottom:1px solid #ccc}#vbeImm .ih span{flex:1;color:#555;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vbeImm .ih button{height:28px;padding:0 10px;border:1px solid #bbb;background:#fff;border-radius:3px}
+#vbeImmOut{flex:1;margin:0;padding:4px 10px;overflow:auto;font:var(--vfs,13px)/1.35 Consolas,'Courier New',monospace;white-space:pre-wrap;user-select:text}#vbeImmOut .ie{color:#c42b1c}#vbeImmOut .ic{color:#555}
+#vbeImm .ii{display:flex;gap:6px;padding:4px 6px;border-top:1px solid #ddd}#vbeImm input{flex:1;min-width:0;height:36px;padding:0 8px;border:1px solid #aaa;border-radius:3px;font:var(--vfs,14px) Consolas,'Courier New',monospace}#vbeImm .ii button{width:48px;height:36px;border:1px solid #107c10;background:#107c10;color:#fff;border-radius:3px;font-size:18px}
+#vbe .vb button:disabled{opacity:.45;cursor:default}
+#runbar{position:fixed;right:12px;bottom:44px;z-index:36;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#fff;border:1px solid #999;border-radius:6px;box-shadow:0 3px 12px #0004;font-size:13px}
+#runbar button{height:34px;padding:0 12px;border:1px solid #999;background:#f6f6f6;border-radius:4px;cursor:pointer}
+#runbar[data-st=corre] .c2,#runbar[data-st=pausa] .c1{display:none}#vbeHl .cm{color:#008000;font-style:normal}
 .flb{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
 #ufx .ufc .mpt{display:flex;gap:2px;height:20px}#ufx .ufc .mpt button{border:1px solid #adadad;border-bottom:0;background:#e1e1e1;padding:0 8px;font:inherit;cursor:pointer}#ufx .ufc .mpt button.on{background:#fff}#ufx .ufc .mpb{position:absolute;top:20px;left:0;right:0;bottom:0;border:1px solid #adadad;background:#fff}
 #ufx .ufc .su,#ufx .ufc .sd{display:block;width:100%;height:50%;border:1px solid #adadad;background:#e1e1e1;font-size:9px;padding:0;cursor:pointer}#ufx .ufc>input[type=range]{width:100%;height:100%;border:0;padding:0}
@@ -258,8 +279,8 @@ body.notabs #sh{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
-<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="obj">🗔 Objeto / Código</button><button data-vb="ren">✎ Mudar nome</button><button data-vb="newmod">＋ Inserir Módulo</button><button data-vb="newfrm">＋ Inserir UserForm</button><button data-vb="fs-" title="Letra mais pequena" aria-label="Letra mais pequena">A−</button><span id="vbeFs" style="align-self:center;min-width:34px;text-align:center">13</span><button data-vb="fs+" title="Letra maior" aria-label="Letra maior" style="font-size:16px;font-weight:600">A+</button></div>
-<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vfd"><div class="dtb"></div><div class="dmn"><div class="dcv" tabindex="0"></div><div class="dpr"></div></div></div><div id="vbeCode"><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div></div></div><div id="vbeSt"></div></section>
+<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="brk" disabled title="Interromper">❚❚ Interromper</button><button data-vb="reset" disabled title="Repor">■ Repor</button><button data-vb="step" title="Executar linha a linha">⤵ Passo a passo</button><button data-vb="bp" title="Ponto de interrupção na linha do cursor">● Ponto</button><button data-vb="imm" title="Janela Imediata">▭ Imediata</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="obj">🗔 Objeto / Código</button><button data-vb="ren">✎ Mudar nome</button><button data-vb="newmod">＋ Inserir Módulo</button><button data-vb="newfrm">＋ Inserir UserForm</button><button data-vb="fs-" title="Letra mais pequena" aria-label="Letra mais pequena">A−</button><span id="vbeFs" style="align-self:center;min-width:34px;text-align:center">13</span><button data-vb="fs+" title="Letra maior" aria-label="Letra maior" style="font-size:16px;font-weight:600">A+</button></div>
+<div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vfd"><div class="dtb"></div><div class="dmn"><div class="dcv" tabindex="0"></div><div class="dpr"></div></div></div><div id="vbeCode"><div id="vbeGut" title="Toque para pôr ou tirar um ponto de interrupção"></div><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div><div id="vbeDbg" style="display:none"><span></span><button data-dg="cont">▶ Continuar</button><button data-dg="step">⤵ Passo</button><button data-dg="over">↷ Por cima</button><button data-dg="end" class="rst">■ Repor</button></div><div id="vbeImm" style="display:none"><div class="ih"><b>Imediata</b><span>Escreva <code>? expressão</code> para ver um valor, ou uma instrução para a executar.</span><button data-im="clr">Limpar</button><button data-im="x" aria-label="Fechar">✕</button></div><pre id="vbeImmOut"></pre><div class="ii"><input id="vbeImmIn" placeholder="? Range(&quot;A1&quot;).Value" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Janela Imediata"><button data-im="go" aria-label="Executar">↵</button></div></div></div></div><div id="vbeSt"></div></section>
 <div id="mbx"></div><div id="ufx"></div>
 <main id="wrap">
   <div id="sz">
@@ -360,7 +381,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 17:38</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 19:19</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1757,15 +1778,15 @@ function vbaApplyEdits(){if(!VBAP||VBAP.err)return;for(const o in B.vbaRen||{}){
  for(const n in B.vbaEdit||{}){const m=VBAP.mods.find(m=>m.name===n);if(m)m.shown=B.vbaEdit[n]}vbaSubs(VBAP)}
 function vbeShow(name,line){if(typeof dHide==='function')dHide();const P=VBAP,m=P.mods.find(x=>x.name===name)||P.mods.find(x=>x.kind==='std')||P.mods[0];$('#vbeTa').disabled=!m;if(!m){vbeCur=null;$('#vbeTree').innerHTML=vbeTree();$('#vbeMod').innerHTML='';$('#vbeProc').innerHTML='';$('#vbeTa').value='';$('#vbeHl').textContent="' Este livro ainda não tem macros.\n' Toque em «Inserir Módulo» para criar uma.";$('#vbeTitle').textContent='(sem módulos)';$('#vbeSt').textContent=ORIG&&ORIG.ext==='xlsm'?'':'Para guardar macros no ficheiro, o livro tem de ser .xlsm.';return}vbeCur=m.name;
  $('#vbeTree').innerHTML=vbeTree();$('#vbeMod').value=m.name;vbeProcs(m);
- const ta=$('#vbeTa');ta.value=m.shown;vbeHl();$('#vbeTitle').textContent=`${m.name} (Código)`;vbeStat(m);
+ const ta=$('#vbeTa');ta.value=m.shown;vbeHl();setTimeout(()=>{if(vbeCur===m.name)try{vbeCheckAll(ta)}catch(e){console.warn(e)}},30);$('#vbeTitle').textContent=`${m.name} (Código)`+(typeof DBG!=='undefined'&&DBG?' [interrupção]':'');vbeStat(m);
  if(line){const L=m.shown.split('\n');let pos=0;for(let i=0;i<line-1&&i<L.length;i++)pos+=L[i].length+1;const lh=parseFloat(getComputedStyle(ta).lineHeight)||18;ta.scrollTop=Math.max(0,(line-1)*lh-ta.clientHeight/3);ta.focus({preventScroll:true});ta.setSelectionRange(pos,pos+(L[line-1]||'').length);vbeSync()}else{ta.scrollTop=0;vbeSync()}
  if(innerWidth<760)$('#vbe').classList.remove('tree')}
 function vbeProcs(m){const procs=VBAP.subs.filter(s=>s.mod===m.name);$('#vbeProc').innerHTML=`<option value="0">(Geral)</option>`+procs.map(s=>`<option value="${s.line}">${esc(s.name)}</option>`).join('')}
 function vbeStat(m){const n=m.shown.split('\n').length;const d=(B.vbaEdit&&B.vbaEdit[m.name]!=null)||m.added;$('#vbeSt').textContent=`${n} linhas · ${VBAP.subs.filter(s=>s.mod===m.name).length} procedimento(s)${d?' · alterado (por guardar no ficheiro)':''}`}
-function vbeHl(){const ta=$('#vbeTa');$('#vbeHl').innerHTML=ta.value.split('\n').map(l=>vbHi(l)||' ').join('\n')+'\n'}
-function vbeSync(){const ta=$('#vbeTa'),h=$('#vbeHl');h.scrollTop=ta.scrollTop;h.scrollLeft=ta.scrollLeft}
+function vbeHl(){const ta=$('#vbeTa');const m=typeof vbeMod==='function'&&vbeMod();const E=m&&m._err;const BP=m&&typeof VBBP!=='undefined'&&VBBP.get(m.name.toLowerCase());const YL=m&&typeof DBG!=='undefined'&&DBG&&DBG.mod.toLowerCase()===m.name.toLowerCase()?DBG.line-1:-1;$('#vbeHl').innerHTML=ta.value.split('\n').map((l,i)=>i===YL?`<span class="dbg">${vbHi(l)||' '}</span>`:BP&&BP.has(i+1)?`<span class="bp">${vbHi(l)||' '}</span>`:E&&E.has(i)?`<span class="er">${esc(l)||' '}</span>`:(vbHi(l)||' ')).join('\n')+'\n';if(typeof vbeGutter==='function')vbeGutter()}
+function vbeSync(){const ta=$('#vbeTa'),h=$('#vbeHl');h.scrollTop=ta.scrollTop;h.scrollLeft=ta.scrollLeft;if(typeof vbeGutter==='function')vbeGutter()}
 let vbeT=null;
-function vbeInput(){const ta=$('#vbeTa');const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m)return;m.shown=ta.value;(B.vbaEdit=B.vbaEdit||{})[m.name]=ta.value;VBAP.dirty=1;VBRT=null;modified=true;vbeHl();vbeSync();clearTimeout(vbeT);vbeT=setTimeout(()=>{vbaSubs(VBAP);vbeProcs(m);vbeStat(m);saveSoon()},500)}
+function vbeInput(){const ta=$('#vbeTa');const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m)return;if(m.shown!==ta.value){const oL=String(m.shown||'').split('\n'),nL=ta.value.split('\n');if(m._err&&m._err.size)vbeErrShift(oL,nL);vbeBpShift(oL,nL)}m.shown=ta.value;(B.vbaEdit=B.vbaEdit||{})[m.name]=ta.value;VBAP.dirty=1;VBRT=null;modified=true;vbeHl();vbeSync();clearTimeout(vbeT);vbeT=setTimeout(()=>{vbaSubs(VBAP);vbeProcs(m);vbeStat(m);saveSoon()},500)}
 function vbeCompile(quiet){try{VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));if(!quiet)toast('Compilado sem erros de sintaxe.');return true}catch(e){const mm=String(e.desc||e.message).match(/em (\S+), linha (\d+)/);mbDialog('Erro de compilação:\n\n'+(e.desc||e.message),48,'Célula — VBA').then(()=>{if(mm)vbeShow(mm[1],+mm[2])});return false}}
 async function vbeRename(){const m=VBAP&&VBAP.mods.find(x=>x.name===vbeCur);if(!m)return toast('Escolha primeiro um módulo.');
  const r=await mbDialog(`Novo nome para «${m.name}»:`,0,'Mudar o nome',{def:m.name});if(r==null||r===false)return;const n=String(r).trim();if(!n||n===m.name)return;
@@ -1786,7 +1807,7 @@ function emptyVBA(){if(!VBAP){const D=vbaDocNames();const mk=(n,wb)=>({name:n,ki
  VBAP={name:'VBAProject',mods:[mk(D.wb,true),...B.sheets.map(sh=>mk(D.map[sh.on||sh.name],false))],subs:[],frames:{},cp:1252,empty:1};for(const sh of B.sheets)CODEN[D.map[sh.on||sh.name]]=sh.on||sh.name;vbaApplyEdits()}}
 async function vbeOpen(mod,line){if(!VBAP){await loadDrawings()}emptyVBA();if(VBAP.err)return toast('Não foi possível ler as macros: '+VBAP.err);
  const v=$('#vbe');v.style.display='flex';$('#vbeMod').innerHTML=VBAP.mods.map(m=>`<option>${esc(m.name)}</option>`).join('');vbeShow(mod||vbeCur,line)}
-function vbeClose(){$('#vbe').style.display='none';if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
+function vbeClose(){$('#vbe').style.display='none';if(typeof vbeDbgUi==='function')setTimeout(vbeDbgUi,0);if(VBAP&&VBAP.dirty)vbaSubs(VBAP);ks.focus({preventScroll:true})}
 $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b){const m=VBAP.mods.find(x=>x.name===b.dataset.mod);if(m&&m.kind==='frm')return dShow(m.name);return vbeShow(b.dataset.mod)}const a=e.target.closest('[data-vb]');if(!a)return;const k=a.dataset.vb;
  if(k==='x')vbeClose();else if(k==='tree'){if(innerWidth>760)$('#vbe').classList.toggle('notree');else $('#vbe').classList.toggle('tree')}else if(k==='run'){const cm=VBAP.mods.find(m=>m.name===vbeCur);if(cm&&cm.kind==='frm'){if(!vbeCompile(true))return;vbeClose();if(!B.mac)B.mac=1;return vbaRun({form:cm.name})}vbaSubs(VBAP);const ta=$('#vbeTa');const ln=ta.value.slice(0,ta.selectionStart).split('\n').length;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop()||VBAP.subs.find(s=>s.mod===vbeCur&&s.line===+$('#vbeProc').value);if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;vbeClose();runMacro(s.mod+'.'+s.name)}
  else if(k==='comp')vbeCompile();else if(k==='newmod')vbeNewModule();else if(k==='ren')vbeRename();else if(k==='newfrm')vbeNewForm();else if(k==='obj'){const m=VBAP.mods.find(x=>x.name===vbeCur);if(!m||m.kind!=='frm')return toast('Escolha um formulário (UserForm) no projeto.');if($('#vbe').classList.contains('obj'))vbeShow(m.name);else dShow(m.name)}
@@ -1944,15 +1965,16 @@ function vbePrettyAt(ta,ln){if(ln<0)return;const L=ta.value.split('\n');if(ln>=L
  const decl=nw.match(/^(\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ]*)\s*$/);if(decl)nw=decl[1]+'()';
  {const bad=nw.match(/^(\s*(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(?:Sub|Function)\s+)([A-Za-zÀ-ÿ_][\wÀ-ÿ]*(?:\s+[\wÀ-ÿ]+)+)\s*(\([^)]*\))?(.*)$/);if(bad){const fixed=bad[2].split(/\s+/).map((w,i)=>i?w[0].toUpperCase()+w.slice(1):w).join('');nw=bad[1]+fixed+(bad[3]||'()')+bad[4];toast(`Os nomes não podem ter espaços: ficou «${fixed}».`)}}
  if(nw===old)return;const s=ta.selectionStart,e=ta.selectionEnd;let st=0;for(let i=0;i<ln;i++)st+=L[i].length+1;L[ln]=nw;ta.value=L.join('\n');const d=nw.length-old.length;const fix=p=>p>st+old.length?p+d:p>st?Math.min(p,st+nw.length):p;ta.setSelectionRange(fix(s),fix(e));vbeInput()}
-function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha anterior e põe «End Sub» */const pos=ta.selectionStart;const ln=vbeLineAt(ta,pos);vbePrettyAt(ta,ln-1);
+function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha anterior e põe «End Sub» */const pos=ta.selectionStart;const ln=vbeLineAt(ta,pos);vbePrettyAt(ta,ln-1);vbeCheckAt(ta,ln-1);
  const L=ta.value.split('\n');const prev=L[ln-1]||'';const m=prev.match(/^(\s*)(?:(?:Public|Private|Friend)\s+)?(?:Static\s+)?(Sub|Function|Property)\b(?:\s+(?:Get|Let|Set))?\s+[A-Za-zÀ-ÿ_][\wÀ-ÿ ]*\s*\(.*\)\s*(?:As\s+\w+)?\s*$/i);
  if(m&&(L[ln]||'').trim()===''){const kind=m[2];const ind=m[1];let need=true;for(let i=ln+1;i<L.length;i++){const t=L[i].trim();if(new RegExp('^End\\s+'+kind+'\\b','i').test(t)){need=false;break}if(/^((Public|Private|Friend)\s+)?(Static\s+)?(Sub|Function|Property)\b/i.test(t))break}
   if(need){let st=0;for(let i=0;i<ln;i++)st+=L[i].length+1;L[ln]=ind+'    ';L.splice(ln+1,0,ind+'End '+(kind[0].toUpperCase()+kind.slice(1).toLowerCase()));ta.value=L.join('\n');const c=st+ind.length+4;ta.setSelectionRange(c,c);vbeInput()}}
  vbeLastLine=vbeLineAt(ta,ta.selectionStart)}
 (function(){const ta=$('#vbeTa');if(!ta)return;
  ta.addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||(e.inputType==='insertText'&&e.data==null&&ta.value[ta.selectionStart-1]==='\n')||e.inputType==='insertParagraph')vbeEnter(ta)});
- const chk=()=>{const ln=vbeLineAt(ta,ta.selectionStart);if(vbeLastLine>=0&&ln!==vbeLastLine){const was=vbeLastLine;vbeLastLine=ln;vbePrettyAt(ta,was)}else vbeLastLine=ln};
- ta.addEventListener('keyup',e=>{if(e.key!=='Enter')chk()});ta.addEventListener('click',chk);ta.addEventListener('focus',()=>{vbeLastLine=vbeLineAt(ta,ta.selectionStart)});ta.addEventListener('blur',()=>{if(vbeLastLine>=0)vbePrettyAt(ta,vbeLastLine)})})();
+ const chk=()=>{const ln=vbeLineAt(ta,ta.selectionStart);if(vbeLastLine>=0&&ln!==vbeLastLine){const was=vbeLastLine;vbeLastLine=ln;vbePrettyAt(ta,was);vbeCheckAt(ta,was)}else vbeLastLine=ln};
+ ta.addEventListener('keyup',e=>{if(e.key!=='Enter')chk()});ta.addEventListener('click',chk);ta.addEventListener('focus',()=>{vbeLastLine=vbeLineAt(ta,ta.selectionStart)});ta.addEventListener('blur',()=>{if(vbeLastLine>=0){vbePrettyAt(ta,vbeLastLine);vbeCheckAt(ta,vbeLastLine,true)}});
+ document.addEventListener('selectionchange',()=>{if(document.activeElement===ta&&ta.selectionStart===ta.selectionEnd)chk()})})();
 
 /* Tamanho da letra do editor (A− / A+), guardado neste aparelho */
 function vbeFontSet(px){px=Math.max(10,Math.min(32,Math.round(px)));const v=document.getElementById('vbe');if(!v)return;v.style.setProperty('--vfs',px+'px');try{localStorage.setItem('celVbeFs',px)}catch(_){}
@@ -1961,6 +1983,66 @@ function vbeFontGet(){const v=document.getElementById('vbe');return parseFloat(v
 (function(){const go=()=>{const v=document.getElementById('vbe');if(!v)return setTimeout(go,300);if(!go.d){go.d=1;return setTimeout(go,0)}let px=0;try{px=+localStorage.getItem('celVbeFs')}catch(_){}
  if(!px)px=matchMedia('(pointer:coarse)').matches?17:13;vbeFontSet(px);
  v.addEventListener('click',e=>{const b=e.target.closest('[data-vb="fs+"],[data-vb="fs-"]');if(!b)return;vbeFontSet(vbeFontGet()+(b.dataset.vb==='fs+'?1:-1))})};go()})();
+
+/* ================= Editor VBA: verificação automática de sintaxe (linha vermelha) ================= */
+/* Como no VBE: ao sair de uma linha, essa linha é verificada sozinha. Se tiver um erro de sintaxe,
+   fica vermelha e aparece «Erro de compilação». Os erros de blocos (falta o End If, etc.) só aparecem
+   ao compilar ou executar, tal como no original. */
+const VCHK_HDR=/^\s*(?:(?:Public|Private|Friend|Global)\s+)?(?:Static\s+)?(Sub|Function|Property)\b/i;
+const VCHK_END=/^\s*End\s+(Sub|Function|Property)\b/i;
+function vchkCode(s){/* tira o comentário (respeitando as aspas) */let q=false;for(let i=0;i<s.length;i++){const c=s[i];if(c==='"')q=!q;else if(c==="'"&&!q)return s.slice(0,i)}return s}
+function vchkLogical(L,ln){let a=ln,b=ln;const cont=s=>/(^|[ \t])_[ \t]*$/.test(vchkCode(s));while(a>0&&cont(L[a-1]))a--;while(b<L.length-1&&cont(L[b]))b++;return[a,b]}
+function vchkInProc(L,a){let inP=false;for(let i=0;i<a;i++){const t=vchkCode(L[i]);if(VCHK_END.test(t))inP=false;else if(VCHK_HDR.test(t)&&!/^\s*(?:Public|Private|Global)?\s*Declare\b/i.test(t))inP=true}return inP}
+function vchkMsg(e){let m=String(e&&(e.desc||e.message)||'Erro de sintaxe').replace(/^Erro de sintaxe em [^,]*, linha \d+:\s*/,'').replace(/ na linha \d+/,'');
+ const x=m.match(/^esperava «(.+?)»$/i);if(x)return'Esperado: '+x[1].replace(/^\w/,c=>c.toUpperCase());
+ if(/^express[aã]o inv[aá]lida/i.test(m))return'Esperado: expressão';if(/^texto a mais/i.test(m))return'Esperado: fim da instrução';
+ if(/^esperava um nome$/i.test(m))return'Esperado: identificador';if(/^esperava uma express/i.test(m))return'Esperado: expressão';
+ return m.replace(/^\w/,c=>c.toUpperCase())}
+/* devolve null se a linha (lógica) a..b está bem, ou a mensagem do erro */
+function vchkLines(L,a,b){const text=L.slice(a,b+1).join('\n');const t=vchkCode(text).replace(/[ \t]+_[ \t]*\n/g,' ').trim();
+ if(!t||/^rem(\s|$)/i.test(t)||t[0]==='#')return null;
+ if(/^end(\s+(sub|function|property|if|select|with|type|enum))?\s*$/i.test(t))return null;
+ const w=(t.match(/^[A-Za-zÀ-ÿ_][\wÀ-ÿ]*/)||[''])[0].toLowerCase();
+ let code;const hd=t.match(VCHK_HDR);
+ if(hd&&!/^\s*(?:Public|Private|Global)?\s*Declare\b/i.test(t))code=t+'\n'+(/:\s*End\s+(Sub|Function|Property)\s*$/i.test(t)?'':'End '+hd[1]+'\n');
+ else if(!vchkInProc(L,a)){if(!/^(dim|public|private|global|friend|const|option|type|enum|declare|attribute|event|implements|static|def[a-z]{3,4})\b/i.test(t))return'Inválido fora de procedimento';const ty=t.match(/^(?:(?:Public|Private)\s+)?(Type|Enum)\b/i);code=t+'\n'+(ty?'End '+ty[1]+'\n':'')}
+ else{let body;
+  if(w==='if')body=/\bthen\s*$/i.test(t)?t+'\nEnd If':t;
+  else if(w==='elseif'||w==='else')body='If 1 Then\n'+t+'\nEnd If';
+  else if(w==='for')body=t+'\nNext';
+  else if(w==='next')body='For vchk__ = 1 To 1\n'+t;
+  else if(w==='do')body=t+'\nLoop';
+  else if(w==='loop')body='Do\n'+t;
+  else if(w==='while')body=t+'\nWend';
+  else if(w==='wend')body='While 1\n'+t;
+  else if(w==='select')body=t+'\nEnd Select';
+  else if(w==='case')body='Select Case 1\n'+t+'\nEnd Select';
+  else if(w==='with')body=t+'\nEnd With';
+  else body=t;
+  code='Sub vchk__()\n'+body+'\nEnd Sub\n'}
+ try{VBX.compile([{name:'vchk',code,kind:'std'}]);return null}catch(e){return vchkMsg(e)}}
+function vbeMod(){return VBAP&&VBAP.mods.find(x=>x.name===vbeCur)}
+/* linhas vermelhas do módulo: Map(índice → texto da linha quando ficou vermelha) */
+function vbeErrMap(m){m=m||vbeMod();if(!m)return new Map();if(!m._err)Object.defineProperty(m,'_err',{value:new Map(),writable:true,enumerable:false});return m._err}
+/* verifica a linha que o cursor deixou; mostra a caixa só quando o erro é novo */
+let vchkBusy=false;
+function vbeCheckAt(ta,ln,quiet){const m=vbeMod();if(!m||ln<0)return;const L=ta.value.split('\n');if(ln>=L.length)return;const[a,b]=vchkLogical(L,ln);
+ /* se o cursor ainda está dentro da mesma linha lógica (linha continuada com « _»), não verifica já */
+ if(!quiet){const cur=vbeLineAt(ta,ta.selectionStart);if(document.activeElement===ta&&cur>=a&&cur<=b&&cur!==ln)return}
+ const E=vbeErrMap(m);const msg=vchkLines(L,a,b);const was=E.get(a);
+ for(let i=a;i<=b;i++)E.delete(i);
+ if(msg){for(let i=a;i<=b;i++)E.set(i,{t:L[i],msg});vbeHl();
+  if(!quiet&&!vchkBusy&&!(was&&was.t===L[a]&&was.msg===msg)){vchkBusy=true;mbDialog('Erro de compilação:\n\n'+msg,48,'Célula — VBA').then(()=>{vchkBusy=false;if($('#vbe').style.display==='flex'&&!$('#vbe').classList.contains('obj'))ta.focus({preventScroll:true})})}}
+ else if(was)vbeHl()}
+/* depois de cada alteração: as linhas vermelhas acompanham as linhas que sobem ou descem */
+function vbeErrShift(oldL,newL){const m=vbeMod();if(!m||!m._err||!m._err.size)return;const E=m._err;const d=newL.length-oldL.length;
+ let p=0;while(p<oldL.length&&p<newL.length&&oldL[p]===newL[p])p++;/* primeira linha alterada */
+ const N=new Map();for(const[i,v]of E){if(i<p){if(newL[i]===v.t)N.set(i,v)}else if(i===p){if(newL[i]===v.t)N.set(i,v);else if(d&&newL[i+d]===v.t)N.set(i+d,v)}else{const j=i+d;if(newL[j]===v.t)N.set(j,v)}}
+ m._err=N}
+/* ao abrir um módulo: marca a vermelho, sem caixas, as linhas que já tinham erro */
+function vbeCheckAll(ta){const m=vbeMod();if(!m)return;if(m._err)return vbeHl();const L=ta.value.split('\n');const E=new Map();
+ for(let i=0;i<L.length;i++){const[a,b]=vchkLogical(L,i);if(a!==i){continue}const msg=vchkLines(L,a,b);if(msg)for(let k=a;k<=b;k++)E.set(k,{t:L[k],msg});i=b}
+ m._err=E;vbeHl()}
 
 /* ================= editor de VBA: sugestões (lista de membros e informação dos argumentos) ================= */
 const VBI_T={
@@ -2367,7 +2449,7 @@ class VbRuntime{
    for(const v of pr._dims){const n=v.n.toLowerCase();if(!nf.locals.has(n)){const sl=await this.mkVar(v,nf);sl._hd=1;nf.locals.set(n,sl)}}}
   if(pre&&pre.letv!==undefined){/* Property Let/Set: último parâmetro */const lp=pr.params[pr.params.length-1];nf.locals.set(lp.n.toLowerCase(),new Slot(PRIM[lp.ty]?lp.ty:null,pre.letv))}
   if(this.depth>400)throw new VErr(28,'Sem espaço na pilha (demasiadas chamadas encadeadas)');this.depth=(this.depth||0)+1;
-  try{await this.runBody(pr.body,nf)}catch(x){if(!(x instanceof Sig&&x.k==='exit'&&(x.v==='sub'||x.v==='function'||x.v==='property')))throw x}finally{this.depth--}
+  (this.fst||(this.fst=[])).push(nf);try{await this.runBody(pr.body,nf)}catch(x){if(!(x instanceof Sig&&x.k==='exit'&&(x.v==='sub'||x.v==='function'||x.v==='property')))throw x}finally{this.depth--;this.fst.pop()}
   return rs?rs.get():undefined}
  async refOf(e,fr){if(e.k==='id'){const r=await this.resolve(e.n,fr);if(r&&r.slot&&!r.slot.cst)return r.slot;if(!r&&!fr.M.opts.explicit){const s=new Slot(null,EMPTY);fr.locals.set(e.n.toLowerCase(),s);return s}return null}
   if(e.k==='call'&&e.f.k==='id'){const r=await this.resolve(e.f.n,fr);if(r&&r.slot&&r.slot.get() instanceof VArr){const arr=r.slot.get();const{a}=await this.args(e.args,fr);return new PSlot(()=>arr.get(a),v=>arr.set(a,v))}}
@@ -2376,8 +2458,13 @@ class VbRuntime{
   for(;;){try{await this.runList(list,fr,i);return}catch(x){if(x instanceof Sig&&x.k==='goto'){if(x.v in labels){i=labels[x.v]+1;continue}throw new VErr(1004,`Etiqueta não encontrada: ${x.v}`)}throw x}}}
  async runList(list,fr,from=0){for(let i=from;i<list.length;i++){const s=list[i];
    if(++this.steps%4000===0){await new Promise(r=>setTimeout(r,0));if(this.stop)throw new Sig('end')}
+   /* depuração: pontos de interrupção, passo a passo e «Interromper» */
+   if(this.skip===s)this.skip=null;else if(this.dbh&&s.k!=='label'&&s.k!=='dim'&&s.k!=='const'&&(this.brk||this.stepD!=null&&this.depth<=this.stepD||this.bpn&&this.bp.has(fr.M.name.toLowerCase()+':'+s.line))){const a=await this.dbh(this,s,fr,null);if(a==='end')throw new Sig('end')}
    try{await this.exec(s,fr)}catch(x){if(x instanceof Sig)throw x;const ve=toVErr(x);if(!ve.line)ve.line=s.line,ve.mod=fr.M.name,ve.proc=fr.proc&&fr.proc.name;
-    if(fr.onErr==='next'){this.err.set(ve);continue}if(fr.onErr&&!fr.inH){this.err.set(ve);fr.inH=true;throw new Sig('goto',fr.onErr)}throw ve}}}
+    if(fr.onErr==='next'){this.err.set(ve);continue}if(fr.onErr&&!fr.inH){this.err.set(ve);fr.inH=true;throw new Sig('goto',fr.onErr)}
+    /* erro sem tratamento em toda a cadeia de chamadas: como no VBA, pára na linha (Depurar) */
+    if(this.dbh&&!ve.dbgDone){ve.dbgDone=true;if(!(this.fst||[]).some(f=>f!==fr&&f.onErr&&!f.inH)){const a=await this.dbh(this,s,fr,ve);if(a==='retry'){ve.dbgDone=false;this.skip=s;i--;continue}if(a==='skip')continue;throw new Sig('end')}}
+    throw ve}}}
  async assign(tg,v,fr,isSet){
   if(!isSet&&v instanceof XO&&!(tg.k==='id'&&false))v=v;/* Let com objeto: decidido abaixo */
   if(tg.k==='id'){const n=tg.n.toLowerCase();let r=await this.resolve(tg.n,fr);
@@ -2431,7 +2518,7 @@ class VbRuntime{
   throw new VErr(1002,'Instrução desconhecida '+s.k)}
  async callEvent(M,name,slots,me){await this.initModules();const pr=M.procs[name.toLowerCase()];if(!pr)return false;try{await this.invoke(pr,null,null,{vals:[],slots,me})}catch(x){if(x instanceof Sig&&x.k==='end')return true;throw x}return true}
  /* ---------- ponto de entrada ---------- */
- async run(procName,opts={}){this.stop=false;this.steps=0;this.depth=0;await this.initModules();let pr=null;let mod=null,n=procName;if(n.includes('.')){[mod,n]=n.split('.');const M=this.P.mods[mod.toLowerCase()];pr=M&&M.procs[n.toLowerCase()]}else{pr=this.findProc(n,null);if(!pr)for(const M of this.P.list){if(M.procs[n.toLowerCase()]){pr=M.procs[n.toLowerCase()];break}}}
+ async run(procName,opts={}){this.stop=false;this.steps=0;this.depth=0;this.fst=[];this.brk=false;await this.initModules();let pr=null;let mod=null,n=procName;if(n.includes('.')){[mod,n]=n.split('.');const M=this.P.mods[mod.toLowerCase()];pr=M&&M.procs[n.toLowerCase()]}else{pr=this.findProc(n,null);if(!pr)for(const M of this.P.list){if(M.procs[n.toLowerCase()]){pr=M.procs[n.toLowerCase()];break}}}
   if(!pr)throw new VErr(1004,`Não encontrei a macro «${procName}»`);
   try{return await this.invoke(pr,null,null,{vals:opts.args||[],me:opts.me})}catch(x){if(x instanceof Sig&&x.k==='end')return;throw x}}}
 function toVErr(x){if(x instanceof VErr)return x;if(x instanceof RangeError&&/stack/i.test(x.message))return new VErr(28,'Sem espaço na pilha');const e=new VErr(x&&x.vbNum||1006,'Erro interno: '+(x&&x.message||x));e.js=x;return e}
@@ -2521,7 +2608,7 @@ const BI={
  isarrayallocated:a=>a[0] instanceof VArr&&a[0].b.length>0,
  debug:function(){return this.dbg||(this.dbg=new VDebug(this))},
 };
-class VDebug extends XO{static TN='Debug';constructor(rt){super();this.rt=rt}g_print(a){console.log('[VBA]',a.map(toStr).join(' '))}g_assert(a){if(!toBool(a[0]))throw new Sig('end')}}
+class VDebug extends XO{static TN='Debug';constructor(rt){super();this.rt=rt}g_print(a){const t=a.map(toStr).join(' ');console.log('[VBA]',t);if(typeof vbImmPrint==='function')vbImmPrint(t)}g_assert(a){if(!toBool(a[0]))throw new Sig('end')}}
 const VBCONST={xlfiltercopy:2,xlfilterinplace:1,xlpastevaluesandnumberformats:12,xlpasteformulasandnumberformats:11,xlpasteallexceptborders:7,xlpastecolumnwidths:8,xlpastecomments:-4144,xlpastevalidation:6,xlpasteallusingsourcetheme:13,xlpasteallmergingconditionalformats:14,xland:1,xlor:2,xlfiltervalues:7,xltop10items:3,xlbottom10items:4,xlcopy:1,xlcut:2,vbcr:'\r',vblf:'\n',vbcrlf:'\r\n',vbnewline:'\r\n',vbtab:'\t',vbnullstring:'',vbnullchar:'\0',vbverticaltab:'\v',vbback:'\b',vbformfeed:'\f',
  vbok:1,vbcancel:2,vbabort:3,vbretry:4,vbignore:5,vbyes:6,vbno:7,vbokonly:0,vbokcancel:1,vbabortretryignore:2,vbyesnocancel:3,vbyesno:4,vbretrycancel:5,vbcritical:16,vbquestion:32,vbexclamation:48,vbinformation:64,vbdefaultbutton1:0,vbdefaultbutton2:256,vbdefaultbutton3:512,vbapplicationmodal:0,vbsystemmodal:4096,vbmsgboxsetforeground:65536,vbmsgboxright:524288,
  vbbinarycompare:0,vbtextcompare:1,vbdatabasecompare:2,vbblack:0,vbwhite:16777215,vbred:255,vbgreen:65280,vbblue:16711680,vbyellow:65535,vbmagenta:16711935,vbcyan:16776960,
@@ -3015,13 +3102,13 @@ function xlFlush(force){if(!XL)return;if(!force&&!XL.su)return;if(XL.rebuild)reb
 /* ================= executar macros ================= */
 let VBRT=null;
 async function ensureRT(){if(!VBAP)await loadDrawings();if(!VBAP&&B.vbaAdd&&B.vbaAdd.length)emptyVBA();if(!VBAP)throw new VErr(1004,'Este livro não tem macros (VBA).');if(VBAP.err)throw new VErr(1004,'Não foi possível ler as macros: '+VBAP.err);
- if(!VBRT||VBRT.src!==VBAP){const P=VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));VBRT=new VBX.Runtime(P,xlHost);VBRT.src=VBAP}return VBRT}
+ if(!VBRT||VBRT.src!==VBAP){const P=VBX.compile(VBAP.mods.map(m=>({name:m.name,code:m.shown,kind:m.kind})));VBRT=new VBX.Runtime(P,xlHost);VBRT.src=VBAP}VBRT.dbh=vbDbgHook;vbBpSync();return VBRT}
 async function vbaRun(s,caller){if(XL){toast('Já está a correr uma macro.');return}if(editing)commit(ed.value);
  if(!B.mac){macBar(true);toast('As macros estão desativadas. Toque em «Ativar Conteúdo» na barra amarela.');return}
- let rt;try{rt=await ensureRT()}catch(e){return vbErrDlg(e)}
- snapOK=true;try{snap()}finally{snapOK=false}XL={su:true,ev:true,caller:caller??null,dirty:false};const md=$('#md');const mdOld=md.textContent;md.textContent='A executar macro…';document.body.classList.add('vbrun');let err=null;
+ let rt;try{rt=await ensureRT()}catch(e){VBSTEP=false;return vbErrDlg(e)}rt.stepD=VBSTEP?1e9:null;VBSTEP=false;rt.brk=false;
+ snapOK=true;try{snap()}finally{snapOK=false}XL={su:true,ev:true,caller:caller??null,dirty:false};const md=$('#md');const mdOld=md.textContent;md.textContent='A executar macro…';document.body.classList.add('vbrun');runbar(true);let err=null;
  try{if(s.form){await rt.initModules();const f=await xlHost.formDefault(rt.P.mods[s.form.toLowerCase()],rt);await f.g_show([])}else await rt.run(s.mod+'.'+s.name)}catch(e){if(!(e instanceof VBX.Sig))err=e}
- const x=XL;try{xlFlush(true)}catch(e){console.warn(e)}try{await flushPrints()}catch(e){console.warn(e)}XL=null;document.body.classList.remove('vbrun');md.textContent=mdOld==='A executar macro…'?'Pronto':mdOld;
+ const x=XL;try{xlFlush(true)}catch(e){console.warn(e)}try{await flushPrints()}catch(e){console.warn(e)}XL=null;document.body.classList.remove('vbrun');vbDbgDone();md.textContent=mdOld==='A executar macro…'?'Pronto':mdOld;
  refresh();ks.focus({preventScroll:true});
  if(err)return vbErrDlg(err);
  if(x.saveNote)toast('Livro guardado neste dispositivo. Para gravar no ficheiro use Ficheiro → Guardar.');
@@ -3031,6 +3118,104 @@ async function vbErrDlg(e){if(!(e instanceof VErr)){console.error(e);e=Object.as
  return new Promise(ok=>{box.innerHTML=`<div class="mb" role="alertdialog" aria-modal="true"><div class="mbt">Célula — VBA</div><div class="mbb"><span class="mbi" style="background:#c42b1c">✖</span><div class="mbp">${e.num>=1002&&e.num<=1006&&!e.proc?'':`Erro de execução '${e.num}':<br><br>`}${esc(e.desc||e.message)}${esc(where).replace(/\n/g,'<br>')}</div></div><div class="mbf">${e.mod?'<button data-mb="d">Depurar</button>':''}<button data-mb="t" class="pr">Terminar</button></div></div>`;box.style.display='grid';
   box.querySelector('.mbf').onclick=ev=>{const b=ev.target.closest('[data-mb]');if(!b)return;box.style.display='none';box.innerHTML='';if(b.dataset.mb==='d'&&e.mod)vbeOpen(e.mod,e.line);ok()};setTimeout(()=>{const f=box.querySelector('.pr');f&&f.focus()},30)})}
 document.addEventListener('keydown',e=>{if(XL&&VBRT&&(e.key==='Escape'||(e.ctrlKey&&e.key==='Pause'))){VBRT.stop=true;toast('Macro interrompida.')}},true);
+
+/* ================= Editor VBA: depuração (linha amarela, Repor, pontos de interrupção, passo a passo) ================= */
+let DBG=null;           /* em pausa: {rt,mod,line,err,code,res} */
+let VBSTEP=false;       /* «Passo a passo» pedido antes de começar */
+const VBBP=new Map();   /* módulo (minúsculas) → Set de números de linha com ponto de interrupção */
+function vbBpSync(){const S=new Set();for(const[m,L]of VBBP)for(const n of L)S.add(m+':'+n);for(const rt of[VBRT,DBG&&DBG.rt])if(rt){rt.bp=S;rt.bpn=S.size}}
+function vbCodeSnap(){return VBAP?VBAP.mods.map(m=>m.name+'\u0001'+m.shown).join('\u0002'):''}
+function vbeCodeLine(t){t=vchkCode(t).trim();return!!t&&!/^(dim|const|option|attribute|rem)\b/i.test(t)&&!/^(public|private|global)\s+(const|dim)?\s*[\wÀ-ÿ]+\s+as\b/i.test(t)}
+function vbeBpToggle(line){const m=vbeMod();if(!m)return;const L=$('#vbeTa').value.split('\n');if(line<1||line>L.length)return;
+ const k=m.name.toLowerCase();const S=VBBP.get(k)||new Set();
+ if(S.has(line))S.delete(line);else{if(!vbeCodeLine(L[line-1]))return toast('Não é possível pôr um ponto de interrupção numa linha em branco, num comentário ou numa declaração (Dim, Const).');S.add(line)}
+ VBBP.set(k,S);vbBpSync();vbeHl()}
+function vbeBpClear(){VBBP.clear();vbBpSync();vbeHl();toast('Pontos de interrupção limpos.')}
+/* as marcas acompanham as linhas quando se escreve por cima */
+function vbeBpShift(oldL,newL){const m=vbeMod();if(!m)return;const S=VBBP.get(m.name.toLowerCase());if(!S||!S.size)return;const d=newL.length-oldL.length;if(!d)return;
+ let p=0;while(p<oldL.length&&p<newL.length&&oldL[p]===newL[p])p++;const N=new Set();for(const n of S){const i=n-1;if(i<=p)N.add(n);else if(i+d>p&&i+d<newL.length)N.add(n+d)}
+ VBBP.set(m.name.toLowerCase(),N);vbBpSync()}
+/* caixa de erro de execução, como no VBA: Continuar (desativado) · Terminar · Depurar */
+function vbDbgBox(title,body,btns){const box=$('#mbx');return new Promise(ok=>{box.innerHTML=`<div class="mb" role="alertdialog" aria-modal="true"><div class="mbt">Célula — VBA</div><div class="mbb"><span class="mbi" style="background:#c42b1c">✖</span><div class="mbp">${title?esc(title)+'<br><br>':''}${esc(body).replace(/\n/g,'<br>')}</div></div><div class="mbf">${btns.map(b=>`<button data-mb="${b[0]}"${b[2]?' disabled':''}${b[3]?' class="pr"':''}>${b[1]}</button>`).join('')}</div></div>`;box.style.display='grid';
+ box.querySelector('.mbf').onclick=ev=>{const b=ev.target.closest('[data-mb]');if(!b||b.disabled)return;box.style.display='none';box.innerHTML='';ok(b.dataset.mb)};setTimeout(()=>{const f=box.querySelector('.pr');f&&f.focus()},30)})}
+/* chamado pelo motor antes de uma linha com ponto de interrupção, em passo a passo, ao interromper, ou num erro */
+async function vbDbgHook(rt,s,fr,ve){const mod=fr.M.name,line=s.line;const wasBrk=rt.brk;rt.brk=false;
+ try{xlFlush(true)}catch(e){}try{refresh()}catch(e){}
+ if(ve){const r=await vbDbgBox(`Erro de execução '${ve.num}':`,ve.desc||ve.message,[['c','Continuar',1],['t','Terminar'],['d','Depurar',0,1]]);if(r==='t')return'end'}
+ else if(wasBrk){const r=await vbDbgBox('','A execução do código foi interrompida.',[['c','Continuar'],['t','Terminar'],['d','Depurar',0,1]]);if(r==='t')return'end';if(r==='c')return'cont'}
+ rt.stepD=null;return vbBreak(rt,mod,line,!!ve,fr)}
+async function vbBreak(rt,mod,line,err,fr){runbar(false);document.body.classList.remove('vbrun');const md=$('#md');const mdOld=md.textContent;md.textContent='Interrupção';
+ DBG={rt,mod,line,err,fr,code:vbCodeSnap(),mdOld};const v=$('#vbe');v.classList.add('brk');
+ if(v.style.display!=='flex')await vbeOpen(mod,line);else vbeShow(mod,line);
+ {const ta=$('#vbeTa');const L=ta.value.split('\n');let p=0;for(let i=0;i<line-1&&i<L.length;i++)p+=L[i].length+1;ta.setSelectionRange(p,p);ta.blur()}
+ vbeDbgUi();return new Promise(res=>{DBG.res=res})}
+function vbDbgGo(kind){if(!DBG)return;const D=DBG;
+ const go=()=>{if(kind==='step')D.rt.stepD=1e9;else if(kind==='over')D.rt.stepD=D.rt.depth;else D.rt.stepD=null;DBG=null;$('#vbe').classList.remove('brk');
+  $('#md').textContent=kind==='end'?'Pronto':'A executar macro…';if(kind!=='end'){document.body.classList.add('vbrun');runbar(true)}
+  if(kind==='cont'&&!(VBBP.size&&[...VBBP.values()].some(S=>S.size)))vbeClose();vbeDbgUi();vbeHl();
+  D.res(kind==='end'?'end':D.err?'retry':'cont')};
+ if(kind!=='end'&&vbCodeSnap()!==D.code){mbDialog('O código foi alterado durante a pausa.\n\nPara usar as alterações, a macro tem de ser reposta (parada) e executada de novo.\n\nRepor agora?',33,'Célula — VBA').then(r=>{if(r===1||r===true||r==='1'){kind='end';go()}});return}
+ go()}
+/* quando a macro acaba (bem ou mal), limpa o estado de pausa */
+function vbDbgDone(){if(DBG){const D=DBG;DBG=null;try{D.res('end')}catch(e){}}runbar(false);$('#vbe').classList.remove('brk');vbeDbgUi();if($('#vbe').style.display==='flex')vbeHl()}
+/* barra de depuração dentro do editor, botões da barra de ferramentas e título */
+function vbeDbgUi(){const b=$('#vbeDbg');if(b){b.style.display=DBG?'flex':'none';if(DBG)b.querySelector('span').textContent=`${DBG.err?'Erro':'Em pausa'} — ${DBG.mod}, linha ${DBG.line}`}
+ const run=XL||DBG;const q=k=>$(`#vbe [data-vb="${k}"]`);
+ if(q('run'))q('run').innerHTML=DBG?'▶ Continuar':'▶ Executar';if(q('brk'))q('brk').disabled=!XL||!!DBG;if(q('reset'))q('reset').disabled=!run;
+ const t=$('#vbeTitle');if(t)t.textContent=t.textContent.replace(/ \[interrupção\]$/,'')+(DBG?' [interrupção]':'');
+ const rb=$('#runbar');if(rb&&DBG&&$('#vbe').style.display!=='flex'){rb.dataset.st='pausa';rb.style.display='flex';rb.querySelector('span').textContent=`Macro em pausa — ${DBG.mod}, linha ${DBG.line}`}}
+/* barra flutuante na folha: durante a execução («Interromper», «Parar») e em pausa com o editor fechado */
+let runbarT=0;setInterval(()=>{const rb=document.getElementById('runbar');if(rb&&rb.style.display!=='none'&&!XL&&!DBG)rb.style.display='none'},600);
+function runbar(on){clearTimeout(runbarT);const rb=$('#runbar');if(!rb)return;if(!on){rb.style.display='none';return}
+ runbarT=setTimeout(()=>{if(!XL||DBG)return;rb.dataset.st='corre';rb.querySelector('span').textContent='A executar macro…';rb.style.display='flex'},700)}
+(function(){const go=()=>{const rb=$('#runbar'),dg=$('#vbeDbg');if(!rb||!dg)return setTimeout(go,300);
+ rb.addEventListener('click',e=>{const b=e.target.closest('[data-rb]');if(!b)return;const k=b.dataset.rb;
+  if(k==='brk'){if(DBG)return;const rt=VBRT;if(rt&&XL){rt.brk=true;toast('A interromper…')}}
+  else if(k==='stop'){if(DBG)return vbDbgGo('end');if(VBRT&&XL){VBRT.stop=true;toast('Macro parada.')}}
+  else if(k==='code'){if(DBG){rb.style.display='none';vbeOpen(DBG.mod,DBG.line).then(()=>{vbeDbgUi();vbeHl()})}}
+  else if(k==='cont'){if(DBG){rb.style.display='none';vbDbgGo('cont')}}});
+ dg.addEventListener('click',e=>{const b=e.target.closest('[data-dg]');if(b)vbDbgGo(b.dataset.dg)});
+ /* margem: tocar numa linha liga/desliga o ponto de interrupção */
+ $('#vbeGut').addEventListener('click',e=>{const ta=$('#vbeTa');const r=ta.getBoundingClientRect();const lh=parseFloat(getComputedStyle(ta).lineHeight)||19;const ln=Math.floor((e.clientY-r.top-6+ta.scrollTop)/lh)+1;vbeBpToggle(ln)});
+ /* botões da barra de ferramentas do editor */
+ $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-vb]');if(!b)return;const k=b.dataset.vb;
+  if(k==='run'&&DBG){e.stopPropagation();vbDbgGo('cont');return}
+  if(k==='brk'){if(VBRT&&XL&&!DBG){VBRT.brk=true;toast('A interromper…')}}
+  else if(k==='reset'){if(DBG)vbDbgGo('end');else if(VBRT&&XL)VBRT.stop=true}
+  else if(k==='bp'){const ta=$('#vbeTa');vbeBpToggle(vbeLineAt(ta,ta.selectionStart)+1)}
+  else if(k==='bpx')vbeBpClear();
+  else if(k==='step'||k==='over'){if(DBG)return vbDbgGo(k);if(XL)return;vbeStepStart()}},true);
+ };go()})();
+/* «Passo a passo» sem macro a correr: começa o procedimento onde está o cursor e pára na primeira linha */
+function vbeStepStart(){vbaSubs(VBAP);const ta=$('#vbeTa');const ln=vbeLineAt(ta,ta.selectionStart)+1;const s=VBAP.subs.filter(s=>s.mod===vbeCur&&s.line<=ln).pop();
+ if(!s)return toast('Ponha o cursor dentro de um procedimento.');if(s.args)return toast('Este procedimento precisa de argumentos e não pode ser executado diretamente.');if(!vbeCompile(true))return;if(!B.mac)B.mac=1;VBSTEP=true;runMacro(s.mod+'.'+s.name)}
+/* margem cinzenta com a seta amarela e as bolas dos pontos de interrupção */
+function vbeGutter(){const g=$('#vbeGut'),ta=$('#vbeTa');if(!g||!ta)return;const m=vbeMod();const lh=parseFloat(getComputedStyle(ta).lineHeight)||19;const top=6-ta.scrollTop;let h='';
+ const S=m&&VBBP.get(m.name.toLowerCase());if(S)for(const n of S)h+=`<i class="gb" style="top:${top+(n-1)*lh+lh/2}px"></i>`;
+ if(DBG&&m&&DBG.mod.toLowerCase()===m.name.toLowerCase())h+=`<i class="ga" style="top:${top+(DBG.line-1)*lh+lh/2}px"></i>`;g.innerHTML=h}
+
+/* ================= Janela Imediata ================= */
+let VBIMM='';
+function vbImmPrint(t,cls){const o=$('#vbeImmOut');const line=String(t);VBIMM+=line+'\n';if(VBIMM.length>60000)VBIMM=VBIMM.slice(-50000);if(!o)return;
+ const d=document.createElement('div');if(cls)d.className=cls;d.textContent=line;o.appendChild(d);while(o.childNodes.length>800)o.firstChild.remove();o.scrollTop=o.scrollHeight}
+function vbImmToggle(on){const w=$('#vbeImm');if(!w)return;on=on??w.style.display==='none';w.style.display=on?'flex':'none';const b=$('#vbe [data-vb="imm"]');if(b)b.classList.toggle('on',on);if(on)setTimeout(()=>$('#vbeImmIn').focus(),30)}
+async function vbImmRun(src){src=String(src||'').trim();if(!src)return;vbImmPrint(src,'ic');
+ let code=src.replace(/^\?\s*/,'Debug.Print ').replace(/^print\s+/i,'Debug.Print ');
+ let P;try{P=VBX.compile([{name:'Imediata',code:'Sub Imediata__()\n'+code+'\nEnd Sub\n',kind:'std'}])}catch(e){vbImmPrint('Erro de compilação: '+vchkMsg(e),'ie');return}
+ const body=P.mods.imediata.procs['imediata__'].body;
+ if(DBG){const rt=DBG.rt;const h=rt.dbh;rt.dbh=null;try{await rt.runList(body,DBG.fr)}catch(e){if(!(e instanceof VBX.Sig))vbImmPrint(`Erro de execução '${e.num||''}': ${e.desc||e.message}`,'ie')}finally{rt.dbh=h}try{xlFlush(true)}catch(e){}refresh();return}
+ if(XL)return vbImmPrint('Espere que a macro termine (ou interrompa-a).','ie');
+ let rt;try{rt=await ensureRT();await rt.initModules()}catch(e){vbImmPrint(e.desc||e.message,'ie');return}
+ const M=rt.P.list.find(m=>m.kind==='std')||rt.P.list[0];const fr=rt.frame(M||{name:'Imediata',opts:{},procs:{}},null);
+ snapOK=true;try{snap()}finally{snapOK=false}XL={su:true,ev:true,caller:null,dirty:false};const h=rt.dbh;rt.dbh=null;
+ try{await rt.runList(body,fr)}catch(e){if(!(e instanceof VBX.Sig))vbImmPrint(`Erro de execução '${e.num||''}': ${e.desc||e.message}`,'ie')}finally{rt.dbh=h;try{xlFlush(true)}catch(e){}XL=null;refresh()}}
+(function(){const go=()=>{const w=$('#vbeImm');if(!w)return setTimeout(go,300);const inp=$('#vbeImmIn');
+ const run=()=>{const v=inp.value;inp.value='';vbImmRun(v)};
+ w.addEventListener('click',e=>{const b=e.target.closest('[data-im]');if(!b)return;const k=b.dataset.im;if(k==='go')run();else if(k==='clr'){$('#vbeImmOut').innerHTML='';VBIMM=''}else if(k==='x')vbImmToggle(false)});
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();run()}});
+ $('#vbe').addEventListener('click',e=>{const b=e.target.closest('[data-vb="imm"]');if(b)vbImmToggle()});
+ try{xlHost.debug=t=>vbImmPrint(t)}catch(e){}
+ if(VBIMM)$('#vbeImmOut').textContent=VBIMM};go()})();
 
 /* ================= formulários (UserForms) ================= */
 const CLSK={21:'lbl',23:'txt',24:'lst',25:'cmb',26:'chk',27:'opt',28:'tgl',17:'btn',14:'frm',12:'img',16:'spn',47:'scr',57:'mp',18:'lbl'};
