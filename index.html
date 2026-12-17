@@ -359,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 09:22</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 10:05</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -689,10 +689,10 @@ wrap.addEventListener('pointerdown',e=>{
  if(e.target.closest('#cnr')){if(editing)commit(ed.value);sel={r1:0,c1:0,r2:NR-1,c2:NC-1,r:0,c:0};render(true);ks.focus({preventScroll:true});return}
  const hc=e.target.closest('#chb'),hr=e.target.closest('#rhb'),p=rcAt(e);
  const TOL=e.pointerType==='mouse'?6:16;
- if(hc){const x=p.x+wrap.scrollLeft*0;const c=colAt(p.x),edge=Math.abs(cx[c+1]-p.x)<TOL?c:Math.abs(cx[c]-p.x)<TOL&&c>0?c-1:-1;
+ if(hc){const x=p.x+wrap.scrollLeft*0;const c=colAt(p.x),T=e.pointerType==='mouse'?TOL:Math.max(6,Math.min(TOL,(cx[c+1]-cx[c])*.22)),edge=Math.abs(cx[c+1]-p.x)<T?c:Math.abs(cx[c]-p.x)<T&&c>0?c-1:-1;
   if(edge>=0){e.preventDefault();const now=Date.now();if(now-lastTap.t<400&&lastTap.rz==='c'+edge){autofit(edge);lastTap={t:0};return}lastTap={t:now,rz:'c'+edge};try{snap()}catch(_){return}wrap.setPointerCapture?.(e.pointerId);drag={mode:'cw',c:edge,x0:e.clientX,w0:S().cw[edge]??DCW};return}
   if(editing)commit(ed.value);if(e.shiftKey){sel.c2=c;sel.r1=0;sel.r2=NR-1}else sel={r1:0,r2:NR-1,c1:c,c2:c,r:0,c};drag={mode:'col'};render(true);ks.focus({preventScroll:true});return}
- if(hr){const r=rowAt(p.y),edge=Math.abs(ry[r+1]-p.y)<(TOL-1)?r:Math.abs(ry[r]-p.y)<(TOL-1)&&r>0?r-1:-1;
+ if(hr){const r=rowAt(p.y),T=e.pointerType==='mouse'?5:Math.max(5,Math.min(10,(ry[r+1]-ry[r])*.3)),edge=Math.abs(ry[r+1]-p.y)<T?r:Math.abs(ry[r]-p.y)<T&&r>0?r-1:-1;
   if(edge>=0){e.preventDefault();try{snap()}catch(_){return}wrap.setPointerCapture?.(e.pointerId);drag={mode:'rh',r:edge,y0:e.clientY,h0:S().rh[edge]??DRH};return}
   if(editing)commit(ed.value);if(e.shiftKey){sel.r2=r;sel.c1=0;sel.c2=NC-1}else sel={r1:r,r2:r,c1:0,c2:NC-1,r,c:0};drag={mode:'row'};render(true);ks.focus({preventScroll:true});return}
  if(p.x<0||p.y<0)return;const{r,c}=p;
@@ -716,6 +716,7 @@ addEventListener('pointermove',e=>{if(!drag)return;const p=rcAt(e);
 addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(d.tm)clearTimeout(d.tm);
  if(d.mode==='cw'||d.mode==='rh'){const n=nr(),sh=S();if(d.mode==='cw'&&n.r1===0&&n.r2===NR-1&&d.c>=n.c1&&d.c<=n.c2){const w=sh.cw[d.c];for(let c=n.c1;c<=Math.min(n.c2,n.c1+500);c++)sh.cw[c]=w;geo();render(true)}if(d.mode==='rh'&&n.c1===0&&n.c2===NC-1&&d.r>=n.r1&&d.r<=n.r2){const h=sh.rh[d.r];for(let r=n.r1;r<=Math.min(n.r2,n.r1+5000);r++)sh.rh[r]=h;geo();render(true)}saveSoon()}
  if(d.mode==='ref'&&refTrack)refTrack=null;
+ if(d.mode==='selx'&&!d.moved){const h=$('#'+(d.anchor.r===d.n.r2&&d.anchor.c===d.n.c2?'th1':'fh'));const b=h&&h.getBoundingClientRect();if(b)setTimeout(()=>selMenu(b.left+b.width/2,b.bottom+4),0)}
  if(d.mode==='fill'){$('#fil').style.display='none';if(d.t&&(d.t.r2!==d.n.r2||d.t.c2!==d.n.c2))fillSeries(d.n,d.t)}});
 wrap.addEventListener('contextmenu',e=>{if(e.target.closest('#chb,#rhb,#cells')||e.target===wrap||e.target.closest('#sz')){e.preventDefault();const p=rcAt(e);const n=nr();if(p.x>=0&&p.y>=0&&(p.r<n.r1||p.r>n.r2||p.c<n.c1||p.c>n.c2)){sel={r1:p.r,c1:p.c,r2:p.r,c2:p.c,r:p.r,c:p.c};drawSel()}cellMenu(e.clientX,e.clientY)}});
 function applyFmt(r,c,p){const k=key(r,c);const cl=S().cells[k]||(S().cells[k]=newCell(si,k));const v=cl.v;for(const x in cl)if(x!=='v')delete cl[x];Object.assign(cl,p,{v})}
@@ -846,6 +847,13 @@ function palette(el,cb){popAt(el,`<div class="pal">${PAL.map(c=>`<button data-co
  pop.onclick=e=>{const b=e.target.closest('[data-col]');if(b){cb(b.dataset.col||null);pop.style.display='none'}}}
 function menu(el,items,up){popAt(el,`<div class="lst">${items.map(([l,a],i)=>l==='-'?'<hr style="border:0;border-top:1px solid var(--ln);margin:4px 0">':`<button data-mi="${i}">${esc(l)}</button>`).join('')}</div>`,up);
  pop.onclick=e=>{const b=e.target.closest('[data-mi]');if(!b)return;pop.style.display='none';const a=items[+b.dataset.mi][1];typeof a==='function'?a():act(a,el);if(!editing&&dlg.style.display!=='block'&&!document.activeElement.matches('#sts input,#shpta'))ks.focus({preventScroll:true})}}
+function selMenu(x,y){const n=nr(),allC=n.r1===0&&n.r2===NR-1,allR=n.c1===0&&n.c2===NC-1&&!allC;
+ const cw=()=>ask('Largura da Coluna','Largura (pixels)',S().cw[n.c1]??DCW,v=>{snap();for(let c=n.c1;c<=Math.min(n.c2,n.c1+500);c++)S().cw[c]=Math.round(v);geo();refresh()});
+ const rh=()=>ask('Altura da Linha','Altura (pontos)',+((S().rh[n.r1]??S().drh??DRH)*.75).toFixed(1),v=>{snap();for(let r=n.r1;r<=Math.min(n.r2,n.r1+5000);r++)S().rh[r]=Math.round(v/.75);geo();refresh()});
+ const base=[['Cortar','cut'],['Copiar','copy'],['Colar','paste'],['-']];
+ if(allC)return menu({x,y},[...base,[n.c1===n.c2?'Inserir coluna':'Inserir colunas','insC'],[n.c1===n.c2?'Eliminar coluna':'Eliminar colunas','delC'],['Limpar conteúdo','clearC'],['-'],['Largura da coluna…',cw],['Ajustar largura automaticamente',()=>{snap();for(let c=n.c1;c<=Math.min(n.c2,n.c1+50);c++)autofit(c)}],['-'],['Ordenar A→Z','sortA'],['Ordenar Z→A','sortZ']]);
+ if(allR)return menu({x,y},[...base,[n.r1===n.r2?'Inserir linha':'Inserir linhas','insR'],[n.r1===n.r2?'Eliminar linha':'Eliminar linhas','delR'],['Limpar conteúdo','clearC'],['-'],['Altura da linha…',rh]]);
+ cellMenu(x,y)}
 function cellMenu(x,y){menu({x,y},[['Cortar','cut'],['Copiar','copy'],['Colar','paste'],['-'],['Inserir linhas','insR'],['Inserir colunas','insC'],['Eliminar linhas','delR'],['Eliminar colunas','delC'],['-'],['Limpar conteúdo','clearC'],['Unir e centrar','merge'],['Ordenar A→Z','sortA'],['Ordenar Z→A','sortZ']])}
 
 /* ================= folhas ================= */
