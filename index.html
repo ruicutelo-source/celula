@@ -270,7 +270,7 @@ body.notabs #sh{display:none}
 #vbiTip{font-size:var(--vfs,13px)}
 #vbiL{position:fixed;z-index:45;min-width:200px;max-width:min(90vw,calc(var(--vfs,13px)*26));max-height:calc(var(--vfs,13px)*16);overflow:auto;background:#fff;border:1px solid #999;box-shadow:0 3px 10px #0003;font:var(--vfs,13px) Consolas,'Courier New',monospace}
 #vbiL>div{padding:3px 8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:18px}#vbiL>div.on{background:#0078d7;color:#fff}
-#vbiL i{flex:none;width:12px;height:12px;border-radius:2px}#vbiL i.m{background:#3a7bd5}#vbiL i.k{background:#00007f}#vbiL i.f{background:#7a3db8}#vbiL i.v{background:#2e8b57}#vbiL i.t{background:#c07a00}#vbiL i.c{background:#b8860b;border-radius:50%}
+#vbiL i{flex:none;width:12px;height:12px;border-radius:2px}#vbiL i.m{background:#3a7bd5}#vbiL i.k{background:#00007f}#vbiL i.f{background:#7a3db8}#vbiL i.v{background:#2e8b57}#vbiL i.t{background:#c07a00}#vbiL small{margin-left:auto;padding-left:14px;color:#777;font:12px 'Segoe UI',system-ui,sans-serif;white-space:nowrap}#vbiL .on small{color:#e8eefc}#vbiL i.c{background:#b8860b;border-radius:50%}
 @media (pointer:coarse){#vbiL>div{padding:7px 10px;font-size:14px}}
 #vbiTip{position:fixed;z-index:44;background:#ffffe1;border:1px solid #767676;padding:3px 7px;font:12.5px 'Segoe UI',sans-serif;box-shadow:0 2px 5px #0002;pointer-events:none;max-width:90vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#vbiTip b{font-weight:700}
 #th1{display:none;position:absolute;left:-9px;top:-9px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--g);pointer-events:auto;touch-action:none;box-sizing:border-box}
@@ -381,7 +381,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 21:52</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 22:20</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -2108,8 +2108,9 @@ function vbiCaretXY(ta,pos){const before=ta.value.slice(0,pos);const ln=before.s
  const lh=parseFloat(cs.lineHeight)||fs*1.4;const r=ta.getBoundingClientRect();const tabs=(before.slice(before.lastIndexOf('\n')+1).match(/\t/g)||[]).length*3;return{x:r.left+10+(col+tabs)*vbiCaretXY.cw-ta.scrollLeft,y:r.top+6+(ln+1)*lh-ta.scrollTop,lh}}
 function vbiClose(){if(VBI.el){VBI.el.remove();VBI.el=null}VBI.items=[]}
 function vbiTipClose(){$('#vbiTip')?.remove()}
+const VBI_TDESC={Boolean:'verdadeiro / falso',Byte:'inteiro de 0 a 255',Collection:'lista de objetos',Currency:'dinheiro (4 casas exatas)',Date:'data e hora',Dictionary:'pares chave → valor',Double:'número com decimais',Integer:'inteiro pequeno (±32 767)',Long:'número inteiro',LongLong:'inteiro muito grande',Object:'qualquer objeto',Range:'células',Single:'decimal pouco preciso',String:'texto',Variant:'qualquer valor',Workbook:'livro',Worksheet:'folha',Shape:'forma ou imagem',ListObject:'tabela',New:'criar objeto novo'};
 function vbiShow(ta,items,start,kind){vbiClose();if(!items.length)return;VBI={el:null,items,sel:0,start,kind};const p=vbiCaretXY(ta,ta.selectionStart);const d=document.createElement('div');d.id='vbiL';
- d.innerHTML=items.slice(0,200).map((t,i)=>`<div data-i="${i}" class="${i?'':'on'}"><i class="${t.k}"></i>${esc(t.t)}</div>`).join('');document.body.appendChild(d);
+ d.innerHTML=items.slice(0,200).map((t,i)=>`<div data-i="${i}" class="${i?'':'on'}"><i class="${t.k}"></i>${esc(t.t)}${t.k==='t'&&VBI_TDESC[t.t]?`<small>${VBI_TDESC[t.t]}</small>`:''}</div>`).join('');document.body.appendChild(d);
  const h=Math.min(200,items.length*24+4);let top=p.y+2;if(top+h>innerHeight-4)top=p.y-p.lh-h-2;Object.assign(d.style,{left:Math.min(innerWidth-230,p.x)+'px',top:top+'px'});VBI.el=d;
  d.addEventListener('pointerdown',e=>{e.preventDefault();const it=e.target.closest('[data-i]');if(it){VBI.sel=+it.dataset.i;vbiAccept(ta)}})}
 function vbiMove(n){if(!VBI.el)return;const L=VBI.el.children;L[VBI.sel]?.classList.remove('on');VBI.sel=Math.max(0,Math.min(Math.min(200,VBI.items.length)-1,VBI.sel+n));L[VBI.sel]?.classList.add('on');L[VBI.sel]?.scrollIntoView({block:'nearest'})}
