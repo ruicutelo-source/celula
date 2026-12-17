@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1e7145">
 <link rel="icon" href="icon-192.png">
@@ -190,7 +190,7 @@ body.notabs #sh{display:none}
 #prt{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .ppg{position:relative;overflow:hidden;break-after:page;page-break-after:always;color:#000;background:#fff}#prt .ppg:last-child{break-after:auto;page-break-after:auto}
 #prt .pin{position:relative;transform-origin:0 0}#prt .pk{position:absolute;display:flex;box-sizing:border-box;overflow:hidden;padding:0 2px;white-space:pre;color:#000;line-height:1.15}
 #vbeCode{position:relative;padding:0!important;overflow:hidden!important}
-#vbeHl,#vbeTa{position:absolute;inset:0;margin:0;padding:6px 10px;font:13.5px/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
+#vbeHl,#vbeTa{overscroll-behavior:contain;position:absolute;inset:0;margin:0;padding:6px 10px;font:13.5px/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
 #vbeHl{pointer-events:none;overflow:hidden;color:#000;background:#fff}#vbeTa{background:transparent;color:transparent;caret-color:#000;resize:none;outline:none;-webkit-text-fill-color:transparent}
 #vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .cm{color:#008000;font-style:normal}
 .flb{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
@@ -359,7 +359,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 16/12/2026 · 14:49</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 08:49</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -3435,6 +3435,17 @@ async function printJobs(jobs){const p=$('#prt');let css='',body='';jobs.forEach
    const mv=e2=>{const d=(v?e2.clientY:e2.clientX)-p0;const s=s0+d/Math.max(1,L-sz)*(R-vis);busy=true;if(v)W.scrollTop=Math.max(0,s);else W.scrollLeft=Math.max(0,s);busy=false;const pos=Math.max(0,Math.min(L-sz,(v?W.scrollTop:W.scrollLeft)/Math.max(1,R-vis)*(L-sz)));th.style[v?'top':'left']=pos+'px'};
    const up=()=>{th.removeEventListener('pointermove',mv);th.removeEventListener('pointerup',up);th.removeEventListener('pointercancel',up);th.classList.remove('on');upd()};th.addEventListener('pointermove',mv);th.addEventListener('pointerup',up);th.addEventListener('pointercancel',up)})}
  setTimeout(geo,300)})();
+
+/* Teclado do tablet: o editor VBA acompanha a área visível, sem deslocar o ecrã todo */
+(function(){const vv=window.visualViewport;if(!vv)return;
+ function fit(){const v=document.getElementById('vbe');if(!v)return;
+  const st=(k,x)=>{if(v.style[k]!==x)v.style[k]=x};
+  if(v.style.display!=='flex'){st('top','');st('height','');st('bottom','');return}
+  st('top',vv.offsetTop+'px');st('bottom','auto');st('height',vv.height+'px');
+  if(document.scrollingElement)document.scrollingElement.scrollTop=0}
+ vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
+ const ob=()=>{const v=document.getElementById('vbe');if(v)new MutationObserver(fit).observe(v,{attributes:true,attributeFilter:['style']});else setTimeout(ob,500)};ob();
+})();
 
 /* ================= gravar no ficheiro original (app instalada) ================= */
 const FSA='showOpenFilePicker' in window&&window.top===window;
