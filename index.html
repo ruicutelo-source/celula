@@ -190,7 +190,7 @@ body.notabs #sh{display:none}
 #prt{-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .ppg{position:relative;overflow:hidden;break-after:page;page-break-after:always;color:#000;background:#fff}#prt .ppg:last-child{break-after:auto;page-break-after:auto}
 #prt .pin{position:relative;transform-origin:0 0}#prt .pk{position:absolute;display:flex;box-sizing:border-box;overflow:hidden;padding:0 2px;white-space:pre;color:#000;line-height:1.15}
 #vbeCode{position:relative;padding:0!important;overflow:hidden!important}
-#vbeHl,#vbeTa{overscroll-behavior:contain;position:absolute;inset:0;margin:0;padding:6px 10px;font:13.5px/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
+#vbeHl,#vbeTa{overscroll-behavior:contain;position:absolute;inset:0;margin:0;padding:6px 10px;font:var(--vfs,13.5px)/1.4 Consolas,'Courier New',monospace;white-space:pre;tab-size:4;border:0;box-sizing:border-box;overflow:auto}
 #vbeHl{pointer-events:none;overflow:hidden;color:#000;background:#fff}#vbeTa{background:transparent;color:transparent;caret-color:#000;resize:none;outline:none;-webkit-text-fill-color:transparent}
 #vbeTa::selection{background:#add6ff;-webkit-text-fill-color:transparent}#vbeHl .kw{color:#00007f;font-weight:400}#vbeHl .cm{color:#008000;font-style:normal}
 .flb{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
@@ -246,7 +246,8 @@ body.notabs #sh{display:none}
 .xsb .xtr{flex:1;position:relative;align-self:stretch;min-height:0;height:auto}.xsb.h .xtr{height:100%}.xsb.v .xtr{width:100%}.xsb .xth{position:absolute;background:#c2c2c2;border-radius:6px;cursor:pointer}.xsb.v .xth{left:3px;right:3px}.xsb.h .xth{top:3px;bottom:3px}.xsb .xth:hover,.xsb .xth.on{background:#9e9e9e}
 @media (pointer:coarse){.xsb.v button{height:20px}.xsb.h button{width:20px}}
 @media print{.xsb{display:none!important}}
-#vbiL{position:fixed;z-index:45;min-width:200px;max-width:320px;max-height:200px;overflow:auto;background:#fff;border:1px solid #999;box-shadow:0 3px 10px #0003;font:13px Consolas,'Courier New',monospace}
+#vbiTip{font-size:var(--vfs,13px)}
+#vbiL{position:fixed;z-index:45;min-width:200px;max-width:min(90vw,calc(var(--vfs,13px)*26));max-height:calc(var(--vfs,13px)*16);overflow:auto;background:#fff;border:1px solid #999;box-shadow:0 3px 10px #0003;font:var(--vfs,13px) Consolas,'Courier New',monospace}
 #vbiL>div{padding:3px 8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;min-height:18px}#vbiL>div.on{background:#0078d7;color:#fff}
 #vbiL i{flex:none;width:12px;height:12px;border-radius:2px}#vbiL i.m{background:#3a7bd5}#vbiL i.k{background:#00007f}#vbiL i.f{background:#7a3db8}#vbiL i.v{background:#2e8b57}#vbiL i.t{background:#c07a00}#vbiL i.c{background:#b8860b;border-radius:50%}
 @media (pointer:coarse){#vbiL>div{padding:7px 10px;font-size:14px}}
@@ -257,7 +258,7 @@ body.notabs #sh{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);z-index:9;background:var(--pn)}
 </style>
 <section id="vbe" role="dialog" aria-label="Editor de VBA"><div class="vt"><b>Editor de VBA — <span id="vbeTitle"></span></b><button data-vb="x" aria-label="Fechar">✕</button></div>
-<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="obj">🗔 Objeto / Código</button><button data-vb="ren">✎ Mudar nome</button><button data-vb="newmod">＋ Inserir Módulo</button><button data-vb="newfrm">＋ Inserir UserForm</button></div>
+<div class="vb"><button data-vb="tree">☰ Projeto</button><button data-vb="run">▶ Executar</button><button data-vb="find">🔍 Localizar</button><button data-vb="comp">✔ Compilar</button><button data-vb="obj">🗔 Objeto / Código</button><button data-vb="ren">✎ Mudar nome</button><button data-vb="newmod">＋ Inserir Módulo</button><button data-vb="newfrm">＋ Inserir UserForm</button><button data-vb="fs-" title="Letra mais pequena" aria-label="Letra mais pequena">A−</button><span id="vbeFs" style="align-self:center;min-width:34px;text-align:center">13</span><button data-vb="fs+" title="Letra maior" aria-label="Letra maior" style="font-size:16px;font-weight:600">A+</button></div>
 <div class="vm"><nav id="vbeTree"></nav><div class="vc"><div class="vh"><select id="vbeMod" aria-label="Módulo"></select><span></span><select id="vbeProc" aria-label="Procedimento"></select></div><div id="vfd"><div class="dtb"></div><div class="dmn"><div class="dcv" tabindex="0"></div><div class="dpr"></div></div></div><div id="vbeCode"><pre id="vbeHl" aria-hidden="true"></pre><textarea id="vbeTa" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código VBA"></textarea></div></div></div><div id="vbeSt"></div></section>
 <div id="mbx"></div><div id="ufx"></div>
 <main id="wrap">
@@ -359,7 +360,7 @@ body.notabs #sh{display:none}
     <button data-p="imprimir">Imprimir</button>
     <button data-p="exportar">Exportar</button>
     <button data-a="closeB">Fechar</button>
-    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 16:22</small>
+    <small style="margin-top:auto;padding:12px 22px;opacity:.75">Versão 17/12/2026 · 17:22</small>
   </aside>
   <section id="bsp"></section>
 </div>
@@ -1952,6 +1953,14 @@ function vbeEnter(ta){/* chamado depois da mudança de linha: arruma a linha ant
  ta.addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||(e.inputType==='insertText'&&e.data==null&&ta.value[ta.selectionStart-1]==='\n')||e.inputType==='insertParagraph')vbeEnter(ta)});
  const chk=()=>{const ln=vbeLineAt(ta,ta.selectionStart);if(vbeLastLine>=0&&ln!==vbeLastLine){const was=vbeLastLine;vbeLastLine=ln;vbePrettyAt(ta,was)}else vbeLastLine=ln};
  ta.addEventListener('keyup',e=>{if(e.key!=='Enter')chk()});ta.addEventListener('click',chk);ta.addEventListener('focus',()=>{vbeLastLine=vbeLineAt(ta,ta.selectionStart)});ta.addEventListener('blur',()=>{if(vbeLastLine>=0)vbePrettyAt(ta,vbeLastLine)})})();
+
+/* Tamanho da letra do editor (A− / A+), guardado neste aparelho */
+function vbeFontSet(px){px=Math.max(10,Math.min(32,Math.round(px)));const v=document.getElementById('vbe');if(!v)return;v.style.setProperty('--vfs',px+'px');try{localStorage.setItem('celVbeFs',px)}catch(_){}
+ const l=document.getElementById('vbeFs');if(l)l.textContent=px;try{vbiCaretXY.cw=0;vbiClose()}catch(_){}const ta=document.getElementById('vbeTa');if(ta)ta.dispatchEvent(new Event('scroll'))}
+function vbeFontGet(){const v=document.getElementById('vbe');return parseFloat(v&&v.style.getPropertyValue('--vfs'))||13}
+(function(){const go=()=>{const v=document.getElementById('vbe');if(!v)return setTimeout(go,300);if(!go.d){go.d=1;return setTimeout(go,0)}let px=0;try{px=+localStorage.getItem('celVbeFs')}catch(_){}
+ if(!px)px=matchMedia('(pointer:coarse)').matches?17:13;vbeFontSet(px);
+ v.addEventListener('click',e=>{const b=e.target.closest('[data-vb="fs+"],[data-vb="fs-"]');if(!b)return;vbeFontSet(vbeFontGet()+(b.dataset.vb==='fs+'?1:-1))})};go()})();
 
 /* ================= editor de VBA: sugestões (lista de membros e informação dos argumentos) ================= */
 const VBI_T={
